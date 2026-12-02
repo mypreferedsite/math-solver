@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Matrix Calculator</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5d6b78;--line:#d9e0e6;--c1:#0e7c86;--c2:#e67e22;--red:#c0392b;--grid:#e3e8ec;--axis:#8a96a2;--ok:#1e8449}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b232b;--ink:#e6ecf1;--mut:#9aa8b5;--line:#2f3b46;--c1:#3cc4cf;--c2:#f39c4a;--red:#ff7b6b;--grid:#2a343e;--axis:#7f8c99;--ok:#5dd39e}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 16px 28px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid #4b8bbe;outline-offset:1px}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.seg button{padding:10px 4px;font-weight:600;font-size:.88rem}.seg button[aria-pressed=true]{background:#14284b;color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#3b6ea5}}
+.mhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.mhead b{font-size:1.05rem;margin-right:4px}
+.mhead select{width:auto;padding:7px 8px}.mhead span{color:var(--mut)}
+.egrid{display:grid;gap:5px;margin:6px 0}.egrid input{text-align:center;padding:9px 2px;min-width:0;font-size:1rem}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tools button{padding:7px 11px;font-size:.9rem}.tools select{flex:1;min-width:170px;padding:7px 8px;font-size:.9rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts label{font-size:.78rem;color:var(--mut);display:block}
+#msg{margin:6px 0 0;color:var(--red);min-height:1.2em;font-size:.95rem}
+.res{margin:8px 0;padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--c1);overflow-wrap:anywhere}
+.res.warn{border-left-color:var(--c2)}.res.good{border-left-color:var(--ok)}
+.res h3{font-size:.98rem;margin:0 0 4px}.res p{margin:4px 0}.res small,.note{color:var(--mut);font-size:.85rem}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.mx{border-collapse:separate;border-spacing:0;margin:4px 8px 4px 0;display:inline-table;vertical-align:middle;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:5px}
+.mx td{padding:3px 9px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;white-space:nowrap}
+.mx td.bar{border-left:1px dashed var(--mut)}
+.inl{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px}.op{font-size:1.2rem;padding:0 4px;color:var(--mut)}
+details{margin-top:6px}summary{cursor:pointer;color:var(--c1);font-size:.92rem;font-weight:600}
+.step{margin:8px 0 0}.step .t{font-size:.88rem;color:var(--mut)}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);margin-top:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.tags span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.88rem}
+.h1{background:rgba(14,124,134,.28)}.h2{background:rgba(230,126,34,.30)}.h3{background:rgba(30,132,73,.35);font-weight:700}.hz{background:rgba(120,130,140,.12)}
+.mx td[data-g]{cursor:pointer}.mx td[data-g]:hover{outline:1px dashed var(--mut)}
+.c1{background:rgba(14,124,134,.28);border-radius:4px;padding:0 4px}.c2{background:rgba(230,126,34,.30);border-radius:4px;padding:0 4px}.c3{background:rgba(30,132,73,.35);border-radius:4px;padding:0 4px;font-weight:700}
+.words{background:rgba(75,139,190,.12);border-radius:8px;padding:7px 10px;margin:8px 0 2px;font-size:.92rem}
+.viz .calc{margin:8px 0 2px;font-size:.98rem;line-height:1.9}.viz .calc .note{line-height:1.4;display:inline-block;margin-top:4px}.legend{font-size:.84rem;color:var(--mut);margin:4px 0}
+.hint{color:var(--mut);font-size:.82rem;margin:6px 0 0}
+</style></head>
+<body><main>
+<h1>Matrix Calculator</h1>
+<p class="sub">Enter a matrix and see its properties, do operations (add, subtract, multiply, powers, inverse, determinant and more), solve systems, and see the vectors that represent it: rows, columns, eigenvectors and the spaces they span.</p>
+<div class="card" id="cardA"></div>
+<div class="card" id="cardB" hidden></div>
+<div class="card">
+  <div class="seg"><button id="tP" aria-pressed="true">Properties</button><button id="tO" aria-pressed="false">Operations</button><button id="tV" aria-pressed="false">Vectors</button><button id="tS" aria-pressed="false">Solve Ax=b</button></div>
+  <div id="optO" hidden><div class="opts"><div><label for="kk">Number k (for k·A and k·B)</label><input id="kk" value="2" autocapitalize="off"></div><div><label for="pp">Power n (for Aⁿ)</label><input id="pp" value="2" inputmode="numeric"></div></div></div>
+  <div id="optS" hidden></div>
+  <p id="msg"></p>
+</div>
+<div id="out"></div>
+<div class="card hint" style="margin-bottom:0"><b style="color:var(--ink)">Tips.</b> Type numbers like 3, −2.5, 1/2, pi/4 or sqrt(2) in the cells; an empty cell counts as 0. Results are exact fractions when possible. Matrices up to 6 × 6 are supported. Eigenvalues are found numerically, so very large or badly scaled matrices may lose some accuracy.</div>
+</main>
+<script>
+function MErr(m){this.message=m;}
+function parseNum(text){
+  var s=String(text).trim().toLowerCase().replace(/−/g,"-").replace(/×/g,"*").replace(/÷/g,"/").replace(/π/g,"pi").replace(/,/g,".");
+  if(!s)return 0;
+  var t=[],i=0,m;
+  while(i<s.length){var c=s[i];if(/\s/.test(c)){i++;continue;}
+    if((m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)))){t.push({k:"n",v:parseFloat(m[0])});i+=m[0].length;continue;}
+    if((m=/^[a-z]+/.exec(s.slice(i)))){t.push({k:"i",v:m[0]});i+=m[0].length;continue;}
+    if("+-*/^()".indexOf(c)>=0){t.push({k:c});i++;continue;}
+    throw new MErr("The symbol '"+c+"' is not allowed in a number.");}
+  var p=0;
+  function pk(){return t[p];}
+  function expr(){var a=term();while(pk()&&(pk().k==="+"||pk().k==="-")){var o=t[p++].k,b=term();a=o==="+"?a+b:a-b;}return a;}
+  function term(){var a=un();for(;;){var q=pk();if(!q)break;if(q.k==="*"){p++;a*=un();}else if(q.k==="/"){p++;a/=un();}else if(q.k==="n"||q.k==="i"||q.k==="("){a*=un();}else break;}return a;}
+  function un(){var q=pk();if(q&&q.k==="-"){p++;return -un();}if(q&&q.k==="+"){p++;return un();}return pw();}
+  function pw(){var b=pr();if(pk()&&pk().k==="^"){p++;return Math.pow(b,un());}return b;}
+  function pr(){var q=t[p++];if(!q)throw new MErr("The number ends too early.");
+    if(q.k==="n")return q.v;
+    if(q.k==="("){var a=expr();if(!pk()||pk().k!==")")throw new MErr("A bracket is not closed.");p++;return a;}
+    if(q.k==="i"){if(q.v==="pi")return Math.PI;if(q.v==="e")return Math.E;
+      if(q.v==="sqrt"){if(!pk()||pk().k!=="(")throw new MErr("Write sqrt with brackets.");p++;var a2=expr();if(!pk()||pk().k!==")")throw new MErr("A bracket is not closed.");p++;return Math.sqrt(a2);}
+      throw new MErr("Unknown name '"+q.v+"'. You can use pi, e and sqrt().");}
+    throw new MErr("Unexpected '"+q.k+"'.");}
+  var r=expr();if(p<t.length)throw new MErr("Could not read '"+text+"'.");
+  if(!isFinite(r))throw new MErr("'"+text+"' is not a valid number.");return r;}
+function ratOf(v){if(!isFinite(v))return null;if(Number.isInteger(v))return [v,1];
+  var s=v<0?-1:1,a=Math.abs(v),h0=0,h1=1,k0=1,k1=0,b=a,i;
+  for(i=0;i<25;i++){var ai=Math.floor(b),h2=ai*h1+h0,k2=ai*k1+k0;if(k2>1000)return null;h0=h1;h1=h2;k0=k1;k1=k2;
+    if(Math.abs(a-h1/k1)<1e-9*Math.max(1,a))return [s*h1,k1];var fr=b-ai;if(fr<1e-12)break;b=1/fr;}return null;}
+function fv(v){if(!isFinite(v))return v>0?"∞":"−∞";if(Math.abs(v)<1e-10)return "0";var r=ratOf(v);if(r)return r[1]===1?String(r[0]):r[0]+"/"+r[1];
+  var a=Math.abs(v);return (a>=1e9||a<1e-4)?v.toExponential(3):String(parseFloat(v.toPrecision(6)));}
+function fc(re,im){if(Math.abs(im)<1e-10)return fv(re);var b=fv(Math.abs(im));if(b==="1")b="";var s=(Math.abs(re)<1e-10?"":fv(re)+" ")+(im<0?(Math.abs(re)<1e-10?"-":"− "):(Math.abs(re)<1e-10?"":"+ "))+b+"i";return s;}
+/* ---- basic matrices ---- */
+function mk(r,c,f){var A=[],i,j;for(i=0;i<r;i++){A.push([]);for(j=0;j<c;j++)A[i].push(f?f(i,j):0);}return A;}
+function cp(A){return A.map(function(r){return r.slice();});}
+function nr(A){return A.length;}function nc(A){return A[0].length;}
+function tp(A){return mk(nc(A),nr(A),function(i,j){return A[j][i];});}
+function eye(n){return mk(n,n,function(i,j){return i===j?1:0;});}
+function mm(A,B){var n=nr(A),m=nc(B),k=nc(A);return mk(n,m,function(i,j){var s=0,t;for(t=0;t<k;t++)s+=A[i][t]*B[t][j];return s;});}
+function madd(A,B,s){return mk(nr(A),nc(A),function(i,j){return A[i][j]+s*B[i][j];});}
+function mscale(A,k){return A.map(function(r){return r.map(function(v){return v*k;});});}
+function mhad(A,B){return mk(nr(A),nc(A),function(i,j){return A[i][j]*B[i][j];});}
+function mpow(A,k){var R=eye(nr(A)),i;for(i=0;i<k;i++)R=mm(R,A);return R;}
+function maxabs(A){var m=0;A.forEach(function(r){r.forEach(function(v){if(Math.abs(v)>m)m=Math.abs(v);});});return m;}
+function snap(v){var r=Math.round(v);return Math.abs(v-r)<1e-9*Math.max(1,Math.abs(v))?r:v;}
+function trace(A){var s=0,i;for(i=0;i<nr(A);i++)s+=A[i][i];return s;}
+/* ---- row reduction with a log of the steps ---- */
+function rref(A,opt){
+  opt=opt||{};var R=cp(A),rows=nr(R),cols=nc(R),tol=(opt.tol||1e-10)*Math.max(1,maxabs(R)),piv=[],ops=[],r=0,c,i,j;
+  var lim=opt.noLog?0:1;
+  function log(t,a,b){if(lim)ops.push({t:t,m:cp(R),a:a,b:b});}
+  for(c=0;c<cols&&r<rows;c++){
+    if(opt.limitCols!==undefined&&c>=opt.limitCols)break;
+    var p=-1;for(i=r;i<rows;i++){if(Math.abs(R[i][c])>tol){p=i;break;}}
+    if(p<0)continue;
+    if(p!==r){var tmp=R[p];R[p]=R[r];R[r]=tmp;log("Swap R"+(r+1)+" ↔ R"+(p+1),r,p);}
+    var pv=R[r][c];
+    if(Math.abs(pv-1)>1e-12){for(j=0;j<cols;j++)R[r][j]/=pv;R[r][c]=1;log("R"+(r+1)+" ← R"+(r+1)+" × (1/"+fv(pv)+")  — make the pivot equal to 1",r,-1);}
+    for(i=0;i<rows;i++){if(i===r)continue;var f=R[i][c];if(Math.abs(f)<=tol){R[i][c]=0;continue;}
+      for(j=0;j<cols;j++)R[i][j]-=f*R[r][j];R[i][c]=0;log("R"+(i+1)+" ← R"+(i+1)+(f>0?" − ":" + ")+(Math.abs(f)===1?"":fv(Math.abs(f))+"·")+"R"+(r+1)+"  — make the entry in column "+(c+1)+" equal to 0",r,i);}
+    piv.push(c);r++;}
+  for(i=0;i<rows;i++)for(j=0;j<cols;j++)if(Math.abs(R[i][j])<tol)R[i][j]=0;
+  return {R:R,piv:piv,ops:ops};}
+function rank(A){return rref(A,{noLog:true}).piv.length;}
+function nullspace(A,tol){var f=rref(A,{noLog:true,tol:tol}),n=nc(A),out=[],free=[],j,k;
+  for(j=0;j<n;j++)if(f.piv.indexOf(j)<0)free.push(j);
+  free.forEach(function(fc_){var v=[];for(j=0;j<n;j++)v.push(0);v[fc_]=1;f.piv.forEach(function(pc,k2){v[pc]=-f.R[k2][fc_];});out.push(v);});
+  return out;}
+function det(A){
+  var n=nr(A),R=cp(A),d=1,swaps=0,piv=[],i,j,c,tol=1e-13*Math.max(1,maxabs(A));
+  for(c=0;c<n;c++){var p=-1;for(i=c;i<n;i++)if(Math.abs(R[i][c])>tol){p=i;break;}
+    if(p<0)return {det:0,piv:piv,swaps:swaps,singular:true};
+    if(p!==c){var t=R[p];R[p]=R[c];R[c]=t;swaps++;}
+    piv.push(R[c][c]);d*=R[c][c];
+    for(i=c+1;i<n;i++){var f=R[i][c]/R[c][c];for(j=c;j<n;j++)R[i][j]-=f*R[c][j];}}
+  d=swaps%2?-d:d;return {det:snap(d),piv:piv,swaps:swaps,singular:false};}
+function inverse(A){var n=nr(A),aug=mk(n,2*n,function(i,j){return j<n?A[i][j]:(j-n===i?1:0);}),f=rref(aug,{limitCols:n});
+  var ok=f.piv.length===n&&f.piv.every(function(p,k){return p===k;});
+  return {ok:ok,inv:ok?mk(n,n,function(i,j){return f.R[i][j+n];}):null,ops:f.ops,aug:aug};}
+function solveSystem(A,b){var n=nc(A),aug=mk(nr(A),n+1,function(i,j){return j<n?A[i][j]:b[i];}),f=rref(aug),r=f.piv.length,i;
+  var incons=f.piv.indexOf(n)>=0;
+  if(incons)return {type:"none",f:f,aug:aug};
+  var part=[];for(i=0;i<n;i++)part.push(0);f.piv.forEach(function(pc,k){part[pc]=f.R[k][n];});
+  var null_=nullspace(A);
+  return {type:null_.length?"many":"one",x:part,null:null_,f:f,aug:aug,rank:r};}
+/* ---- eigenvalues ---- */
+function charpoly(A){var n=nr(A),c=[],i,k,M=mk(n,n),I=eye(n);for(i=0;i<=n;i++)c.push(0);c[n]=1;
+  for(k=1;k<=n;k++){M=madd(mm(A,M),mscale(I,c[n-k+1]),1);c[n-k]=-trace(mm(A,M))/k;}
+  var sc=Math.max(1,maxabs([c]));return c.map(function(v){var r=Math.round(v);return Math.abs(v-r)<1e-9*sc?r:v;});}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+function niceVec(v){
+  var mx=0,i;v.forEach(function(x){if(Math.abs(x)>mx)mx=Math.abs(x);});if(mx<1e-12)return v;
+  var w=v.map(function(x){return Math.abs(x)<1e-9*mx?0:x/mx;});
+  var rs=w.map(function(x){return ratOf(x);});
+  if(rs.every(function(r){return r;})){var L=1;rs.forEach(function(r){L=L/gcd(L,r[1])*r[1];});if(L<=1000){var ints=w.map(function(x,i){return Math.round(rs[i][0]*L/rs[i][1]);});var g=0;ints.forEach(function(x){g=gcd(g,x);});if(g>1)ints=ints.map(function(x){return x/g;});w=ints;}}
+  for(i=0;i<w.length;i++){if(Math.abs(w[i])>1e-9){if(w[i]<0)w=w.map(function(x){return -x;});break;}}
+  return w;}
+function eigen(A){
+  var n=nr(A),c=charpoly(A),roots=polyRoots(c),out=[],sc=Math.max(1,maxabs(A));
+  roots.forEach(function(r){var e={re:r.re,im:r.im,mult:r.mult,vecs:[]};
+    if(Math.abs(e.im)<1e-9*(1+Math.abs(e.re))){e.im=0;var q=ratOf(e.re);if(q&&q[1]<=1000&&Math.abs(q[0]/q[1]-e.re)<1e-7*(1+Math.abs(e.re)))e.re=q[0]/q[1];
+      var M=madd(A,eye(n),-e.re),tols=[1e-9,1e-7,1e-5,1e-3],k,ns=[];
+      for(k=0;k<tols.length;k++){ns=nullspace(M,tols[k]);if(ns.length>=1)break;}
+      e.vecs=ns.slice(0,e.mult).map(niceVec);}
+    out.push(e);});
+  return {poly:c,vals:out};}
+function singularValues(A){var G=mm(tp(A),A),ev=eigen(G).vals,s=[];ev.forEach(function(e){var k;for(k=0;k<e.mult;k++)s.push(Math.sqrt(Math.max(0,e.re)));});s.sort(function(a,b){return b-a;});return s;}
+/* ---- classification ---- */
+function same(A,B,t){var i,j;t=t||1e-9;for(i=0;i<nr(A);i++)for(j=0;j<nc(A);j++)if(Math.abs(A[i][j]-B[i][j])>t*Math.max(1,Math.abs(A[i][j])))return false;return true;}
+function classify(A){
+  var m=nr(A),n=nc(A),tags=[],z=mk(m,n);
+  if(same(A,z))tags.push("zero matrix");
+  if(m!==n){tags.push("rectangular ("+m+" × "+n+")");if(m===1)tags.push("row vector");if(n===1)tags.push("column vector");return tags;}
+  tags.push("square ("+n+" × "+n+")");
+  var I=eye(n),T=tp(A),i,j,upper=true,lower=true,diag;
+  for(i=0;i<n;i++)for(j=0;j<n;j++){if(i>j&&Math.abs(A[i][j])>1e-12)upper=false;if(i<j&&Math.abs(A[i][j])>1e-12)lower=false;}
+  diag=upper&&lower;
+  if(same(A,I))tags.push("identity matrix");
+  else if(diag){var s=true;for(i=1;i<n;i++)if(Math.abs(A[i][i]-A[0][0])>1e-12)s=false;tags.push(s?"scalar matrix (a multiple of the identity)":"diagonal matrix");}
+  else{if(upper)tags.push("upper triangular");if(lower)tags.push("lower triangular");}
+  if(same(A,T)&&!diag)tags.push("symmetric (A = Aᵀ)");
+  else if(same(A,mscale(T,-1))&&!same(A,z))tags.push("skew-symmetric (Aᵀ = −A)");
+  if(same(mm(T,A),I))tags.push("orthogonal (AᵀA = I): its columns are orthonormal and A⁻¹ = Aᵀ");
+  var A2=mm(A,A);
+  if(same(A2,A)&&!same(A,I)&&!same(A,z))tags.push("idempotent (A² = A)");
+  if(same(A2,I)&&!same(A,I))tags.push("involutory (A² = I)");
+  var P=A,k;for(k=1;k<n;k++)P=mm(P,A);if(same(P,z)&&!same(A,z))tags.push("nilpotent (Aⁿ = 0)");
+  return tags;}
+/* ---- all complex roots of a polynomial (Durand-Kerner), then cleaned up ---- */
+function cmul(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];}
+function cdiv(a,b){var d=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];}
+function polyRoots(c){
+  c=c.slice();while(c.length>1&&c[c.length-1]===0)c.pop();
+  var zeros=0;while(c.length>1&&c[0]===0){c.shift();zeros++;}
+  var n=c.length-1,roots=[],i,k;
+  if(n>=1){
+    var lead=c[n],m=c.map(function(v){return v/lead;});
+    var R=1+Math.max.apply(null,m.slice(0,n).map(Math.abs));
+    var z=[];for(i=0;i<n;i++){var ang=2*Math.PI*i/n+0.4;z.push([R*0.7*Math.cos(ang),R*0.7*Math.sin(ang)]);}
+    function ev(x){var r=[1,0];for(var j=n-1;j>=0;j--){r=cmul(r,x);r[0]+=m[j];}return r;}
+    for(k=0;k<2000;k++){var mv=0;
+      for(i=0;i<n;i++){var den=[1,0],j;for(j=0;j<n;j++)if(j!==i)den=cmul(den,[z[i][0]-z[j][0],z[i][1]-z[j][1]]);
+        var d=cdiv(ev(z[i]),den);z[i]=[z[i][0]-d[0],z[i][1]-d[1]];mv=Math.max(mv,Math.hypot(d[0],d[1]));}
+      if(mv<1e-15*R)break;}
+    z.forEach(function(r){roots.push(r);});
+  }
+  var zr=zeros;
+  // clean: tiny imaginary parts become 0; repeated roots (very close AND the polynomial is ~0 between them) are grouped
+  function pe(x){var r=[0,0],B=0,j,pw=[1,0];for(j=0;j<=n;j++){r[0]+=c[j]*pw[0];r[1]+=c[j]*pw[1];B+=Math.abs(c[j])*Math.hypot(pw[0],pw[1]);pw=cmul(pw,x);}return Math.hypot(r[0],r[1])/(B||1);}
+  var out=[];
+  roots.forEach(function(r){var sc=1+Math.hypot(r[0],r[1]),re=r[0],im=r[1];
+    var found=null;out.forEach(function(o){if(!found&&o.n>0&&Math.hypot(o.re-re,o.im-im)<1e-3*sc){var mre=(o.re*o.mult+re)/(o.mult+1),mim=(o.im*o.mult+im)/(o.mult+1);if(pe([mre,mim])<1e-9)found=o;}});
+    if(found){var t=found.mult+1;found.re=(found.re*found.mult+re)/t;found.im=(found.im*found.mult+im)/t;found.mult=t;}
+    else out.push({re:re,im:im,mult:1,n:n});});
+  out.forEach(function(o){var sc=1+Math.hypot(o.re,o.im);if(Math.abs(o.im)<1e-7*sc)o.im=0;if(o.mult>1){if(Math.abs(o.re)<1e-6*sc)o.re=0;else{var r8=Math.round(o.re*1e6)/1e6;if(Math.abs(r8-o.re)<1e-6*sc)o.re=r8;}if(Math.abs(o.im)<1e-6*sc)o.im=0;}var rr=Math.round(o.re*1e9)/1e9;if(Math.abs(rr-o.re)<1e-9*sc)o.re=rr;if(o.im!==0){var ri=Math.round(o.im*1e9)/1e9;if(Math.abs(ri-o.im)<1e-9*sc)o.im=ri;}delete o.n;});
+  if(zr>0)out.push({re:0,im:0,mult:zr});
+  out.sort(function(a,b){return a.re-b.re||a.im-b.im;});
+  return out;
+}
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+/* ---------- matrix editors ---------- */
+function Editor(id,title,rows,cols,vals,fixedCols){
+  var me=this;me.id=id;me.title=title;me.fixedCols=fixedCols||0;me.rows=rows;me.cols=fixedCols||cols;me.data=mk(6,6,function(i,j){return (vals&&vals[i]&&vals[i][j]!==undefined)?String(vals[i][j]):"0";});
+  var host=$(id);host.innerHTML="";
+  var h=document.createElement("div");h.className="mhead";
+  h.innerHTML="<b>"+title+"</b><select aria-label='rows of "+title+"'></select><span>×</span><select aria-label='columns of "+title+"'></select>";
+  var sr=h.children[1],sc=h.children[3];for(var k=1;k<=6;k++){sr.add(new Option(k+" row"+(k>1?"s":""),k));sc.add(new Option(k+" column"+(k>1?"s":""),k));}
+  sr.value=rows;sc.value=me.cols;if(me.fixedCols){sc.disabled=true;sc.style.display="none";h.children[2].style.display="none";}
+  host.appendChild(h);
+  me.grid=document.createElement("div");me.grid.className="egrid";host.appendChild(me.grid);
+  var tools=document.createElement("div");tools.className="tools";
+  tools.innerHTML="<button type='button' data-a='id'>Identity</button><button type='button' data-a='rnd'>Random</button><button type='button' data-a='clr'>Clear</button><button type='button' data-a='tp'>Transpose it</button>";
+  if(me.extra)tools.appendChild(me.extra);host.appendChild(tools);me.tools=tools;
+  me.sr=sr;me.sc=sc;
+  function resize(){me.save();me.rows=+sr.value;me.cols=me.fixedCols||+sc.value;me.build();change();}
+  sr.onchange=resize;sc.onchange=resize;
+  tools.addEventListener("click",function(e){var a=e.target.getAttribute&&e.target.getAttribute("data-a");if(!a)return;me.save();
+    var i,j;if(a==="id")for(i=0;i<6;i++)for(j=0;j<6;j++)me.data[i][j]=i===j?"1":"0";
+    if(a==="rnd")for(i=0;i<6;i++)for(j=0;j<6;j++)me.data[i][j]=String(Math.floor(Math.random()*19)-9);
+    if(a==="clr")for(i=0;i<6;i++)for(j=0;j<6;j++)me.data[i][j]="0";
+    if(a==="tp"&&!me.fixedCols){var old=mk(6,6,function(i,j){return me.data[i][j];}),r=me.rows,c=me.cols;me.rows=c;me.cols=r;sr.value=me.rows;sc.value=me.cols;for(i=0;i<6;i++)for(j=0;j<6;j++)me.data[i][j]=old[j][i];}
+    me.build();change();});
+  me.build();}
+Editor.prototype.build=function(){var me=this;me.grid.style.gridTemplateColumns="repeat("+me.cols+",minmax(0,1fr))";me.grid.innerHTML="";me.inputs=[];
+  for(var i=0;i<me.rows;i++){me.inputs.push([]);for(var j=0;j<me.cols;j++){var inp=document.createElement("input");inp.value=me.data[i][j];inp.setAttribute("aria-label",me.title+" row "+(i+1)+" column "+(j+1));inp.autocapitalize="off";inp.autocomplete="off";inp.spellcheck=false;inp.inputMode="text";
+    inp.addEventListener("input",change);inp.addEventListener("focus",function(){this.select();});me.grid.appendChild(inp);me.inputs[i].push(inp);}}};
+Editor.prototype.save=function(){var me=this;me.inputs.forEach(function(r,i){r.forEach(function(inp,j){me.data[i][j]=inp.value;});});};
+Editor.prototype.set=function(M){var me=this;me.rows=M.length;me.cols=me.fixedCols||M[0].length;me.sr.value=me.rows;me.sc.value=me.cols;for(var i=0;i<M.length;i++)for(var j=0;j<M[0].length;j++)me.data[i][j]=String(M[i][j]);me.build();};
+Editor.prototype.get=function(){var me=this;me.save();var M=[];for(var i=0;i<me.rows;i++){M.push([]);for(var j=0;j<me.cols;j++){try{M[i].push(parseNum(me.data[i][j]));}catch(e){if(e instanceof MErr)throw new MErr(me.title+", row "+(i+1)+", column "+(j+1)+": "+e.message);throw e;}}}return M;};
+var edA,edB,edb,tab="P",timer;
+var PRESETS=[["2×2 symmetric  [2 1; 1 2]",[[2,1],[1,2]]],["2×2  [1 2; 3 4]",[[1,2],[3,4]]],["Rotation by 90°",[[0,-1],[1,0]]],["Shear  [1 1; 0 1]",[[1,1],[0,1]]],["3×3 singular  [1 2 3; 4 5 6; 7 8 9]",[[1,2,3],[4,5,6],[7,8,9]]],["3×3 symmetric",[[2,0,0],[0,3,4],[0,4,9]]],["3×3 invertible",[[2,1,1],[1,3,2],[1,0,0]]],["2×3 rectangular",[[1,2,3],[4,5,6]]],["Projection onto the x-axis",[[1,0],[0,0]]],["Stretch  [3 0; 0 1/2]",[[3,0],[0,0.5]]]];
+function change(){clearTimeout(timer);timer=setTimeout(run,300);}
+function init(){
+  edA=new Editor("cardA","Matrix A",3,3,[[2,1,1],[1,3,2],[1,0,0]]);
+  var sel=document.createElement("select");sel.add(new Option("Load an example...",""));PRESETS.forEach(function(p,i){sel.add(new Option(p[0],i));});sel.onchange=function(){var p=PRESETS[this.value];this.selectedIndex=0;if(p){edA.set(p[1]);run();}};edA.tools.appendChild(sel);
+  edB=new Editor("cardB","Matrix B",3,3,[[1,0,2],[0,1,1],[3,1,0]]);
+  $("optS").innerHTML="<div id='bhost'></div>";edb=new Editor("bhost","Vector b (right-hand side)",3,1,[[1],[2],[3]],1);edb.tools.hidden=true;
+  ["P","O","V","S"].forEach(function(k){$("t"+k).onclick=function(){setTab(k);};});
+  $("kk").addEventListener("input",change);$("pp").addEventListener("input",change);
+  setTab("P");}
+function setTab(k){tab=k;["P","O","V","S"].forEach(function(x){$("t"+x).setAttribute("aria-pressed",x===k);});$("cardB").hidden=k!=="O";$("optO").hidden=k!=="O";$("optS").hidden=k!=="S";run();}
+/* ---------- rendering helpers ---------- */
+function mtable(M,o){o=o||{};var h='<table class="mx"><tbody>';
+  M.forEach(function(r,i){h+="<tr>";r.forEach(function(v,j){var cl=[];if(o.split!==undefined&&j===o.split)cl.push("bar");if(o.cls){var q=o.cls(i,j);if(q)cl.push(q);}
+    h+="<td"+(cl.length?' class="'+cl.join(" ")+'"':"")+(o.g?' data-g="'+o.g+'" data-role="'+o.role+'" data-i="'+i+'" data-j="'+j+'"':"")+">"+esc(fv(v))+"</td>";});h+="</tr>";});return h+"</tbody></table>";}
+function colv(v){return mtable(v.map(function(x){return [x];}));}
+function inl(v){return "("+v.map(fv).join(", ")+")";}
+function op(s){return '<span class="op">'+s+'</span>';}
+function W(t){return '<p class="words"><b>In words:</b> '+t+"</p>";}
+function polyStr(c,v){var s="",k;for(k=c.length-1;k>=0;k--){var a=c[k];if(Math.abs(a)<1e-12)continue;var m=Math.abs(a),co=(m===1&&k>0)?"":fv(m),t=co+(k>0?v+(k>1?"^"+k:""):"");s+=s?(a<0?" − ":" + ")+t:(a<0?"-":"")+t;}return s||"0";}
+var out,GEOS=[];
+function R(title,html,cls){var d=document.createElement("div");d.className="res"+(cls?" "+cls:"");d.innerHTML=(title?"<h3>"+title+"</h3>":"")+html;out.appendChild(d);return d;}
+function stepsHtml(ops,start,split){if(!ops.length)return "";
+  var h="<details"+(ops.length<=6?" open":"")+"><summary>Show it step by step ("+ops.length+" row operation"+(ops.length>1?"s":"")+")</summary>";
+  h+='<p class="legend"><span class="c1">teal row</span> = the pivot row (the row we use), <span class="c2">orange row</span> = the row being changed.</p>';
+  h+='<div class="step"><div class="t">Start</div>'+mtable(start,{split:split})+"</div>";
+  ops.slice(0,30).forEach(function(o,k){h+='<div class="step"><div class="t">Step '+(k+1)+": "+esc(o.t)+"</div>"+mtable(o.m,{split:split,cls:function(i){return i===o.a?"h1":(i===o.b?"h2":"");}})+"</div>";});
+  if(ops.length>30)h+='<p class="note">… '+(ops.length-30)+" more operations</p>";return h+"</details>";}
+/* ---------- coloured, tappable pictures of the operations ---------- */
+var VZ={},vzn=0;
+function vizCard(title,kind,X,Y,Z,k,words,nm,cls){
+  var id="vz"+(++vzn),d=R(title,'<div class="viz" id="'+id+'"></div>'+(words?W(words):""),cls);
+  VZ[id]={kind:kind,X:X,Y:Y,Z:Z,k:k,i:0,j:0,nm:nm||{},root:d.querySelector("#"+id)};vzRender(id);return d;}
+function vzRender(id){
+  var v=VZ[id],X=v.X,Y=v.Y,Z=v.Z,i=v.i,j=v.j,nm=v.nm,kind=v.kind,h="",calc="",a=nm.X||"A",b=nm.Y||"B",z=nm.Z||"result";
+  function T(M,role,cls){return mtable(M,{g:id,role:role,cls:cls});}
+  if(kind==="add"||kind==="sub"||kind==="had"){
+    var sym=kind==="add"?"+":kind==="sub"?"−":"×",sel=function(p,q){return p===i&&q===j?"h1":"";},sel2=function(p,q){return p===i&&q===j?"h2":"";},sel3=function(p,q){return p===i&&q===j?"h3":"";};
+    h='<div class="inl">'+T(X,"X",sel)+op(sym)+T(Y,"Y",sel2)+op("=")+T(Z,"Z",sel3)+"</div>";
+    calc="Position (row "+(i+1)+", column "+(j+1)+"):  <span class='c1'>"+fv(X[i][j])+"</span> "+sym+" <span class='c2'>"+fv(Y[i][j])+"</span> = <span class='c3'>"+fv(Z[i][j])+"</span>";
+    calc+="<br><span class='note'>"+(kind==="had"?"Multiply":kind==="add"?"Add":"Subtract")+" the two numbers that sit in the same position in "+a+" and "+b+". Do this for every position.</span>";}
+  else if(kind==="scale"){
+    h='<div class="inl"><span class="c2" style="padding:6px 10px">k = '+fv(v.k)+"</span>"+op("×")+T(X,"X",function(p,q){return p===i&&q===j?"h1":"";})+op("=")+T(Z,"Z",function(p,q){return p===i&&q===j?"h3":"";})+"</div>";
+    calc="Position (row "+(i+1)+", column "+(j+1)+"):  <span class='c2'>"+fv(v.k)+"</span> × <span class='c1'>"+fv(X[i][j])+"</span> = <span class='c3'>"+fv(Z[i][j])+"</span><br><span class='note'>Every number in the matrix is multiplied by k.</span>";}
+  else if(kind==="tr"){
+    h='<div class="inl">'+T(X,"X",function(p){return p===i?"h1":"";})+op("→")+T(Z,"Z",function(p,q){return q===i?"h1":"";})+"</div>";
+    calc="<span class='c1'>Row "+(i+1)+" of "+a+" = "+inl(X[i])+"</span> becomes <span class='c1'>column "+(i+1)+" of "+z+"</span>.<br><span class='note'>Flip the matrix over its main diagonal (top-left to bottom-right): the 1st row becomes the 1st column, the 2nd row the 2nd column, and so on. Tap a row to follow it.</span>";}
+  else{ // mul
+    var m=nr(X),n=nc(X),terms=[],t;
+    h='<div class="inl">'+T(X,"X",function(p){return p===i?"h1":"";})+op("×")+T(Y,"Y",function(p,q){return q===j?"h2":"";})+op("=")+T(Z,"Z",function(p,q){return p===i&&q===j?"h3":(p===i||q===j?"hz":"");})+"</div>";
+    for(t=0;t<n;t++)terms.push("<span class='c1'>"+fv(X[i][t])+"</span>·<span class='c2'>"+fv(Y[t][j])+"</span>");
+    calc="Entry in row "+(i+1)+", column "+(j+1)+" of the result:<br><span class='c1'>row "+(i+1)+" of "+a+" = "+inl(X[i])+"</span><br><span class='c2'>column "+(j+1)+" of "+b+" = "+inl(Y.map(function(r){return r[j];}))+"ᵀ</span><br>"+terms.join(" + ")+" = <span class='c3'>"+fv(Z[i][j])+"</span>";
+    calc+="<br><span class='note'>Multiply the numbers of the row and the column one by one, then add the products. The result has "+m+" row"+(m>1?"s":"")+" and "+nc(Y)+" column"+(nc(Y)>1?"s":"")+": the rows of the first matrix and the columns of the second.</span>";}
+  v.root.innerHTML=h+'<div class="calc">'+calc+'</div><p class="legend">Tap any number to see how it is made.'+(kind==="mul"?' &nbsp;<span class="c1">teal</span> = row, <span class="c2">orange</span> = column, <span class="c3">green</span> = the entry they produce.':kind==="tr"?"":' &nbsp;<span class="c1">teal</span> / <span class="c2">orange</span> = the numbers used, <span class="c3">green</span> = the result.')+"</p>";}
+document.addEventListener("click",function(e){var td=e.target.closest&&e.target.closest("td[data-g]");if(!td)return;var v=VZ[td.getAttribute("data-g")];if(!v)return;
+  var r=+td.getAttribute("data-i"),c=+td.getAttribute("data-j"),role=td.getAttribute("data-role"),k=v.kind;
+  if(k==="mul"){if(role==="X")v.i=r;else if(role==="Y")v.j=c;else{v.i=r;v.j=c;}}else if(k==="tr"){v.i=role==="X"?r:c;}else{v.i=r;v.j=c;}
+  vzRender(td.getAttribute("data-g"));});
+/* ---------- main ---------- */
+function run(){
+  var msg=$("msg");msg.textContent="";out=$("out");out.innerHTML="";GEOS=[];VZ={};
+  try{var A=edA.get();
+    if(tab==="P")props(A);else if(tab==="O")ops(A,edB.get());else if(tab==="V")vectors(A);else solve(A);
+  }catch(e){if(e instanceof MErr){msg.textContent="Problem: "+e.message;}else throw e;}}
+function detSteps(A,d){var n=nr(A);
+  if(n===1)return "det(A) = a₁₁ = "+fv(A[0][0]);
+  if(n===2){var a=A[0][0],b=A[0][1],c=A[1][0],e=A[1][1];return "For a 2×2 matrix [a b; c d]: det = a·d − b·c  (multiply the main diagonal, subtract the product of the other diagonal).\ndet(A) = ("+fv(a)+")·("+fv(e)+") − ("+fv(b)+")·("+fv(c)+") = "+fv(a*e)+" − "+fv(b*c)+" = "+fv(d.det);}
+  if(n===3){var m=function(i,j){var r=[],k,l;for(k=0;k<3;k++)if(k!==i)for(l=0;l<3;l++)if(l!==j)r.push(A[k][l]);return r[0]*r[3]-r[1]*r[2];};
+    var t=[0,1,2].map(function(j){return (j%2?"− ":(j?"+ ":""))+"("+fv(A[0][j])+")·("+fv(m(0,j))+")";}).join(" ");
+    return "Expand along the first row: each number of the row is multiplied by the determinant of the small 2×2 matrix left when its row and column are crossed out (signs alternate + − +).\ndet(A) = "+t+" = "+fv(d.det);}
+  if(d.singular)return "Row reduction produces a zero pivot (a row of zeros), so det(A) = 0.";
+  return "Reduce to triangular form with row operations. The determinant is the product of the pivots (with a sign change for each row swap): pivots = "+d.piv.map(fv).join(" · ")+", swaps = "+d.swaps+", so det(A) = "+(d.swaps%2?"−":"")+d.piv.map(fv).join(" · ")+" = "+fv(d.det);}
+function nl(s){return esc(s).replace(/\n/g,"<br>");}
+function geoCard(title,A,o,words){var id="g"+(GEOS.length+1),d=R(title,'<canvas id="cv'+id+'"></canvas><p class="note" id="nt'+id+'"></p>'+(words?W(words):""));GEOS.push({cv:"cv"+id,nt:"nt"+id,A:A,o:o||{}});drawGeo(GEOS[GEOS.length-1]);}
+function props(A){
+  var m=nr(A),n=nc(A),sq=m===n,tags=classify(A);
+  R("What kind of matrix is it?",'<div class="inl">'+mtable(A)+'</div><div class="tags">'+tags.map(function(t){return "<span>"+esc(t)+"</span>";}).join("")+"</div>"+W("A matrix is a table of numbers. “"+m+" × "+n+"” means "+m+" row"+(m>1?"s":"")+" (horizontal) and "+n+" column"+(n>1?"s":"")+" (vertical). The tags describe special patterns the matrix follows."));
+  var rk=rank(A);
+  R("Rank and nullity","<p>rank(A) = <b>"+rk+"</b></p><p>nullity(A) = "+n+" − "+rk+" = <b>"+(n-rk)+"</b></p>"+(sq?"<p>"+(rk===n?"The rows and columns are linearly independent: <b>A is invertible</b>.":"The rank is less than "+n+": <b>A is singular</b> (not invertible).")+"</p>":"")+W("The rank counts how many rows (or columns) bring genuinely new information, that is, are not just combinations of the others. Rank + nullity always equals the number of columns."),sq?(rk===n?"good":"warn"):"");
+  var d=null;
+  if(sq){d=det(A);R("Determinant and trace","<p>det(A) = <b>"+fv(d.det)+"</b></p><p class='note'>"+nl(detSteps(A,d))+"</p><p>trace(A) = sum of the diagonal = <b>"+fv(trace(A))+"</b></p>"+W("The determinant is one number telling how much the matrix stretches "+(m===2?"areas":m===3?"volumes":"space")+". If it is 0, the matrix squashes everything flat and cannot be undone. A negative sign means the picture is flipped (like in a mirror)."));
+    if(m===2)geoCard("Picture of the determinant",A,{},"The grey dashed square has area 1. The orange shape is what A turns it into. Its area is |det(A)| = "+fv(Math.abs(d.det))+(d.det===0?" (flat: all of the plane is squashed onto a line or a point)":"")+".");}
+  vizCard("Transpose Aᵀ","tr",A,null,tp(A),null,"The transpose flips the matrix over its main diagonal: rows become columns. Entry (i, j) of Aᵀ is entry (j, i) of A.",{X:"A",Z:"Aᵀ"});
+  if(sq){var inv=inverse(A);
+    if(inv.ok){var h="<div class='inl'>"+mtable(inv.inv)+"<span class='note'>= A⁻¹</span></div>";
+      if(m===2)h+="<p class='note'>For a 2×2 matrix: A⁻¹ = (1/det)·[d −b; −c a] = (1/"+fv(d.det)+")·["+fv(A[1][1])+" "+fv(-A[0][1])+"; "+fv(-A[1][0])+" "+fv(A[0][0])+"].</p>";
+      else h+="<p class='note'>Found with Gauss–Jordan: apply row operations to [A | I] until the left side becomes I; the right side is then A⁻¹.</p>"+stepsHtml(inv.ops,inv.aug,m);
+      h+=W("The inverse A⁻¹ undoes what A does. Multiplying them gives the identity matrix I (ones on the diagonal, zeros elsewhere), the “do nothing” matrix. Below you can check it.");
+      R("Inverse A⁻¹",h,"good");
+      vizCard("Check: A × A⁻¹ = I","mul",A,inv.inv,mm(A,inv.inv),null,"Tap the entries to see that every row of A times the matching column of A⁻¹ gives 1 on the diagonal and 0 elsewhere.",{X:"A",Y:"A⁻¹",Z:"I"});
+      if(m===2)geoCard("Picture of the inverse",A,{corners:true},"The arrows show where each corner of the square goes under A. The inverse A⁻¹ sends the orange shape back to the grey square.");}
+    else R("Inverse A⁻¹","<p>A has no inverse because det(A) = 0.</p>"+W("A singular matrix squashes space onto a line or a point; information is lost, so nothing can undo it."),"warn");
+    var ev=eigen(A);
+    R("Characteristic polynomial","<p class='m'>det(A − λI) = "+esc(polyStr(ev.poly,"λ"))+"</p>"+W("It is the polynomial obtained from det(A − λI). Its roots are the eigenvalues. For a 2×2 matrix it is λ² − trace·λ + det."));
+    var h2="";ev.vals.forEach(function(e){h2+="<p>λ = <b>"+esc(fc(e.re,e.im))+"</b>"+(e.mult>1?" &nbsp;(repeated "+e.mult+" times)":"")+(e.im!==0?" &nbsp;<span class='note'>complex</span>":"")+"</p>";});
+    var sum=0;ev.vals.forEach(function(e){for(var k=0;k<e.mult;k++){sum+=e.re;}});
+    h2+="<p class='note'>Check: the eigenvalues add up to the trace ("+fv(sum)+" = "+fv(trace(A))+")"+(d?" and multiply to the determinant ("+fv(d.det)+")":"")+".</p>"+W("An eigenvector is a direction that A only stretches (or flips), never turns. The eigenvalue λ is the stretch factor in that direction. See the Vectors tab for the eigenvectors.");
+    R("Eigenvalues",h2);
+    var allReal=ev.vals.every(function(e){return e.im===0;}),diagOK=allReal&&ev.vals.every(function(e){return e.vecs.length===e.mult;}),h3="";
+    if(!allReal)h3="<p>A has complex eigenvalues (the matrix turns directions, like a rotation), so it cannot be diagonalised using real numbers.</p>";
+    else if(diagOK){var cols_=[],dg=[];ev.vals.forEach(function(e){e.vecs.forEach(function(v){cols_.push(v);dg.push(e.re);});});
+      var P=tp(cols_),Dm=mk(n,n,function(i,j){return i===j?dg[i]:0;});
+      h3="<p><b>A is diagonalisable:</b> A = P·D·P⁻¹.</p><div class='inl'>"+mtable(P)+op("= P")+mtable(Dm)+op("= D")+"</div>"+W("Seen in the directions of its eigenvectors (the columns of P), A acts as simple stretches by the eigenvalues (the diagonal matrix D).");}
+    else h3="<p><b>A is not diagonalisable</b> (defective): for some eigenvalue there are fewer independent eigenvectors than its multiplicity.</p>";
+    R("Diagonalisation",h3,diagOK?"good":"warn");
+    if(same(A,tp(A))&&allReal){var mn=Infinity,mxv=-Infinity;ev.vals.forEach(function(e){mn=Math.min(mn,e.re);mxv=Math.max(mxv,e.re);});var tol=1e-9;
+      var df=mn>tol?"positive definite (all eigenvalues > 0)":mn>=-tol?"positive semi-definite (eigenvalues ≥ 0, at least one is 0)":mxv<-tol?"negative definite (all eigenvalues < 0)":mxv<=tol?"negative semi-definite":"indefinite (eigenvalues of both signs)";
+      R("Definiteness (symmetric matrix)","<p>A is <b>"+df+"</b>.</p>"+W("For a symmetric matrix, “positive definite” means xᵀAx is positive for every non-zero vector x (like a bowl-shaped surface)."));}}
+  var fro=0,c1=0,ci=0,i,j;A.forEach(function(r){var rs=0;r.forEach(function(v){fro+=v*v;rs+=Math.abs(v);});ci=Math.max(ci,rs);});
+  for(j=0;j<n;j++){var cs=0;for(i=0;i<m;i++)cs+=Math.abs(A[i][j]);c1=Math.max(c1,cs);}
+  var sv=singularValues(A),nrm="<p>Frobenius norm ‖A‖F = √(sum of squares) = <b>"+fv(Math.sqrt(fro))+"</b></p><p>1-norm (largest column sum of |entries|) = <b>"+fv(c1)+"</b></p><p>∞-norm (largest row sum of |entries|) = <b>"+fv(ci)+"</b></p><p>2-norm (largest singular value) = <b>"+fv(sv[0])+"</b></p><p>Singular values: "+sv.map(fv).join(", ")+"</p>";
+  if(sq){var smin=sv[sv.length-1];nrm+="<p>Condition number κ₂ = σmax/σmin = <b>"+(smin>1e-10*Math.max(1,sv[0])?fv(sv[0]/smin):"∞ (A is singular)")+"</b></p>";}
+  R("Norms and singular values",nrm+W("A norm measures the “size” of a matrix with one number. The singular values are the stretch factors of A along its principal directions; a very large condition number means the matrix is almost singular and results can be inaccurate."));
+  var f=rref(A);R("Reduced row echelon form (RREF)",mtable(f.R)+"<p class='note'>Pivot columns: "+(f.piv.length?f.piv.map(function(p){return p+1;}).join(", "):"none")+".</p>"+W("RREF is a simplified version of the matrix obtained with three allowed row operations: swap two rows, multiply a row by a non-zero number, add a multiple of one row to another. The leading 1s (pivots) show the rank.")+stepsHtml(f.ops,A));
+}
+function ops(A,B){
+  var kS=$("kk").value,pS=$("pp").value,k,p;
+  try{k=parseNum(kS);}catch(e){throw new MErr("The number k: "+e.message);}
+  try{p=parseNum(pS);}catch(e){throw new MErr("The power n: "+e.message);}
+  var ma=nr(A),na=nc(A),mb=nr(B),nb=nc(B),same_=ma===mb&&na===nb;
+  R("Your two matrices",'<div class="inl">'+mtable(A)+op("A")+mtable(B)+op("B")+"</div><p class='note'>A is "+ma+"×"+na+" and B is "+mb+"×"+nb+" (rows × columns). Tap the numbers in the results below: the cells used are colored so you can follow every calculation.</p>");
+  if(same_){
+    vizCard("A + B","add",A,B,madd(A,B,1),null,"Add the numbers that sit in the same position. It only works when both matrices have the same size.",{X:"A",Y:"B",Z:"A + B"});
+    vizCard("A − B","sub",A,B,madd(A,B,-1),null,"Subtract position by position (same size needed).",{X:"A",Y:"B",Z:"A − B"});
+    vizCard("A ∘ B (Hadamard product: entry by entry)","had",A,B,mhad(A,B),null,"This is not the usual matrix product: each number of A is simply multiplied by the number of B in the same position.",{X:"A",Y:"B",Z:"A ∘ B"});}
+  else R("A + B, A − B","<p>Not possible: addition and subtraction need two matrices of the same size (A is "+ma+"×"+na+", B is "+mb+"×"+nb+").</p>"+W("Numbers are added position by position, so each position must exist in both matrices."),"warn");
+  var multW="Each entry of the product is a row of the first matrix “times” a column of the second: multiply the numbers pair by pair and add. It works when the number of columns of the first matrix equals the number of rows of the second.";
+  if(na===mb)vizCard("A × B","mul",A,B,mm(A,B),null,multW,{X:"A",Y:"B",Z:"A × B"});else R("A × B","<p>Not possible: the number of columns of A ("+na+") must equal the number of rows of B ("+mb+").</p>"+W("A row of A needs a column of B of the same length to be multiplied pair by pair."),"warn");
+  if(nb===ma)vizCard("B × A","mul",B,A,mm(B,A),null,multW,{X:"B",Y:"A",Z:"B × A"});else R("B × A","<p>Not possible: the number of columns of B ("+nb+") must equal the number of rows of A ("+ma+").</p>","warn");
+  if(na===mb&&nb===ma&&ma===na&&mb===nb)R("Does AB = BA?","<p>"+(same(mm(A,B),mm(B,A))?"Yes, these two matrices commute.":"<b>No.</b> Matrix multiplication is generally not commutative: AB ≠ BA.")+"</p>"+W("With numbers 2×3 = 3×2, but with matrices the order usually matters."));
+  vizCard("k·A (k = "+fv(k)+")","scale",A,null,mscale(A,k),k,"Multiply every number of the matrix by k.",{X:"A",Z:"k·A"});
+  vizCard("k·B (k = "+fv(k)+")","scale",B,null,mscale(B,k),k,"",{X:"B",Z:"k·B"});
+  vizCard("Transpose Aᵀ","tr",A,null,tp(A),null,"Rows become columns.",{X:"A",Z:"Aᵀ"});
+  vizCard("Transpose Bᵀ","tr",B,null,tp(B),null,"",{X:"B",Z:"Bᵀ"});
+  if(ma===na){
+    if(Math.abs(p-Math.round(p))>1e-9||Math.abs(p)>50)R("Aⁿ","<p>The power n must be a whole number between −50 and 50.</p>","warn");
+    else{p=Math.round(p);
+      if(p>=2)vizCard("A^"+p+" = A^"+(p-1)+" × A","mul",mpow(A,p-1),A,mpow(A,p),null,"A power means repeated multiplication: A² = A × A, A³ = A × A × A, and so on. Here the last multiplication is shown.",{X:"A"+(p-1>1?"^"+(p-1):""),Y:"A",Z:"A^"+p});
+      else if(p===1)R("A¹","<div class='inl'>"+mtable(A)+"</div><p class='note'>A to the power 1 is A itself.</p>");
+      else if(p===0)R("A⁰","<div class='inl'>"+mtable(eye(ma))+"</div>"+W("Any matrix to the power 0 is the identity matrix I, like x⁰ = 1."));
+      else{var iv=inverse(A);R("A"+"⁻"+(-p)+" (n = "+p+")",iv.ok?"<div class='inl'>"+mtable(mpow(iv.inv,-p))+"</div>"+W("A negative power uses the inverse: A⁻"+(-p)+" = (A⁻¹)^"+(-p)+"."):"<p>A is singular, so negative powers do not exist.</p>",iv.ok?"":"warn");}}
+    var iA=inverse(A),iB=nr(B)===nc(B)?inverse(B):{ok:false};
+    R("Inverses",(iA.ok?'<div class="inl">'+mtable(iA.inv)+"<span class='note'>= A⁻¹</span></div>":"<p>A is singular: no inverse.</p>")+(nr(B)===nc(B)?(iB.ok?'<div class="inl">'+mtable(iB.inv)+"<span class='note'>= B⁻¹</span></div>":"<p>B is singular: no inverse.</p>"):"<p class='note'>B is not square.</p>")+W("The inverse undoes the matrix: A × A⁻¹ = I. Only square matrices with determinant ≠ 0 have one."));
+    if(iA.ok&&iB.ok&&nr(B)===ma)R("Check: (AB)⁻¹ = B⁻¹A⁻¹","<p>"+(same(inverse(mm(A,B)).inv,mm(iB.inv,iA.inv),1e-7)?"✓ Both sides are equal.":"The two sides differ because of rounding.")+"</p>"+W("To undo “first B then A” you must undo A first, then B: the order reverses (like taking off shoes before socks)."),"good");
+    R("Determinants",'<p>det(A) = <b>'+fv(det(A).det)+"</b>"+(nr(B)===nc(B)?" &nbsp;&nbsp; det(B) = <b>"+fv(det(B).det)+"</b>":"")+"</p>"+(na===mb&&nb===ma&&ma===nb?"<p class='note'>det(AB) = det(A)·det(B) = "+fv(det(A).det*det(B).det)+"; here det(AB) = "+fv(det(mm(A,B)).det)+".</p>":"")+W("The determinant of a product is the product of the determinants: stretching by A then by B multiplies the stretch factors."));}
+}
+function vectors(A){
+  var m=nr(A),n=nc(A),i,j,rk=rank(A);
+  R("The matrix as row vectors",'<div class="inl">'+mtable(A,{cls:function(p){return p%2?"h2":"h1";}})+"</div>"+A.map(function(r,i){return "<p><span class='"+(i%2?"c2":"c1")+"'>r"+(i+1)+" = "+inl(r)+"</span>&nbsp; <span class='note'>length "+fv(Math.sqrt(r.reduce(function(s,v){return s+v*v;},0)))+"</span></p>";}).join("")+W("Each row of the matrix is a vector (a list of numbers, like an arrow). The colors show which row is which."));
+  var cols=tp(A);
+  R("The matrix as column vectors",'<div class="inl">'+mtable(A,{cls:function(p,q){return q%2?"h2":"h1";}})+"</div>"+cols.map(function(c,j){return "<p><span class='"+(j%2?"c2":"c1")+"'>c"+(j+1)+" = "+inl(c)+"ᵀ</span>&nbsp; <span class='note'>length "+fv(Math.sqrt(c.reduce(function(s,v){return s+v*v;},0)))+"</span></p>";}).join("")+W("Each column is a vector too. The columns are the most useful view: A·x = x₁·c₁ + x₂·c₂ + …, so the columns say where the unit vectors e₁, e₂, … go."));
+  R("The matrix as one long vector",'<div class="inl">'+colv([].concat.apply([],cols))+"</div>"+W("vec(A) stacks the columns on top of each other ("+m*n+" numbers). It is used when a matrix must be treated as a single vector."));
+  var f=rref(A,{noLog:true}),rowB=f.R.filter(function(r){return r.some(function(v){return v!==0;});}),colB=f.piv.map(function(p){return A.map(function(r){return r[p];});}),nsB=nullspace(A),lnB=nullspace(tp(A));
+  function basis(vs,what){if(!vs.length)return "<p>"+what+" contains only the zero vector (dimension 0).</p>";return '<div class="inl">'+vs.map(function(v){return colv(v);}).join("")+"</div><p class='note'>dimension "+vs.length+"</p>";}
+  R("Column space",basis(colB,"The column space")+"<p class='note'>Basis: the columns of A at the pivot positions ("+f.piv.map(function(p){return p+1;}).join(", ")+"). It lives in ℝ"+sup(m)+".</p>"+W("Everything A can produce as an output: all combinations of its columns. For a 2×2 matrix of rank 2 it is the whole plane; of rank 1, a line."));
+  R("Row space",basis(rowB,"The row space")+"<p class='note'>Basis: the non-zero rows of the RREF. It lives in ℝ"+sup(n)+". Its dimension equals the rank.</p>"+W("All combinations of the rows."));
+  R("Null space (all x with Ax = 0)",basis(nsB,"The null space")+"<p class='note'>Rank + nullity = "+rk+" + "+nsB.length+" = "+n+" ✓.</p>"+W("The inputs that A sends to zero. If only the zero vector is in it, A loses no information (the columns are independent)."));
+  R("Left null space (all y with Aᵀy = 0)",basis(lnB,"The left null space")+"<p class='note'>Dimension "+lnB.length+" = "+m+" − "+rk+".</p>");
+  var G=mm(tp(A),A),diagG=true,id_=true;for(i=0;i<n;i++)for(j=0;j<n;j++){if(i!==j&&Math.abs(G[i][j])>1e-9)diagG=false;if(Math.abs(G[i][j]-(i===j?1:0))>1e-9)id_=false;}
+  R("Dot products of the columns (AᵀA)",mtable(G)+"<p class='note'>Entry (i, j) = cᵢ · cⱼ. "+(id_?"The columns are orthonormal (orthogonal and of length 1).":diagG?"All the off-diagonal entries are 0: the columns are orthogonal to each other.":"Some columns are not orthogonal to each other.")+"</p><p>"+(rk===n?"The "+n+" columns are <b>linearly independent</b>.":"The columns are <b>linearly dependent</b>: the null space is not trivial.")+"</p>"+W("The dot product of two vectors is 0 when they are perpendicular. “Independent” means no column is a combination of the others."));
+  if(m===n){var ev=eigen(A),h="";
+    ev.vals.forEach(function(e){if(e.im!==0){h+="<p>λ = "+esc(fc(e.re,e.im))+" : complex eigenvalue (no real eigenvector).</p>";return;}
+      h+="<p>λ = <b>"+fv(e.re)+"</b>"+(e.mult>1?" (multiplicity "+e.mult+")":"")+" :</p>";
+      if(!e.vecs.length)h+="<p class='note'>no eigenvector found</p>";else h+='<div class="inl">'+e.vecs.map(function(v){return colv(v);}).join("")+"</div>"+(e.vecs.length<e.mult?"<p class='note'>Only "+e.vecs.length+" independent eigenvector"+(e.vecs.length>1?"s":"")+" for multiplicity "+e.mult+": the matrix is defective.</p>":"");});
+    R("Eigenvectors",h+W("An eigenvector v is a direction that A only stretches: A·v = λ·v. Any non-zero multiple of v works too."));}
+  if(m===2&&n===2)geoCard("Picture: what A does to the plane",A,{eigen:true},"");
+}
+function sup(n){return String(n).split("").map(function(c){return "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c];}).join("");}
+function solve(A){
+  var m=nr(A),n=nc(A);
+  edb.rows=m;edb.cols=1;edb.sr.value=m;if(edb.inputs.length!==m){edb.save();edb.build();}
+  var b=edb.get().map(function(r){return r[0];});
+  var s=solveSystem(A,b);
+  var eqs=A.map(function(r,i){var t="",j;for(j=0;j<n;j++){var a=r[j];if(Math.abs(a)<1e-12)continue;t+=(t?(a<0?" − ":" + "):(a<0?"-":""))+(Math.abs(a)===1?"":fv(Math.abs(a)))+"x"+(j+1);}return (t||"0")+" = "+fv(b[i]);});
+  R("The system",'<p class="m">'+eqs.map(esc).join("<br>")+"</p><div class='inl'>"+mtable(A)+op("x  =")+colv(b)+"</div>"+W("A system of linear equations can be written A·x = b. We look for the unknowns x (x1, x2, …) that make every equation true. The method: row-reduce the augmented matrix [A | b]."));
+  var h=stepsHtml(s.f.ops,s.aug,n);
+  if(s.type==="none")R("No solution","<p>The system is <b>inconsistent</b>: after row reduction one row reads 0 = non-zero, so no x satisfies all the equations.</p>"+mtable(s.f.R,{split:n})+h+W("The equations contradict each other (for example two parallel lines that never meet)."),"warn");
+  else if(s.type==="one"){var chk=mm(A,s.x.map(function(v){return [v];}));
+    vizCard("Unique solution","mul",A,s.x.map(function(v){return [v];}),chk,null,"The solution is the single x that works. The check multiplies A by x: each row of A times x gives the matching number of b.",{X:"A",Y:"x",Z:"A·x = b"},"good");
+    R("Solution values","<p class='m'>"+s.x.map(function(v,i){return "x"+(i+1)+" = "+fv(v);}).join(",  ")+"</p><p class='note'>RREF of [A | b]:</p>"+mtable(s.f.R,{split:n})+h);}
+  else{var t="<p><b>Infinitely many solutions</b> ("+s.null.length+" free variable"+(s.null.length>1?"s":"")+"). The general solution is a particular solution plus any combination of null-space vectors:</p><div class='inl'>"+colv(s.x)+op("+")+s.null.map(function(v,i){return "<span class='note'>t"+(i+1)+"</span>"+colv(v)+(i<s.null.length-1?op("+"):"");}).join("")+"</div><p class='note'>RREF of [A | b]:</p>"+mtable(s.f.R,{split:n})+h+W("The equations do not pin the unknowns down completely: some variables can be chosen freely (t1, t2, …) and the others follow (for example two equations that describe the same line).");
+    R("Infinitely many solutions",t,"warn");}
+}
+function drawGeo(g){
+  var cv=$(g.cv),A=g.A,o=g.o;if(!cv)return;var dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=Math.round(Math.min(w,380));cv.style.height=h+"px";cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  var ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  var pts=[[0,0],[1,0],[1,1],[0,1]],img=pts.map(function(p){return [A[0][0]*p[0]+A[0][1]*p[1],A[1][0]*p[0]+A[1][1]*p[1]];});
+  var ev=o.eigen?eigen(A).vals.filter(function(e){return e.im===0&&e.vecs.length;}):[];
+  var ext=1.4;img.forEach(function(p){ext=Math.max(ext,Math.abs(p[0])*1.25,Math.abs(p[1])*1.25);});
+  var cx=w/2,cy=h/2,S=Math.min(w,h)/2/ext;
+  function X(x){return cx+x*S;}function Y(y){return cy-y*S;}
+  ctx.font="11px system-ui,sans-serif";ctx.textBaseline="middle";ctx.lineWidth=1;
+  var st=ext>8?5:ext>4?2:1,v;ctx.strokeStyle=css("--grid");ctx.fillStyle=css("--mut");
+  for(v=-Math.floor(ext);v<=ext;v+=st){ctx.beginPath();ctx.moveTo(X(v),0);ctx.lineTo(X(v),h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,Y(v));ctx.lineTo(w,Y(v));ctx.stroke();if(v!==0){ctx.textAlign="center";ctx.fillText(v,X(v),Y(0)+10);ctx.textAlign="right";ctx.fillText(v,X(0)-4,Y(v));}}
+  ctx.strokeStyle=css("--axis");ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(w,Y(0));ctx.moveTo(X(0),0);ctx.lineTo(X(0),h);ctx.stroke();
+  ctx.setLineDash([6,5]);ctx.lineWidth=1.6;ctx.strokeStyle=css("--red");
+  ev.forEach(function(e){var vv=e.vecs[0],l=Math.hypot(vv[0],vv[1])||1,dx=vv[0]/l*ext*3,dy=vv[1]/l*ext*3;ctx.beginPath();ctx.moveTo(X(-dx),Y(-dy));ctx.lineTo(X(dx),Y(dy));ctx.stroke();});ctx.setLineDash([]);
+  ctx.setLineDash([4,4]);ctx.strokeStyle=css("--mut");ctx.lineWidth=1.4;ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]));});ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=css("--c2");ctx.globalAlpha=.25;ctx.beginPath();img.forEach(function(p,i){i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]));});ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=css("--c2");ctx.lineWidth=2;ctx.stroke();
+  function head(x0,y0,x1,y1,col,sz){ctx.fillStyle=col;var a=Math.atan2(y1-y0,x1-x0);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-sz*Math.cos(a-.4),y1-sz*Math.sin(a-.4));ctx.lineTo(x1-sz*Math.cos(a+.4),y1-sz*Math.sin(a+.4));ctx.closePath();ctx.fill();}
+  if(o.corners){ctx.strokeStyle=css("--mut");ctx.lineWidth=1.2;for(var k=1;k<4;k++){var x0=X(pts[k][0]),y0=Y(pts[k][1]),x1=X(img[k][0]),y1=Y(img[k][1]);if(Math.hypot(x1-x0,y1-y0)<8)continue;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();head(x0,y0,x1,y1,css("--mut"),8);}}
+  function arrow(p,col,lab){ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(p[0]),Y(p[1]));ctx.stroke();head(X(0),Y(0),X(p[0]),Y(p[1]),col,10);
+    ctx.fillStyle=col;ctx.font="bold 12px system-ui,sans-serif";ctx.textAlign="left";ctx.fillText(lab,X(p[0])+6,Y(p[1])-8);}
+  arrow(img[1],css("--c1"),"Ae₁ = ("+fv(img[1][0])+", "+fv(img[1][1])+")");arrow(img[3],"#8e44ad","Ae₂ = ("+fv(img[3][0])+", "+fv(img[3][1])+")");
+  var d=A[0][0]*A[1][1]-A[0][1]*A[1][0];
+  $(g.nt).innerHTML="Dashed grey square: the unit square (corners (0,0), (1,0), (1,1), (0,1)). Orange shape: its image under A. The arrows are the images of the unit vectors e₁ = (1, 0) and e₂ = (0, 1), which are exactly the <b>columns</b> of A. Area scale = |det A| = "+fv(Math.abs(d))+(d<0?" (orientation flipped)":"")+(d===0?" — everything is squashed onto a line or a point":"")+"."+(o.eigen?(ev.length?" Red dashed lines: eigenvector directions; vectors on them are only stretched (by λ = "+ev.map(function(e){return fv(e.re);}).join(" and ")+").":" There is no real eigenvector direction: A turns every direction."):"");
+}
+window.addEventListener("resize",function(){GEOS.forEach(drawGeo);});
+if(window.matchMedia){var mq=window.matchMedia("(prefers-color-scheme:dark)");if(mq.addEventListener)mq.addEventListener("change",function(){run();});}
+init();
+</script></body></html>
