@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Equation Plotter</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5d6b78;--line:#d9e0e6;--c1:#0e7c86;--c2:#e67e22;--red:#c0392b;--grid:#e3e8ec;--axis:#8a96a2}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b232b;--ink:#e6ecf1;--mut:#9aa8b5;--line:#2f3b46;--c1:#3cc4cf;--c2:#f39c4a;--red:#ff7b6b;--grid:#2a343e;--axis:#7f8c99}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:14px 16px 28px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.eq{display:flex;align-items:center;gap:8px;margin-bottom:8px}.eq b{white-space:nowrap;min-width:92px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid #4b8bbe;outline-offset:1px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.keys button{padding:7px 11px;font-size:.95rem}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+button.go{background:#14284b;color:#fff;border-color:transparent;font-weight:600}
+@media (prefers-color-scheme:dark){button.go{background:#3b6ea5}}
+.rng{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}.rng label{font-size:.78rem;color:var(--mut);display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}.row select{flex:1;min-width:190px}
+#msg{margin:8px 0 0;font-size:.92rem;min-height:1.3em}#msg.err{color:var(--red)}
+.wrap{position:relative}canvas{width:100%;display:block;border-radius:8px;touch-action:none;background:var(--card);cursor:grab}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 8px;font-size:.92rem}
+#cross{margin:8px 0 0;font-size:.92rem}#cross b{color:var(--red)}
+.hint{color:var(--mut);font-size:.8rem;margin:6px 0 0}
+</style></head>
+<body><main>
+<h1>Equation Plotter</h1>
+<p class="sub">Type two equations in x and see both curves in one graph, with the points where they cross.</p>
+
+<div class="card">
+  <div class="eq"><b style="color:var(--c1)"><span class="dot" style="background:var(--c1)"></span>y 1 =</b><input id="e1" value="x^2 - 4" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  <div class="eq"><b style="color:var(--c2)"><span class="dot" style="background:var(--c2)"></span>y 2 =</b><input id="e2" value="2x + 1" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+  <div class="keys" id="keys" aria-label="Quick keys"></div>
+  <div class="rng">
+    <div><label for="x0">x min</label><input id="x0" value="-6" inputmode="decimal"></div>
+    <div><label for="x1">x max</label><input id="x1" value="6" inputmode="decimal"></div>
+    <div><label for="y0">y min</label><input id="y0" placeholder="auto" inputmode="decimal"></div>
+    <div><label for="y1">y max</label><input id="y1" placeholder="auto" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <button class="go" id="plot">Plot</button>
+    <button id="save">Save image</button>
+    <select id="ex" aria-label="Examples"><option value="">Load an example...</option></select>
+  </div>
+  <p id="msg"></p>
+</div>
+
+<div class="card">
+  <div class="legend"><span><span class="dot" style="background:var(--c1)"></span><span id="l1"></span></span><span><span class="dot" style="background:var(--c2)"></span><span id="l2"></span></span><span><span class="dot" style="background:var(--red)"></span>crossing points</span></div>
+  <div class="wrap"><canvas id="cv"></canvas></div>
+  <p id="cross"></p>
+  <p class="hint">Drag to move the graph. Pinch or use the mouse wheel to zoom. Double-tap to reset the view.</p>
+</div>
+
+<div class="card" style="font-size:.9rem;color:var(--mut)">
+  <b style="color:var(--ink)">How to type equations.</b> Use <code>x</code> as the variable. Powers: <code>x^2</code>. The multiplication sign can be left out: <code>2x+1</code>, <code>3(x+1)</code>.
+  Functions: <code>sin cos tan asin acos atan sinh cosh tanh exp sqrt abs ln</code> (natural log) <code>log</code> (base 10) <code>log2</code>. Constants: <code>pi</code>, <code>e</code>. Write functions with brackets, e.g. <code>sin(x)</code>.
+</div>
+</main>
+
+<script>
+//#CORE-START
+/* ---- Reading an equation safely: a small parser, no eval ---- */
+var FUNCS={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,exp:Math.exp,sqrt:Math.sqrt,abs:Math.abs,ln:Math.log,log:Math.log10,log10:Math.log10,log2:Math.log2,floor:Math.floor,ceil:Math.ceil};
+var CONSTS={pi:Math.PI,e:Math.E};
+function EqErr(m){this.message=m;}
+function tokenize(s){
+  var t=[],i=0,m;
+  while(i<s.length){
+    var c=s[i];
+    if(/\s/.test(c)){i++;continue;}
+    if((m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i)))){t.push({k:"num",v:parseFloat(m[0])});i+=m[0].length;continue;}
+    if((m=/^[a-z_][a-z0-9_]*/.exec(s.slice(i)))){t.push({k:"id",v:m[0]});i+=m[0].length;continue;}
+    if("+-*/^()".indexOf(c)>=0){t.push({k:c});i++;continue;}
+    throw new EqErr("The symbol '"+c+"' is not allowed in an equation.");
+  }
+  return t;
+}
+function compileEquation(text){
+  var s=String(text).trim().toLowerCase().replace(/\*\*/g,"^").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/π/g,"pi").replace(/,/g,".");
+  s=s.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/,"");
+  if(s.indexOf("=")>=0)throw new EqErr("Type only the right-hand side, e.g.  x^2 - 4  (no '=' sign).");
+  if(!s)throw new EqErr("The equation is empty.");
+  var tk=tokenize(s),p=0;
+  function peek(){return tk[p];}
+  function isStart(t){return t&&(t.k==="num"||t.k==="id"||t.k==="(");}
+  function expr(){var a=term();while(peek()&&(peek().k==="+"||peek().k==="-")){var op=tk[p++].k,b=term(),l=a;a=op==="+"?(function(l,b){return function(x){return l(x)+b(x);};})(l,b):(function(l,b){return function(x){return l(x)-b(x);};})(l,b);}return a;}
+  function term(){var a=unary();
+    for(;;){var t=peek();if(!t)break;
+      if(t.k==="*"||t.k==="/"){p++;var b=unary(),l=a;a=t.k==="*"?(function(l,b){return function(x){return l(x)*b(x);};})(l,b):(function(l,b){return function(x){return l(x)/b(x);};})(l,b);}
+      else if(isStart(t)){var b2=unary(),l2=a;a=(function(l,b){return function(x){return l(x)*b(x);};})(l2,b2);}  // implicit multiplication: 2x, 3(x+1), x(x+1)
+      else break;}
+    return a;}
+  function unary(){var t=peek();if(t&&t.k==="-"){p++;var a=unary();return function(x){return -a(x);};}if(t&&t.k==="+"){p++;return unary();}return power();}
+  function power(){var base=primary();if(peek()&&peek().k==="^"){p++;var ex=unary();return function(x){return Math.pow(base(x),ex(x));};}return base;}
+  function primary(){var t=tk[p++];
+    if(!t)throw new EqErr("The equation ends too early. Check the operators and brackets.");
+    if(t.k==="num"){var v=t.v;return function(){return v;};}
+    if(t.k==="("){var a=expr();if(!peek()||peek().k!==")")throw new EqErr("A bracket is not closed.");p++;return a;}
+    if(t.k==="id"){
+      if(t.v==="x")return function(x){return x;};
+      if(Object.prototype.hasOwnProperty.call(CONSTS,t.v)){var c=CONSTS[t.v];return function(){return c;};}
+      if(Object.prototype.hasOwnProperty.call(FUNCS,t.v)){if(!peek()||peek().k!=="(")throw new EqErr("Write the function with brackets, e.g. "+t.v+"(x).");p++;var arg=expr();if(!peek()||peek().k!==")")throw new EqErr("A bracket is not closed.");p++;var f=FUNCS[t.v];return function(x){return f(arg(x));};}
+      throw new EqErr("Unknown name '"+t.v+"'. Use x, pi, e or a function such as sin(x).");}
+    throw new EqErr("Unexpected '"+t.k+"'. Check the operators.");}
+  var fn=expr();
+  if(p<tk.length)throw new EqErr("Could not read the equation near '"+(tk[p].v!==undefined?tk[p].v:tk[p].k)+"'.");
+  return function(x){var y=fn(x);return (isFinite(y)&&Math.abs(y)<1e9)?y:NaN;};
+}
+/* ---- crossing points ---- */
+function intersections(f,g,xmin,xmax){
+  var n=6000,pts=[],px=null,i,a,b,x,lo,hi,mid,dm,r,fy,gy;
+  function d(x){return f(x)-g(x);}
+  var prevX=xmin,prevD=d(xmin);
+  for(i=1;i<=n;i++){
+    x=xmin+(xmax-xmin)*i/n;a=prevD;b=d(x);
+    if(isFinite(a)&&isFinite(b)){
+      if(a===0){add(prevX);}
+      else if(a*b<0){lo=prevX;hi=x;for(var k=0;k<60;k++){mid=(lo+hi)/2;dm=d(mid);if((dm<0)===(a<0))lo=mid;else hi=mid;}
+        r=(lo+hi)/2;fy=f(r);gy=g(r);if(isFinite(fy)&&isFinite(gy)&&Math.abs(fy-gy)<=1e-6*(1+Math.abs(fy)))add(r);}}
+    prevX=x;prevD=b;}
+  if(prevD===0)add(xmax);
+  function add(r){if(pts.length&&Math.abs(r-pts[pts.length-1][0])<(xmax-xmin)*1e-6)return;pts.push([r,f(r)]);}
+  return pts;
+}
+/* ---- automatic y range that ignores huge spikes (tan, 1/x) ---- */
+function autoY(f,g,x0,x1){
+  var v=[],i,x,y,N=800;
+  for(i=0;i<=N;i++){x=x0+(x1-x0)*i/N;y=f(x);if(isFinite(y))v.push(y);y=g(x);if(isFinite(y))v.push(y);}
+  if(!v.length)return null;
+  v.sort(function(a,b){return a-b;});
+  var lo=v[0],hi=v[v.length-1],p5=v[Math.floor(v.length*.05)],p95=v[Math.min(v.length-1,Math.floor(v.length*.95))];
+  if((hi-lo)>10*(p95-p5)){lo=p5;hi=p95;}
+  var pad=(hi-lo)*.12||1;return [lo-pad,hi+pad];
+}
+function niceStep(span,target){var raw=span/target,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function fmt(v){if(v===0)return "0";var a=Math.abs(v);return (a>=1e5||a<1e-3)?v.toExponential(1):String(parseFloat(v.toPrecision(6)));}
+//#CORE-END
+
+/* ---- the page ---- */
+var $=function(id){return document.getElementById(id);};
+var cv=$("cv"),ctx=cv.getContext("2d"),view=null,F=null,G=null,pts=[];
+var EXAMPLES=[["Parabola and line","x^2 - 4","2x + 1",-6,6],["Supply and demand (price vs quantity)","0.5x + 10","50 - 0.5x",0,100],["sine and cosine","sin(x)","cos(x)",-6,6],["Exponential and line","exp(x)","x + 2",-6,6],["Cubic and parabola","x^3 - 3x","x^2 - 2",-4,4],["Hyperbola and line","1/x","0.5x",-6,6],["tan and a line","tan(x)","x",-6,6],["Circle halves (two curves)","sqrt(9 - x^2)","-sqrt(9 - x^2)",-4,4]];
+EXAMPLES.forEach(function(e,i){var o=document.createElement("option");o.value=i;o.textContent=e[0];$("ex").appendChild(o);});
+var KEYS=["x","^","(",")","pi","e","sin(","cos(","tan(","exp(","ln(","sqrt(","abs(","+","-","*","/"];
+var lastInput=$("e1");[$("e1"),$("e2")].forEach(function(el){el.addEventListener("focus",function(){lastInput=el;});});
+KEYS.forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent=k;
+  b.addEventListener("pointerdown",function(ev){ev.preventDefault();});   // keep the cursor in the equation box
+  b.addEventListener("click",function(){var el=lastInput,s=el.selectionStart==null?el.value.length:el.selectionStart,e=el.selectionEnd==null?s:el.selectionEnd;el.value=el.value.slice(0,s)+k+el.value.slice(e);el.focus();el.setSelectionRange(s+k.length,s+k.length);schedule();});
+  $("keys").appendChild(b);});
+
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function size(){var dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=Math.round(Math.max(260,Math.min(w*.75,window.innerHeight*.62)));cv.style.height=h+"px";cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);return {w:w,h:h,dpr:dpr};}
+function draw(){
+  if(!view||!F)return;var s=size(),w=s.w,h=s.h;ctx.setTransform(s.dpr,0,0,s.dpr,0,0);ctx.clearRect(0,0,w,h);
+  var X=function(x){return (x-view.x0)/(view.x1-view.x0)*w;},Y=function(y){return h-(y-view.y0)/(view.y1-view.y0)*h;};
+  ctx.font="11px system-ui,sans-serif";ctx.lineWidth=1;
+  var sx=niceStep(view.x1-view.x0,Math.max(3,w/90)),sy=niceStep(view.y1-view.y0,Math.max(3,h/60)),v;
+  ctx.strokeStyle=css("--grid");ctx.fillStyle=css("--mut");ctx.beginPath();
+  for(v=Math.ceil(view.x0/sx)*sx;v<=view.x1;v+=sx){ctx.moveTo(X(v),0);ctx.lineTo(X(v),h);}
+  for(v=Math.ceil(view.y0/sy)*sy;v<=view.y1;v+=sy){ctx.moveTo(0,Y(v));ctx.lineTo(w,Y(v));}
+  ctx.stroke();
+  var ax=Math.min(Math.max(Y(0),0),h),ay=Math.min(Math.max(X(0),0),w);
+  ctx.strokeStyle=css("--axis");ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,ax);ctx.lineTo(w,ax);ctx.moveTo(ay,0);ctx.lineTo(ay,h);ctx.stroke();
+  ctx.textAlign="center";ctx.textBaseline="top";var ly=Math.min(ax+3,h-14);
+  for(v=Math.ceil(view.x0/sx)*sx;v<=view.x1;v+=sx){if(Math.abs(v)<sx/1e3)continue;var tx0=X(v),tw0=ctx.measureText(fmt(v)).width;ctx.textAlign=tx0<tw0/2+2?"left":tx0>w-tw0/2-2?"right":"center";ctx.fillText(fmt(v),tx0<tw0/2+2?2:tx0>w-tw0/2-2?w-2:tx0,ly);}
+  ctx.textAlign=ay>w-40?"right":"left";ctx.textBaseline="middle";var lx=ay>w-40?ay-4:ay+4;
+  for(v=Math.ceil(view.y0/sy)*sy;v<=view.y1;v+=sy){if(Math.abs(v)<sy/1e3)continue;ctx.fillText(fmt(v),lx,Y(v));}
+  function curve(f,col){ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.beginPath();var pen=false,py=0,i,x,y,py2;
+    for(i=0;i<=w;i+=1){x=view.x0+(view.x1-view.x0)*i/w;y=f(x);
+      if(!isFinite(y)){pen=false;continue;}
+      py2=Y(y);if(pen&&Math.abs(py2-py)>h){pen=false;}   // lift the pen across asymptotes
+      if(pen)ctx.lineTo(i,py2);else ctx.moveTo(i,py2);pen=true;py=py2;}
+    ctx.stroke();}
+  curve(F,css("--c1"));curve(G,css("--c2"));
+  ctx.font="bold 11px system-ui,sans-serif";
+  pts.forEach(function(p){var px=X(p[0]),py=Y(p[1]);if(px<0||px>w||py<0||py>h)return;
+    ctx.fillStyle=css("--red");ctx.beginPath();ctx.arc(px,py,5.5,0,7);ctx.fill();
+    var t="("+fmt(+p[0].toPrecision(3))+", "+fmt(+p[1].toPrecision(3))+")",tw=ctx.measureText(t).width,tx=Math.min(Math.max(px+8,2),w-tw-4),ty=py>24?py-16:py+8;
+    ctx.fillStyle=css("--card");ctx.globalAlpha=.85;ctx.fillRect(tx-2,ty-1,tw+4,14);ctx.globalAlpha=1;ctx.fillStyle=css("--red");ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText(t,tx,ty);});
+}
+function num(id,name,optional){var t=$(id).value.trim().replace(",",".");if(!t&&optional)return null;var v=Number(t);if(t===""||!isFinite(v))throw new EqErr("'"+t+"' is not a number ("+name+").");return v;}
+function show(msg,isErr){var m=$("msg");m.textContent=msg;m.className=isErr?"err":"";}
+function crossText(){var c=$("cross");if(!pts.length){c.textContent="The curves do not cross in this x range.";return;}
+  c.innerHTML="The curves cross at <b>"+pts.length+" point"+(pts.length>1?"s":"")+"</b>: "+pts.slice(0,12).map(function(p){return "("+fmt(+p[0].toPrecision(4))+", "+fmt(+p[1].toPrecision(4))+")";}).join("  ")+(pts.length>12?" ...":"");}
+function plot(){
+  try{
+    var f=compileEquation($("e1").value),g=compileEquation($("e2").value),x0=num("x0","x min"),x1=num("x1","x max"),y0=num("y0","y min",true),y1=num("y1","y max",true);
+    if(!(x0<x1))throw new EqErr("x min must be smaller than x max.");
+    var yr;if(y0!==null&&y1!==null){if(!(y0<y1))throw new EqErr("y min must be smaller than y max.");yr=[y0,y1];}else{yr=autoY(f,g,x0,x1);if(!yr)throw new EqErr("Neither equation has any value in this x range.");}
+    F=f;G=g;view={x0:x0,x1:x1,y0:yr[0],y1:yr[1]};
+    $("l1").textContent="y = "+$("e1").value.trim().replace(/^y\s*=\s*/i,"");$("l2").textContent="y = "+$("e2").value.trim().replace(/^y\s*=\s*/i,"");
+    show("",false);refreshCross();draw();
+  }catch(e){if(e instanceof EqErr)show("Problem: "+e.message,true);else throw e;}
+}
+function refreshCross(){pts=intersections(F,G,view.x0,view.x1).filter(function(p){return p[1]>=view.y0&&p[1]<=view.y1;});crossText();}
+function syncInputs(){$("x0").value=+view.x0.toPrecision(5);$("x1").value=+view.x1.toPrecision(5);$("y0").value=+view.y0.toPrecision(5);$("y1").value=+view.y1.toPrecision(5);}
+var timer;function schedule(){clearTimeout(timer);timer=setTimeout(plot,350);}
+$("plot").onclick=plot;[$("e1"),$("e2")].forEach(function(el){el.addEventListener("input",schedule);el.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();plot();}});});
+["x0","x1","y0","y1"].forEach(function(id){$(id).addEventListener("change",plot);});
+$("ex").onchange=function(){var e=EXAMPLES[this.value];if(!e)return;$("e1").value=e[1];$("e2").value=e[2];$("x0").value=e[3];$("x1").value=e[4];$("y0").value="";$("y1").value="";plot();this.selectedIndex=0;};
+$("save").onclick=function(){cv.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="graph.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);});};
+/* drag to pan, pinch / wheel to zoom, double-tap to reset */
+var ptr={},startView=null,startDist=0,startMid=null,moved=false;
+function zoomAt(fx,fy,k){var w=cv.clientWidth,h=cv.clientHeight,cx=view.x0+(view.x1-view.x0)*fx/w,cy=view.y1-(view.y1-view.y0)*fy/h;
+  view={x0:cx-(cx-view.x0)*k,x1:cx+(view.x1-cx)*k,y0:cy-(cy-view.y0)*k,y1:cy+(view.y1-cy)*k};}
+function changed(){syncInputs();refreshCross();draw();}
+cv.addEventListener("pointerdown",function(e){if(!view)return;cv.setPointerCapture(e.pointerId);ptr[e.pointerId]=[e.offsetX,e.offsetY];startView=Object.assign({},view);moved=false;
+  var ids=Object.keys(ptr);if(ids.length===2){var a=ptr[ids[0]],b=ptr[ids[1]];startDist=Math.hypot(a[0]-b[0],a[1]-b[1])||1;startMid=[(a[0]+b[0])/2,(a[1]+b[1])/2];}else startMid=[e.offsetX,e.offsetY];});
+cv.addEventListener("pointermove",function(e){if(!ptr[e.pointerId]||!view)return;var prev=ptr[e.pointerId];ptr[e.pointerId]=[e.offsetX,e.offsetY];var ids=Object.keys(ptr),w=cv.clientWidth,h=cv.clientHeight;
+  if(ids.length===1){var dx=(e.offsetX-prev[0])/w*(view.x1-view.x0),dy=(e.offsetY-prev[1])/h*(view.y1-view.y0);view={x0:view.x0-dx,x1:view.x1-dx,y0:view.y0+dy,y1:view.y1+dy};moved=true;changed();}
+  else if(ids.length===2){var a=ptr[ids[0]],b=ptr[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];view=Object.assign({},startView);zoomAt(mid[0],mid[1],startDist/d);
+    var dx2=(mid[0]-startMid[0])/w*(view.x1-view.x0),dy2=(mid[1]-startMid[1])/h*(view.y1-view.y0);view={x0:view.x0-dx2,x1:view.x1-dx2,y0:view.y0+dy2,y1:view.y1+dy2};moved=true;changed();}});
+function up(e){delete ptr[e.pointerId];startView=view?Object.assign({},view):null;var ids=Object.keys(ptr);if(ids.length===1){startMid=ptr[ids[0]];}}
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",function(e){if(!view)return;e.preventDefault();zoomAt(e.offsetX,e.offsetY,e.deltaY>0?1.15:1/1.15);changed();},{passive:false});
+cv.addEventListener("dblclick",function(){$("y0").value="";$("y1").value="";plot();});
+window.addEventListener("resize",draw);
+if(window.matchMedia)window.matchMedia("(prefers-color-scheme:dark)").addEventListener&&window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",draw);
+plot();
+</script></body></html>
