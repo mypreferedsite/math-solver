@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Repository files</title>
+  <title>GitHub Pages Launcher</title>
   <style>
     :root {
       color-scheme: dark;
@@ -76,8 +76,8 @@
 <body>
   <noscript>This launcher needs JavaScript to list files and run Python.</noscript>
   <main id="launcher" hidden>
-    <header>
-      <h1 id="repository-name">Repository files</h1>
+    <header id="repository-header" hidden>
+      <h1 id="repository-name"></h1>
     </header>
     <div class="toolbar">
       <input id="filter" type="search" aria-label="Filter files by path" placeholder="Filter by file name or folder">
@@ -267,6 +267,7 @@
         repository = repositoryLocation();
         byId("repository-name").textContent = repository.name;
         document.title = repository.name;
+        byId("repository-header").hidden = false;
         repository.branch = settings.branch.trim() || (await github(repository.api)).default_branch;
         const entries = await gitFiles(repository.api, repository.branch);
         files = entries
