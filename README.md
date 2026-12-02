@@ -1,1 +1,1 @@
-# math_plotter
+equations plotter and solver
