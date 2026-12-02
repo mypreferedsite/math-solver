@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arithmetic and Geometric Series</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5d6b78;--line:#d9e0e6;--c1:#0e7c86;--c2:#e67e22;--red:#c0392b;--grid:#e3e8ec;--axis:#8a96a2}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b232b;--ink:#e6ecf1;--mut:#9aa8b5;--line:#2f3b46;--c1:#3cc4cf;--c2:#f39c4a;--red:#ff7b6b;--grid:#2a343e;--axis:#7f8c99}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:14px 16px 28px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid #4b8bbe;outline-offset:1px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.seg button{padding:11px 6px;font-weight:600;font-size:.95rem}.seg button[aria-pressed=true]{background:#14284b;color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#3b6ea5}}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+button.go{background:#14284b;color:#fff;border-color:transparent;font-weight:600}
+@media (prefers-color-scheme:dark){button.go{background:#3b6ea5}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.grid label{font-size:.78rem;color:var(--mut);display:block;margin-bottom:2px}
+.sec{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.sec b{font-size:.92rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}.row select{flex:1;min-width:190px}
+#msg{margin:8px 0 0;font-size:.95rem;min-height:1.3em;color:var(--red)}
+.res{font-size:1.02rem;margin:6px 0;padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--c1);overflow-wrap:anywhere}
+.res .m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.res small{display:block;color:var(--mut);font-size:.84rem;margin-top:2px}
+.res.warn{border-left-color:var(--c2)}.res.good{border-left-color:#1e8449}
+h2{font-size:1.02rem;margin:0 0 8px}h3{font-size:.95rem;margin:12px 0 4px;color:var(--mut)}
+.steps{margin:0;padding-left:20px}.steps li{margin:6px 0;overflow-wrap:anywhere}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid var(--line);padding:5px 8px;text-align:right}th{background:var(--bg);color:var(--mut);font-weight:600}
+.hint{color:var(--mut);font-size:.82rem;margin:6px 0 0}
+</style></head>
+<body><main>
+<h1>Arithmetic and Geometric Series</h1>
+<p class="sub">Terms, sums, limits and the infinite sum of arithmetic and geometric sequences, with the formulas and graphs. You can also paste the first terms of a sequence and let the page recognise it.</p>
+<div class="card">
+  <div class="seg"><button id="mA" aria-pressed="true">Arithmetic</button><button id="mG" aria-pressed="false">Geometric</button><button id="mI" aria-pressed="false">Identify</button></div>
+  <div id="boxS">
+    <div class="grid"><div style="grid-column:1/3"><label for="def">Define the sequence by</label><select id="def"><option value="1">its first term and the difference / ratio</option><option value="2">two of its terms</option></select></div></div>
+    <div class="grid" id="d1"><div><label for="a">First term a₁</label><input id="a" value="3" autocapitalize="off" autocomplete="off"></div><div><label for="q" id="qlab">Common difference d</label><input id="q" value="4" autocapitalize="off" autocomplete="off"></div></div>
+    <div class="grid" id="d2" hidden><div><label for="p1">Position of 1st known term</label><input id="p1" value="2" inputmode="numeric"></div><div><label for="v1">Its value</label><input id="v1" value="7" autocapitalize="off"></div><div><label for="p2">Position of 2nd known term</label><input id="p2" value="5" inputmode="numeric"></div><div><label for="v2">Its value</label><input id="v2" value="19" autocapitalize="off"></div></div>
+    <div class="grid"><div><label for="n">n (term and sum number)</label><input id="n" value="10" inputmode="numeric"></div><div><label for="cnt">How many terms to list</label><input id="cnt" value="8" inputmode="numeric"></div></div>
+    <div class="sec"><b>More questions (all optional)</b>
+      <div class="grid"><div><label for="sp">Sum from term p =</label><input id="sp" placeholder="e.g. 3" inputmode="numeric"></div><div><label for="sq">to term q =</label><input id="sq" placeholder="e.g. 8" inputmode="numeric"></div>
+      <div><label for="tn">Which n gives aₙ = </label><input id="tn" placeholder="a value, e.g. 39" autocapitalize="off"></div><div><label for="ts">Smallest n with Sₙ greater than</label><input id="ts" placeholder="a value, e.g. 1000" autocapitalize="off"></div></div></div>
+  </div>
+  <div id="boxI" hidden>
+    <div class="grid"><div style="grid-column:1/3"><label for="list">First terms (separate with spaces or commas; use a dot for decimals; fractions like 1/2 are fine)</label><input id="list" value="2, 6, 18, 54" autocapitalize="off" autocomplete="off"></div></div>
+  </div>
+  <div class="row"><button class="go" id="go">Calculate</button><select id="ex" aria-label="Examples"><option value="">Load an example...</option></select></div>
+  <p id="msg"></p>
+</div>
+<div id="out" hidden>
+  <div class="card"><h2 id="rh">Results</h2><div id="res"></div><div class="row" id="useRow" hidden><button id="use">Open this sequence in its calculator</button></div></div>
+  <div class="card"><h2>How it is calculated</h2><ol class="steps" id="steps"></ol></div>
+  <div class="card" id="gcard"><h2>Graphs</h2><h3 id="g1t">Terms</h3><canvas id="c1"></canvas><h3 id="g2t">Partial sums</h3><canvas id="c2"></canvas><p class="hint" id="gh"></p></div>
+</div>
+<div class="card hint" style="margin-bottom:0"><b style="color:var(--ink)">Formulas.</b>
+ Arithmetic: aₙ = a₁ + (n−1)d, Sₙ = n(a₁+aₙ)/2 = n(2a₁+(n−1)d)/2. Geometric: aₙ = a₁rⁿ⁻¹, Sₙ = a₁(1−rⁿ)/(1−r) (r ≠ 1), and when |r| &lt; 1 the infinite sum is S∞ = a₁/(1−r). A number can be typed as 3, −2.5, 1/2, pi/4 or sqrt(2).</div>
+</main>
+<script>
+function SErr(m){this.message=m;}
+/* read a number such as 3, -2.5, 1/2, pi/4, sqrt(2), 2^-3 (no eval) */
+function parseNum(text){
+  var s=String(text).trim().toLowerCase().replace(/−/g,"-").replace(/×/g,"*").replace(/÷/g,"/").replace(/π/g,"pi").replace(/,/g,".");
+  if(!s)throw new SErr("A field is empty.");
+  var t=[],i=0,m;
+  while(i<s.length){var c=s[i];if(/\s/.test(c)){i++;continue;}
+    if((m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)))){t.push({k:"n",v:parseFloat(m[0])});i+=m[0].length;continue;}
+    if((m=/^[a-z]+/.exec(s.slice(i)))){t.push({k:"i",v:m[0]});i+=m[0].length;continue;}
+    if("+-*/^()".indexOf(c)>=0){t.push({k:c});i++;continue;}
+    throw new SErr("The symbol '"+c+"' is not allowed in a number.");}
+  var p=0;
+  function pk(){return t[p];}
+  function expr(){var a=term();while(pk()&&(pk().k==="+"||pk().k==="-")){var o=t[p++].k,b=term();a=o==="+"?a+b:a-b;}return a;}
+  function term(){var a=un();for(;;){var q=pk();if(!q)break;if(q.k==="*"){p++;a*=un();}else if(q.k==="/"){p++;a/=un();}else if(q.k==="n"||q.k==="i"||q.k==="("){a*=un();}else break;}return a;}
+  function un(){var q=pk();if(q&&q.k==="-"){p++;return -un();}if(q&&q.k==="+"){p++;return un();}return pw();}
+  function pw(){var b=pr();if(pk()&&pk().k==="^"){p++;return Math.pow(b,un());}return b;}
+  function pr(){var q=t[p++];if(!q)throw new SErr("The number ends too early.");
+    if(q.k==="n")return q.v;
+    if(q.k==="(" ){var a=expr();if(!pk()||pk().k!==")")throw new SErr("A bracket is not closed.");p++;return a;}
+    if(q.k==="i"){if(q.v==="pi")return Math.PI;if(q.v==="e")return Math.E;
+      if(q.v==="sqrt"){if(!pk()||pk().k!=="(")throw new SErr("Write sqrt with brackets, e.g. sqrt(2).");p++;var a2=expr();if(!pk()||pk().k!==")")throw new SErr("A bracket is not closed.");p++;return Math.sqrt(a2);}
+      throw new SErr("Unknown name '"+q.v+"'. You can use pi, e and sqrt().");}
+    throw new SErr("Unexpected '"+q.k+"'.");}
+  var r=expr();if(p<t.length)throw new SErr("Could not read the number '"+text+"'.");
+  if(!isFinite(r))throw new SErr("'"+text+"' is not a valid number.");return r;}
+function ratOf(v){if(!isFinite(v))return null;if(Number.isInteger(v))return [v,1];
+  var s=v<0?-1:1,a=Math.abs(v),h0=0,h1=1,k0=1,k1=0,b=a,i;
+  for(i=0;i<25;i++){var ai=Math.floor(b),h2=ai*h1+h0,k2=ai*k1+k0;if(k2>5000)return null;h0=h1;h1=h2;k0=k1;k1=k2;
+    if(Math.abs(a-h1/k1)<1e-11*Math.max(1,a))return [s*h1,k1];var fr=b-ai;if(fr<1e-13)break;b=1/fr;}return null;}
+function dec(v){if(!isFinite(v))return v>0?"+∞":v<0?"−∞":"undefined";if(v===0)return "0";var a=Math.abs(v);
+  if(a>=1e15||a<1e-9)return v.toExponential(6).replace(/\.?0+e/,"e");
+  return String(parseFloat(v.toPrecision(10)));}
+function fmt(v){if(!isFinite(v))return dec(v);var r=ratOf(v);if(r&&r[1]!==1)return r[0]+"/"+r[1]+"  (= "+dec(v)+")";return dec(v);}
+function fmtShort(v){if(!isFinite(v))return dec(v);var r=ratOf(v);if(r&&r[1]!==1&&r[1]<=1000)return r[0]+"/"+r[1];return dec(v);}
+/* ---- arithmetic ---- */
+function aTerm(a,d,n){return a+(n-1)*d;}
+function aSum(a,d,n){return n*(2*a+(n-1)*d)/2;}
+function aLimit(a,d){if(d>0)return {kind:"inf",v:Infinity};if(d<0)return {kind:"inf",v:-Infinity};return {kind:"fin",v:a};}
+/* ---- geometric ---- */
+function gTerm(a,r,n){return a*Math.pow(r,n-1);}
+function gSum(a,r,n){if(r===1)return a*n;return a*(1-Math.pow(r,n))/(1-r);}
+function gLimit(a,r){if(a===0)return {kind:"fin",v:0};if(Math.abs(r)<1)return {kind:"fin",v:0};if(r===1)return {kind:"fin",v:a};
+  if(r===-1)return {kind:"none"};if(r>1)return {kind:"inf",v:a>0?Infinity:-Infinity};return {kind:"none"};}
+function gInfSum(a,r){if(a===0)return {conv:true,v:0};if(Math.abs(r)<1)return {conv:true,v:a/(1-r)};return {conv:false};}
+/* ---- find n ---- */
+function findN(kind,a,q,t){var n,cand=[];
+  if(kind==="A"){if(q===0){return (Math.abs(a-t)<1e-12*(1+Math.abs(t)))?{all:true}:{none:true};}n=(t-a)/q+1;}
+  else{if(a===0)return t===0?{all:true}:{none:true};
+    if(q===0){return Math.abs(t)<1e-15?{n:2}:(Math.abs(a-t)<1e-12*(1+Math.abs(t))?{n:1}:{none:true});}
+    if(q===1)return Math.abs(a-t)<1e-12*(1+Math.abs(t))?{all:true}:{none:true};
+    var ratio=t/a;if(ratio===0||!isFinite(ratio))return {none:true};
+    if(q===-1){return (Math.abs(a-t)<1e-12*(1+Math.abs(t)))?{n:1,every:2}:(Math.abs(-a-t)<1e-12*(1+Math.abs(t))?{n:2,every:2}:{none:true});}
+    n=1+Math.log(Math.abs(ratio))/Math.log(Math.abs(q));}
+  var k=Math.round(n);if(k<1||!isFinite(k)||k>1e9)return {none:true,approx:n};
+  var val=kind==="A"?aTerm(a,q,k):gTerm(a,q,k);
+  if(Math.abs(val-t)<=1e-9*(1+Math.abs(t)))return {n:k};
+  return {none:true,approx:n};}
+function smallestNForSum(kind,a,q,target,above){
+  var s=0,n,term;for(n=1;n<=1000000;n++){term=kind==="A"?aTerm(a,q,n):gTerm(a,q,n);s+=term;
+    if(above?s>target:s<target)return {n:n,s:s};if(!isFinite(s))break;}
+  return null;}
+/* ---- recognise a sequence from its first terms ---- */
+function identify(xs){
+  var n=xs.length,i,diffs=[],rats=[];
+  for(i=1;i<n;i++){diffs.push(xs[i]-xs[i-1]);rats.push(xs[i-1]!==0?xs[i]/xs[i-1]:NaN);}
+  var tol=function(a,b){return Math.abs(a-b)<=1e-9*(1+Math.abs(a)+Math.abs(b));};
+  var isA=diffs.every(function(d){return tol(d,diffs[0]);});
+  var isG=xs[0]!==0&&rats.every(function(r){return isFinite(r)&&tol(r,rats[0]);});
+  var res={diffs:diffs,rats:rats,arith:isA,geo:isG};
+  if(isA)res.d=diffs[0];if(isG)res.r=rats[0];
+  if(!isA&&!isG&&n>=4){var d2=[];for(i=1;i<diffs.length;i++)d2.push(diffs[i]-diffs[i-1]);res.quad=d2.every(function(d){return tol(d,d2[0]);});}
+  return res;}
+function termsOf(kind,a,q,N){var out=[],i;for(i=1;i<=N;i++)out.push(kind==="A"?aTerm(a,q,i):gTerm(a,q,i));return out;}
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+var mode="A",lastUse=null,chartData=null;
+var SUB="₀₁₂₃₄₅₆₇₈₉";
+var EX={A:[["3, 4 → d = 4, a₁ = 3",{a:"3",q:"4",n:"10"}],["Sum 1+2+…+100",{a:"1",q:"1",n:"100"}],["Decreasing: 20, 17, 14, …",{a:"20",q:"-3",n:"12",tn:"-10"}],["Two terms: a₂ = 7, a₅ = 19",{def:"2",p1:"2",v1:"7",p2:"5",v2:"19"}]],
+ G:[["2, 6, 18, … (r = 3)",{a:"2",q:"3",n:"8"}],["1, 1/2, 1/4, … (converges to 2)",{a:"1",q:"1/2",n:"10"}],["Alternating: 3, −6, 12, … (r = −2)",{a:"3",q:"-2",n:"8"}],["Smallest n with Sₙ > 1000",{a:"1",q:"2",n:"10",ts:"1000"}],["Two terms: a₂ = 6, a₄ = 54",{def:"2",p1:"2",v1:"6",p2:"4",v2:"54"}]],
+ I:[["2, 6, 18, 54",{list:"2, 6, 18, 54"}],["5, 8, 11, 14",{list:"5, 8, 11, 14"}],["1, 4, 9, 16, 25",{list:"1, 4, 9, 16, 25"}],["1, 1/2, 1/4, 1/8",{list:"1, 1/2, 1/4, 1/8"}],["3, 3, 3, 3",{list:"3, 3, 3, 3"}]]};
+function fillEx(){var s=$("ex");while(s.options.length>1)s.remove(1);EX[mode].forEach(function(e,i){var o=document.createElement("option");o.value=i;o.textContent=e[0];s.appendChild(o);});}
+function setMode(m){mode=m;["A","G","I"].forEach(function(k){$("m"+k).setAttribute("aria-pressed",k===m);});
+  $("boxS").hidden=m==="I";$("boxI").hidden=m!=="I";
+  $("qlab").textContent=m==="G"?"Common ratio r":"Common difference d";fillEx();}
+$("mA").onclick=function(){setMode("A");run();};$("mG").onclick=function(){setMode("G");if($("q").value==="4")$("q").value="2";run();};$("mI").onclick=function(){setMode("I");run();};
+$("def").onchange=function(){$("d1").hidden=this.value==="2";$("d2").hidden=this.value!=="2";};
+$("ex").onchange=function(){var e=EX[mode][this.value];this.selectedIndex=0;if(!e)return;
+  ["a","q","n","tn","ts","list","p1","v1","p2","v2","sp","sq"].forEach(function(k){if(e[1][k]!==undefined)$(k).value=e[1][k];else if(k==="tn"||k==="ts"||k==="sp"||k==="sq")$(k).value="";});
+  $("def").value=e[1].def||"1";$("def").onchange();run();};
+function addRes(html,sub,cls){var d=document.createElement("div");d.className="res"+(cls?" "+cls:"");d.innerHTML=html+(sub?"<small>"+sub+"</small>":"");$("res").appendChild(d);}
+function addStep(t){var l=document.createElement("li");l.textContent=t;$("steps").appendChild(l);}
+function intOf(id,what,min){var t=$(id).value.trim();var v=parseNum(t);if(Math.abs(v-Math.round(v))>1e-9||v<min)throw new SErr(what+" must be a whole number, at least "+min+".");return Math.round(v);}
+function optInt(id,what){return $(id).value.trim()?intOf(id,what,1):null;}
+function run(){
+  $("msg").textContent="";$("res").innerHTML="";$("steps").innerHTML="";$("useRow").hidden=true;
+  try{if(mode==="I")runI();else runS();$("out").hidden=false;drawAll();}
+  catch(e){if(e instanceof SErr){$("msg").textContent="Problem: "+e.message;$("out").hidden=true;}else throw e;}}
+function rootSigned(x,k){return x<0?-Math.pow(-x,1/k):Math.pow(x,1/k);}
+function runS(){
+  $("rh").textContent=mode==="G"?"Geometric sequence and series":"Arithmetic sequence and series";
+  var G=mode==="G",kind=mode,a,q,notes=[];
+  var N=intOf("n","n",1),cnt=Math.min(intOf("cnt","The number of terms to list",1),50);
+  if(N>1000000)throw new SErr("n is too large (maximum 1,000,000).");
+  var steps=[];
+  if($("def").value==="2"){
+    var p1=intOf("p1","The 1st position",1),p2=intOf("p2","The 2nd position",1),v1=parseNum($("v1").value),v2=parseNum($("v2").value);
+    if(p1===p2)throw new SErr("The two known terms must be at different positions.");
+    var k=p2-p1;
+    if(!G){q=(v2-v1)/k;a=v1-(p1-1)*q;
+      steps.push("Two terms of an arithmetic sequence: a"+sub(p2)+" − a"+sub(p1)+" = ("+p2+" − "+p1+")·d, so d = ("+fmtShort(v2)+" − "+fmtShort(v1)+") / "+k+" = "+fmtShort(q)+".");
+      steps.push("Then a₁ = a"+sub(p1)+" − ("+p1+" − 1)·d = "+fmtShort(v1)+" − "+(p1-1)+"·"+fmtShort(q)+" = "+fmtShort(a)+".");}
+    else{if(v1===0){if(v2!==0)throw new SErr("A geometric sequence cannot go from 0 to a non-zero term.");throw new SErr("Both known terms are 0, so the ratio cannot be found.");}
+      var ratio=v2/v1,kk=Math.abs(k);
+      if(ratio===0)throw new SErr("The second term is 0, so the ratio would be 0 only if the second position is 2 or more after the first; use 'first term and ratio' instead.");
+      var rr;if(k>0)rr=ratio;else rr=1/ratio;
+      // r^|k| = rr
+      if(rr>0){q=Math.pow(rr,1/kk);if(kk%2===0)notes.push("There is a second possible sequence with r = "+fmtShort(-q)+" (because the power is even). The first one is used here.");}
+      else if(kk%2===1)q=rootSigned(rr,kk);else throw new SErr("No real ratio exists: a negative value cannot be an even power of a real number.");
+      a=v1/Math.pow(q,p1-1);
+      steps.push("Two terms of a geometric sequence: a"+sub(p2)+" / a"+sub(p1)+" = r^("+p2+" − "+p1+"), so r^"+kk+" = "+fmtShort(rr)+", which gives r = "+fmtShort(q)+".");
+      steps.push("Then a₁ = a"+sub(p1)+" / r^("+p1+" − 1) = "+fmtShort(v1)+" / "+fmtShort(Math.pow(q,p1-1))+" = "+fmtShort(a)+".");}
+  }else{a=parseNum($("a").value);q=parseNum($("q").value);}
+  var nm=G?"r":"d";
+  addRes("a₁ = "+esc(fmt(a))+" , "+nm+" = "+esc(fmt(q)),G?"first term and common ratio":"first term and common difference");
+  // general term
+  if(!G){var c0=a-q;addRes("aₙ = a₁ + (n − 1)·d = "+esc(fmtShort(a))+" + (n − 1)·"+esc(par(q))+(q!==0?"  =  "+esc(lin(q,c0)):""),"general term");}
+  else addRes("aₙ = a₁·rⁿ⁻¹ = "+esc(fmtShort(a))+" · "+esc(par(q))+"ⁿ⁻¹","general term");
+  var tN=G?gTerm(a,q,N):aTerm(a,q,N),sN=G?gSum(a,q,N):aSum(a,q,N);
+  addRes("a"+sub(N)+" = "+esc(fmt(tN)),"the "+N+(N===1?"st":N===2?"nd":N===3?"rd":"th")+" term");
+  addRes("S"+sub(N)+" = "+esc(fmt(sN)),"sum of the first "+N+" terms");
+  var tl=termsOf(kind,a,q,cnt);
+  addRes("First terms:  "+esc(tl.map(fmtShort).join(",  "))+(N>cnt?" , …":""));
+  steps.push(G?"The "+N+"th term is a"+sub(N)+" = a₁·r^("+N+"−1) = "+fmtShort(a)+" · "+par(q)+"^"+(N-1)+" = "+fmtShort(tN)+".":"The "+N+"th term is a"+sub(N)+" = a₁ + ("+N+"−1)d = "+fmtShort(a)+" + "+(N-1)+"·"+par(q)+" = "+fmtShort(tN)+".");
+  if(!G)steps.push("Sum of the first "+N+" terms: S"+sub(N)+" = n/2·(2a₁ + (n−1)d) = "+N+"/2·(2·"+par(a)+" + "+(N-1)+"·"+par(q)+") = "+fmtShort(sN)+".  (Same as n·(a₁+aₙ)/2 = "+N+"·("+fmtShort(a)+" + "+fmtShort(tN)+")/2.)");
+  else if(q===1)steps.push("Since r = 1, every term equals a₁, so S"+sub(N)+" = n·a₁ = "+N+"·"+par(a)+" = "+fmtShort(sN)+".");
+  else steps.push("Sum of the first "+N+" terms: S"+sub(N)+" = a₁(1 − rⁿ)/(1 − r) = "+par(a)+"·(1 − "+par(q)+"^"+N+") / (1 − "+par(q)+") = "+fmtShort(sN)+".");
+  // range sum
+  var sp=optInt("sp","p"),sq=optInt("sq","q");
+  if((sp===null)!==(sq===null))throw new SErr("Fill in both p and q for a sum between two terms, or leave both empty.");
+  if(sp!==null){if(sp>sq)throw new SErr("p must not be larger than q.");if(sq>1000000)throw new SErr("q is too large.");
+    var S=function(m){return m<=0?0:(G?gSum(a,q,m):aSum(a,q,m));},rs=S(sq)-S(sp-1);
+    addRes("a"+sub(sp)+" + … + a"+sub(sq)+" = "+esc(fmt(rs)),"sum of the terms from number "+sp+" to number "+sq+" ("+(sq-sp+1)+" terms)");
+    steps.push("Sum from term "+sp+" to term "+sq+" = S"+sub(sq)+" − S"+sub(sp-1)+" = "+fmtShort(S(sq))+" − "+fmtShort(S(sp-1))+" = "+fmtShort(rs)+".");}
+  // limits
+  if(!G){var L=aLimit(a,q);
+    if(L.kind==="fin")addRes("lim aₙ = "+esc(fmt(L.v)),"the sequence is constant, so it converges to its first term");
+    else addRes("lim aₙ = "+dec(L.v),"the terms grow without bound (d "+(q>0?"> 0":"< 0")+"): the sequence diverges","warn");
+    if(q===0&&a===0)addRes("S∞ = 0","all terms are 0","good");
+    else addRes("The infinite series Σ aₙ diverges","for an arithmetic sequence the sum keeps growing unless every term is 0: Sₙ → "+(a===0?(q>0?"+∞":"−∞"):(a>0&&q>=0?"+∞":a<0&&q<=0?"−∞":"±∞ (the sign depends on the sums)")),"warn");
+    steps.push(q===0?"Limit: all terms are equal to "+fmtShort(a)+", so the limit is "+fmtShort(a)+".":"Limit: the terms increase by "+fmtShort(q)+" each time, so aₙ → "+dec(L.v)+" and the sequence has no finite limit. Since the terms do not tend to 0, the infinite sum diverges.");
+  }else{var L2=gLimit(a,q),I=gInfSum(a,q);
+    if(L2.kind==="fin")addRes("lim aₙ = "+esc(fmt(L2.v)),Math.abs(q)<1||a===0?"since |r| < 1 the terms shrink towards 0":"r = 1: the sequence is constant","good");
+    else if(L2.kind==="inf")addRes("lim aₙ = "+dec(L2.v),"since r > 1 the terms grow without bound: the sequence diverges","warn");
+    else addRes("lim aₙ does not exist",q===-1?"for r = −1 the terms alternate between "+fmtShort(a)+" and "+fmtShort(-a):"for r < −1 the terms alternate in sign and grow without bound","warn");
+    if(I.conv)addRes("S∞ = a₁/(1 − r) = "+esc(fmt(I.v)),"the infinite series converges (|r| < 1): the partial sums Sₙ approach this value","good");
+    else addRes("The infinite series Σ aₙ diverges","a geometric series converges only when |r| < 1; here |r| = "+dec(Math.abs(q)),"warn");
+    steps.push(Math.abs(q)<1&&a!==0?"Since |r| = "+dec(Math.abs(q))+" < 1, rⁿ → 0, so aₙ → 0 and Sₙ = a₁(1−rⁿ)/(1−r) → a₁/(1−r) = "+fmtShort(a)+"/(1 − "+par(q)+") = "+fmtShort(I.v)+".":"Since |r| ≥ 1 the terms do not tend to 0, so the series cannot converge (the sum of infinitely many terms diverges)"+(a===0?" — except that every term is 0 here.":"."));
+    // how many terms to be within 0.001 of S_inf
+    if(I.conv&&a!==0&&q!==0){var n6=Math.ceil(Math.log(1e-6*Math.abs(1-q))/Math.log(Math.abs(q)))+1;if(isFinite(n6)&&n6>0)steps.push("About "+n6+" terms are enough for Sₙ to be within a few millionths of S∞.");}}
+  // find n
+  var tnT=$("tn").value.trim();
+  if(tnT){var tv=parseNum(tnT),fr=findN(kind,a,q,tv);
+    if(fr.all)addRes("Every n","all terms of this sequence equal "+fmtShort(tv),"good");
+    else if(fr.n!==undefined){addRes("aₙ = "+esc(fmtShort(tv))+" for n = "+fr.n+(fr.every?" (and every "+fr.every+"nd term after)":""),"the term number that gives this value");
+      steps.push(G?"Solve a₁·rⁿ⁻¹ = "+fmtShort(tv)+": rⁿ⁻¹ = "+fmtShort(tv/a)+", so n = 1 + ln("+fmtShort(Math.abs(tv/a))+")/ln("+fmtShort(Math.abs(q))+") = "+fr.n+".":"Solve a₁ + (n−1)d = "+fmtShort(tv)+": n = 1 + ("+fmtShort(tv)+" − "+fmtShort(a)+")/"+fmtShort(q)+" = "+fr.n+".");}
+    else addRes("No term equals "+esc(fmtShort(tv)),fr.approx!==undefined&&isFinite(fr.approx)?"the equation would need n ≈ "+dec(fr.approx)+", which is not a whole number ≥ 1":"the value is never reached by this sequence","warn");}
+  var tsT=$("ts").value.trim();
+  if(tsT){var tt=parseNum(tsT),above=true,sm=smallestNForSum(kind,a,q,tt,above);
+    if(sm)addRes("Smallest n with Sₙ > "+esc(fmtShort(tt))+" :  n = "+sm.n,"S"+sub(sm.n)+" = "+fmtShort(sm.s),"good");
+    else addRes("Sₙ never exceeds "+esc(fmtShort(tt))+" (within 1,000,000 terms)",G&&Math.abs(q)<1&&a!==0?"the partial sums approach S∞ = "+fmtShort(a/(1-q))+" without passing it":"","warn");}
+  notes.forEach(function(t){addStep(t);});steps.forEach(addStep);
+  // chart data
+  var M=Math.min(Math.max(cnt,Math.min(N,40),12),40),ts=termsOf(kind,a,q,M),ss=[],run_=0;ts.forEach(function(v){run_+=v;ss.push(run_);});
+  var lim1=null,lim2=null;
+  if(!G){if(q===0)lim1=a;}else{var Lg=gLimit(a,q);if(Lg.kind==="fin")lim1=Lg.v;var Ig=gInfSum(a,q);if(Ig.conv)lim2=Ig.v;}
+  chartData={ts:ts,ss:ss,lim1:lim1,lim2:lim2,t1:"Terms aₙ (n = 1 … "+M+")",t2:"Partial sums Sₙ (n = 1 … "+M+")",hint:(lim1!==null?"The dashed line in the first graph is the limit of the terms. ":"")+(lim2!==null?"The dashed line in the second graph is the infinite sum S∞.":"")};
+  lastUse=null;}
+function sub(n){return String(n).split("").map(function(c){return /\d/.test(c)?SUB[+c]:c;}).join("");}
+function par(v){var s=fmtShort(v);return v<0||/\//.test(s)?"("+s+")":s;}
+function quad(A,B,C){var s="",parts=[[A,"n²"],[B,"n"],[C,""]];parts.forEach(function(p){if(Math.abs(p[0])<1e-12)return;var v=Math.abs(p[0]),co=(v===1&&p[1])?"":fmtShort(v);s+=(s?(p[0]<0?" − ":" + "):(p[0]<0?"-":""))+co+p[1];});return s||"0";}
+function lin(d,c){var t="";if(d!==0){t+=(d===1?"":d===-1?"-":fmtShort(d))+"n";}
+  if(c!==0)t+=(t?(c<0?" − ":" + "):"")+(t?fmtShort(Math.abs(c)):fmtShort(c));return t||"0";}
+function runI(){
+  var parts=$("list").value.trim().replace(/;/g," ").replace(/,(\s|$)/g," ").replace(/,(?=\S)/g," ").split(/\s+/).filter(Boolean);
+  if(parts.length<3)throw new SErr("Give at least 3 terms.");if(parts.length>40)throw new SErr("Please give at most 40 terms.");
+  var xs=parts.map(function(t){return parseNum(t);}),r=identify(xs),n=xs.length;
+  $("rh").textContent="What kind of sequence is it?";
+  var th="<table><tr><th>n</th>"+xs.map(function(_,i){return "<th>"+(i+1)+"</th>";}).join("")+"</tr><tr><th>aₙ</th>"+xs.map(function(v){return "<td>"+esc(fmtShort(v))+"</td>";}).join("")+"</tr><tr><th>aₙ₊₁ − aₙ</th>"+r.diffs.map(function(v){return "<td>"+esc(fmtShort(v))+"</td>";}).join("")+"<td></td></tr><tr><th>aₙ₊₁ / aₙ</th>"+r.rats.map(function(v){return "<td>"+(isFinite(v)?esc(fmtShort(v)):"–")+"</td>";}).join("")+"<td></td></tr></table>";
+  addRes(th);
+  var next=function(k,fn){var o=[],i;for(i=n+1;i<=n+3;i++)o.push(fmtShort(fn(i)));return o.join(", ");};
+  if(r.arith&&r.geo){addRes("Both arithmetic and geometric: a constant sequence","every term is "+esc(fmtShort(xs[0]))+" (d = 0 and r = 1)","good");lastUse={m:"A",a:xs[0],q:0};}
+  else if(r.arith){addRes("Arithmetic sequence with d = "+esc(fmtShort(r.d)),"a₁ = "+fmtShort(xs[0])+", aₙ = "+lin(r.d,xs[0]-r.d)+". Next terms: "+next(0,function(i){return aTerm(xs[0],r.d,i);}),"good");lastUse={m:"A",a:xs[0],q:r.d};
+    addStep("The differences between consecutive terms are all equal to "+fmtShort(r.d)+", so the sequence is arithmetic.");}
+  else if(r.geo){addRes("Geometric sequence with r = "+esc(fmtShort(r.r)),"a₁ = "+fmtShort(xs[0])+", aₙ = "+fmtShort(xs[0])+"·"+par(r.r)+"ⁿ⁻¹. Next terms: "+next(0,function(i){return gTerm(xs[0],r.r,i);}),"good");lastUse={m:"G",a:xs[0],q:r.r};
+    addStep("The ratios between consecutive terms are all equal to "+fmtShort(r.r)+", so the sequence is geometric.");}
+  else if(r.quad){var d2=r.diffs[1]-r.diffs[0],A=d2/2,B=r.diffs[0]-3*A,C=xs[0]-A-B;
+    addRes("Neither arithmetic nor geometric: a quadratic sequence","the differences are not constant, but the differences of the differences are ("+fmtShort(d2)+"). Formula: aₙ = "+quad(A,B,C)+".","warn");lastUse=null;
+    addStep("The differences are not all equal and the ratios are not all equal, so it is neither arithmetic nor geometric. The second differences are constant, so aₙ is a quadratic in n.");}
+  else{addRes("Neither arithmetic nor geometric","the differences are not constant and neither are the ratios","warn");lastUse=null;
+    addStep("A sequence is arithmetic if the differences aₙ₊₁ − aₙ are all equal, and geometric if the ratios aₙ₊₁ / aₙ are all equal. Here neither is true.");}
+  if(r.geo&&!r.arith)addStep(Math.abs(r.r)<1?"Since |r| < 1 the series converges to a₁/(1−r) = "+fmtShort(xs[0]/(1-r.r))+".":"Since |r| ≥ 1 the series does not converge.");
+  if(r.arith&&!r.geo&&r.d!==0)addStep("An arithmetic sequence with d ≠ 0 diverges, and so does its infinite sum.");
+  $("useRow").hidden=!lastUse;
+  chartData={ts:xs,ss:xs.reduce(function(acc,v){acc.push((acc.length?acc[acc.length-1]:0)+v);return acc;},[]),lim1:null,lim2:null,t1:"The given terms aₙ",t2:"Partial sums Sₙ",hint:""};}
+$("use").onclick=function(){if(!lastUse)return;var m=lastUse.m;$("def").value="1";$("def").onchange();$("a").value=String(parseFloat(lastUse.a.toPrecision(12)));$("q").value=String(parseFloat(lastUse.q.toPrecision(12)));$("n").value="10";$("sp").value="";$("sq").value="";$("tn").value="";$("ts").value="";setMode(m);run();window.scrollTo(0,0);};
+function niceStep(span,target){var raw=span/target,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function tickStr(v){var a=Math.abs(v);return (a>=1e6||(a<1e-3&&a>0))?v.toExponential(1):String(parseFloat(v.toPrecision(6)));}
+function chart(cv,ys,lim,color){
+  var dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=Math.round(Math.max(200,Math.min(w*.55,300)));cv.style.height=h+"px";cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  var ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  var n=ys.length,all=ys.slice().filter(isFinite);if(lim!==null)all.push(lim);all.push(0);
+  var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);if(lo===hi){lo-=1;hi+=1;}var pd=(hi-lo)*.1;lo-=pd;hi+=pd;
+  var L=52,R=12,T=10,B=24,pw=w-L-R,ph=h-T-B;function X(i){return L+(n===1?pw/2:(i-1)/(n-1)*pw);}function Y(v){return T+(hi-v)/(hi-lo)*ph;}
+  ctx.font="11px system-ui,sans-serif";ctx.textBaseline="middle";ctx.lineWidth=1;
+  var sy=niceStep(hi-lo,5),v,i;ctx.strokeStyle=css("--grid");ctx.fillStyle=css("--mut");
+  for(v=Math.ceil(lo/sy)*sy;v<=hi+1e-9;v+=sy){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(L+pw,Y(v));ctx.stroke();ctx.textAlign="right";ctx.fillText(tickStr(v),L-5,Y(v));}
+  var step=n>20?5:n>10?2:1;ctx.textAlign="center";for(i=1;i<=n;i+=step){ctx.fillText(String(i),X(i),T+ph+12);}
+  ctx.strokeStyle=css("--axis");ctx.lineWidth=1.4;if(lo<0&&hi>0){ctx.beginPath();ctx.moveTo(L,Y(0));ctx.lineTo(L+pw,Y(0));ctx.stroke();}
+  if(lim!==null){ctx.setLineDash([6,5]);ctx.strokeStyle=css("--red");ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(L,Y(lim));ctx.lineTo(L+pw,Y(lim));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=css("--red");ctx.textAlign="right";ctx.fillText(tickStr(lim),L+pw,Y(lim)-8);}
+  ctx.strokeStyle=color;ctx.lineWidth=1.2;ctx.globalAlpha=.5;ctx.beginPath();var pen=false;ys.forEach(function(y,k){if(!isFinite(y)){pen=false;return;}if(pen)ctx.lineTo(X(k+1),Y(y));else ctx.moveTo(X(k+1),Y(y));pen=true;});ctx.stroke();ctx.globalAlpha=1;
+  ctx.fillStyle=color;ys.forEach(function(y,k){if(!isFinite(y))return;ctx.beginPath();ctx.arc(X(k+1),Y(y),n>25?3:4.5,0,7);ctx.fill();});}
+function drawAll(){if(!chartData)return;$("g1t").textContent=chartData.t1;$("g2t").textContent=chartData.t2;$("gh").textContent=chartData.hint;
+  chart($("c1"),chartData.ts,chartData.lim1,css("--c1"));chart($("c2"),chartData.ss,chartData.lim2,css("--c2"));}
+$("go").onclick=run;document.querySelectorAll("input").forEach(function(i){i.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();run();}});});
+window.addEventListener("resize",drawAll);
+if(window.matchMedia){var mq=window.matchMedia("(prefers-color-scheme:dark)");if(mq.addEventListener)mq.addEventListener("change",drawAll);}
+setMode("A");run();
+</script></body></html>
