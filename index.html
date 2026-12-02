@@ -6,58 +6,57 @@
   <title>Repository files</title>
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: dark;
       font: 16px/1.5 system-ui, sans-serif;
-      color: #182334;
-      background: #f3f5f9;
+      color: #f4f6fa;
+      background: #000;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; }
     main { max-width: 920px; margin: auto; padding: 3rem 1.25rem; }
-    header { border-bottom: 1px solid #ced7e3; padding-bottom: 1.2rem; }
+    header { border-bottom: 1px solid #333b49; padding-bottom: 1.2rem; }
     h1, h2, p { margin: 0; }
     h1 { font-size: clamp(1.8rem, 5vw, 3rem); letter-spacing: -.04em; }
     h2 { font-size: 1.18rem; }
-    a { color: #204ba8; }
+    a { color: #9bbdff; }
     button, input, textarea { font: inherit; }
     button { cursor: pointer; }
     button:disabled { cursor: default; opacity: .55; }
     a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
-      outline: 3px solid #527ce0; outline-offset: 3px;
+      outline: 3px solid #9bbdff; outline-offset: 3px;
     }
-    #repository, #status, .help, .empty { color: #47586f; }
-    #repository { overflow-wrap: anywhere; }
+    #status, .help { color: #b4bdcb; }
     .toolbar { display: flex; gap: .7rem; margin: 1.4rem 0 .6rem; }
     input, textarea {
-      width: 100%; border: 1px solid #aab7ca; border-radius: .45rem;
-      padding: .55rem .7rem; background: white; color: inherit;
+      width: 100%; border: 1px solid #5e697b; border-radius: .45rem;
+      padding: .55rem .7rem; background: #14171d; color: inherit;
     }
+    input::placeholder { color: #a9b3c2; }
     .action {
-      display: inline-block; border: 1px solid #9aaccc; border-radius: .45rem;
-      padding: .38rem .7rem; color: #1a408a; background: #fff;
+      display: inline-block; border: 1px solid #5e697b; border-radius: .45rem;
+      padding: .38rem .7rem; color: #c5d8ff; background: #1b202a;
       text-decoration: none; white-space: nowrap;
     }
-    .action:hover:not(:disabled) { background: #eaf0ff; }
-    .primary { color: white; border-color: #234eaa; background: #234eaa; }
-    .primary:hover:not(:disabled) { background: #193b89; }
+    .action:hover:not(:disabled) { background: #283449; }
+    .primary { color: #101a30; border-color: #9bbdff; background: #9bbdff; }
+    .primary:hover:not(:disabled) { background: #bed3ff; }
     section { margin-top: 1.5rem; }
     ul { margin: .45rem 0 0; padding: 0; list-style: none; }
     li {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: .45rem 1rem; padding: .65rem .8rem; background: white;
-      border: 1px solid #d6deea; border-bottom: 0;
+      gap: .45rem 1rem; padding: .65rem .8rem; background: #14171d;
+      border: 1px solid #333b49; border-bottom: 0;
     }
     li:first-child { border-radius: .5rem .5rem 0 0; }
-    li:last-child { border-bottom: 1px solid #d6deea; border-radius: 0 0 .5rem .5rem; }
+    li:last-child { border-bottom: 1px solid #333b49; border-radius: 0 0 .5rem .5rem; }
     li:only-child { border-radius: .5rem; }
     .path { font: .92rem/1.45 ui-monospace, monospace; overflow-wrap: anywhere; }
-    .empty { margin-top: .4rem; }
     dialog {
       width: min(720px, calc(100% - 2rem)); max-height: 90dvh; padding: 1.15rem;
-      border: 1px solid #aab7ca; border-radius: .75rem; color: inherit; background: white;
+      border: 1px solid #5e697b; border-radius: .75rem; color: inherit; background: #14171d;
     }
-    dialog::backdrop { background: rgb(16 28 48 / 56%); }
+    dialog::backdrop { background: rgb(0 0 0 / 75%); }
     .dialog-header, .controls {
       display: flex; align-items: center; justify-content: space-between; gap: .55rem;
     }
@@ -69,33 +68,30 @@
     #output {
       margin: .3rem 0 .65rem; min-height: 6rem; max-height: 38dvh;
       overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
-      padding: .75rem; border-radius: .45rem; background: #101b2c; color: #eef4ff;
+      padding: .75rem; border-radius: .45rem; background: #000; color: #eef4ff;
     }
     @media (max-width: 480px) { main { padding-top: 1.5rem; } }
   </style>
 </head>
 <body>
-  <main>
+  <noscript>This launcher needs JavaScript to list files and run Python.</noscript>
+  <main id="launcher" hidden>
     <header>
       <h1>Repository files</h1>
-      <p id="repository"></p>
     </header>
-    <noscript>This launcher needs JavaScript to list files and run Python.</noscript>
-    <div class="toolbar" hidden id="toolbar">
+    <div class="toolbar">
       <input id="filter" type="search" aria-label="Filter files by path" placeholder="Filter by file name or folder">
       <button class="action" id="reload" type="button">Refresh</button>
     </div>
-    <p id="status" role="status">Loading repository files…</p>
+    <p id="status" role="status"></p>
     <div id="catalog" hidden>
-      <section aria-labelledby="html-heading">
+      <section id="html-section" aria-labelledby="html-heading">
         <h2 id="html-heading">HTML pages</h2>
         <ul id="html-list"></ul>
-        <p class="empty" id="html-empty" hidden></p>
       </section>
-      <section aria-labelledby="python-heading">
+      <section id="python-section" aria-labelledby="python-heading">
         <h2 id="python-heading">Python scripts</h2>
         <ul id="python-list"></ul>
-        <p class="empty" id="python-empty" hidden></p>
       </section>
     </div>
   </main>
@@ -133,6 +129,7 @@
     const byId = (id) => document.getElementById(id);
     const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
     const order = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+    const launcher = byId("launcher");
     const filter = byId("filter");
     const reload = byId("reload");
     const status = byId("status");
@@ -164,7 +161,6 @@
       const sourcePrefix = sourceFolder ? `${sourceFolder}/` : "";
       const filename = decodeURIComponent(location.pathname.split("/").pop() || "index.html");
       return {
-        label: `${owner}/${repo}`,
         api: `https://api.github.com/repos/${repoPath}`,
         web: `https://github.com/${repoPath}`,
         siteRoot,
@@ -255,9 +251,7 @@
         const fragment = document.createDocumentFragment();
         for (const row of rows) fragment.append(row);
         byId(`${type}-list`).replaceChildren(fragment);
-        const empty = byId(`${type}-empty`);
-        empty.hidden = rows.length > 0;
-        empty.textContent = query ? "No matching files." : "No files of this type.";
+        byId(`${type}-section`).hidden = rows.length === 0;
       }
       status.textContent = query
         ? `${matches.length} of ${files.length} files`
@@ -270,10 +264,6 @@
       status.textContent = "Loading repository files…";
       try {
         repository = repositoryLocation();
-        const repoLink = document.createElement("a");
-        repoLink.href = repository.web;
-        repoLink.textContent = repository.label;
-        byId("repository").replaceChildren(repoLink);
         repository.branch = settings.branch.trim() || (await github(repository.api)).default_branch;
         const entries = await gitFiles(repository.api, repository.branch);
         files = entries
@@ -282,9 +272,12 @@
             && path !== repository.launcherPath)
           .map(({ path, sha }) => ({ path, sha, type: /\.py$/i.test(path) ? "python" : "html" }))
           .sort((a, b) => order.compare(a.path, b.path));
+        launcher.hidden = files.length === 0;
+        if (launcher.hidden) return;
         catalog.hidden = false;
         render();
       } catch (error) {
+        launcher.hidden = false;
         status.textContent = error instanceof TypeError
           ? "Couldn’t connect to GitHub. Check your connection and try Refresh."
           : error.message;
@@ -425,7 +418,6 @@ except SystemExit as exit_request:
       }
     }
 
-    byId("toolbar").hidden = false;
     filter.addEventListener("input", () => { if (!catalog.hidden) render(); });
     reload.addEventListener("click", loadCatalog);
     runButton.addEventListener("click", startRun);
