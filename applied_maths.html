@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Applied Maths Lab</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5d6b78;--line:#d9e0e6;--c1:#0e7c86;--c2:#e67e22;--red:#d0392b;--blue:#2f7fc1;--grn:#1e8449;--grid:#e3e8ec;--axis:#8a96a2}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b232b;--ink:#e6ecf1;--mut:#9aa8b5;--line:#2f3b46;--c1:#3cc4cf;--c2:#f39c4a;--red:#ff7b6b;--blue:#6db3f2;--grn:#5dd39e;--grid:#2a343e;--axis:#7f8c99}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 16px 28px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{padding:0;height:34px;accent-color:var(--c1)}input[type=checkbox]{width:auto}
+input:focus,select:focus{outline:2px solid #4b8bbe;outline-offset:1px}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button.go{background:#14284b;color:#fff;border-color:transparent;font-weight:600}
+@media (prefers-color-scheme:dark){button.go{background:#3b6ea5}}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{padding:10px 4px;font-weight:600;font-size:.88rem}.seg button[aria-pressed=true]{background:#14284b;color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#3b6ea5}}
+.unit{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.9rem;color:var(--mut)}.unit button{padding:6px 12px}.unit button[aria-pressed=true]{background:var(--c1);color:#fff;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.grid label,.lab{font-size:.78rem;color:var(--mut);display:block;margin-bottom:2px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.chips button{padding:5px 9px;font-size:.84rem}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;cursor:pointer}.chk b{display:inline-block;width:12px;height:12px;border-radius:50%}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:none}canvas.noTouch{touch-action:pan-y}
+h2{font-size:1.02rem;margin:0 0 8px}h3{font-size:.95rem;margin:10px 0 4px;color:var(--mut)}
+.words{background:rgba(75,139,190,.12);border-radius:8px;padding:7px 10px;margin:8px 0 2px;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}th{background:var(--bg);color:var(--mut);font-weight:600}
+td.n{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.res{margin:8px 0;padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--c1);overflow-wrap:anywhere}.res.warn{border-left-color:var(--c2)}.res.good{border-left-color:var(--grn)}
+.steps{margin:0;padding-left:20px}.steps li{margin:6px 0;overflow-wrap:anywhere}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}.note{color:var(--mut);font-size:.85rem}
+.msg{color:var(--red);min-height:1.2em;margin:6px 0 0;font-size:.95rem}
+.hint{color:var(--mut);font-size:.82rem;margin:6px 0 0}
+.s{color:var(--red);font-weight:600}.c{color:var(--blue);font-weight:600}.t{color:var(--grn);font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.big div{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:.9rem}.big b{display:block;font-size:1.02rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+@media (min-width:760px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin-bottom:0}}
+</style></head>
+
+<style>.seg button{font-size:.85rem}.sub2{display:grid;gap:6px;margin-bottom:10px}.sub2 button{padding:9px 2px;font-size:.84rem;min-width:0}.sub2 button[aria-pressed=true]{background:var(--c1);color:#fff;border-color:transparent}.tw{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px}.tw th{position:sticky;top:0;z-index:1}.tw td,.tw th{white-space:nowrap;padding:4px 7px;font-size:.84rem}tr.hl td{background:rgba(14,124,134,.18)}.f{font-family:ui-monospace,Menlo,monospace}.ans{font-size:1.05rem}.big div b{font-size:.98rem}textarea{width:100%;min-height:96px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}.lprow{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:.9rem}.lprow input{width:0;flex:1 1 0;min-width:0;padding:8px 2px;text-align:center}.lprow select{width:54px;flex:none;padding:8px 2px}.lprow button{padding:7px 9px;flex:none}.ro{font-family:ui-monospace,Menlo,monospace;font-size:.88rem;background:var(--bg);border-radius:8px;padding:6px 10px;margin-top:6px;overflow-wrap:anywhere}td.c{text-align:center}</style>
+<body><main>
+<h1>Applied Maths Lab</h1>
+<p class="sub">Linear programming, numerical methods, units and financial maths, with graphs and every step shown.</p>
+<div class="card" style="padding-bottom:10px"><div class="seg"><button id="t1" aria-pressed="true">Linear prog.</button><button id="t2" aria-pressed="false">Numerical</button><button id="t3" aria-pressed="false">Units, finance</button></div></div>
+
+<!-- ============ LINEAR PROGRAMMING ============ -->
+<section id="p1">
+ <div class="card"><div class="row" style="margin-top:0"><select id="lps" style="width:110px"><option value="max">Maximize</option><option value="min">Minimize</option></select><span>Z =</span><input id="lpc1" value="3" style="width:66px;text-align:center" inputmode="decimal" aria-label="Coefficient of x"><span>x +</span><input id="lpc2" value="2" style="width:66px;text-align:center" inputmode="decimal" aria-label="Coefficient of y"><span>y</span></div>
+  <p class="lab" style="margin-top:10px">Constraints (each one is a straight line and a side)</p><div id="lpcons"></div>
+  <div class="row"><button id="lpadd">+ Add constraint</button><label class="chk"><input type="checkbox" id="lpnn" checked>x ≥ 0 and y ≥ 0</label></div>
+  <div class="grid"><div><label for="lpx">Examples</label><select id="lpx"><option value="">Load an example...</option></select></div><div></div></div>
+  <div class="row"><button class="go" id="lpgo">Solve</button></div><div class="msg" id="lpm"></div></div>
+ <div id="lpout" hidden></div>
+</section>
+
+<!-- ============ NUMERICAL ============ -->
+<section id="p2" hidden>
+ <div class="card"><div class="sub2" style="grid-template-columns:1fr 1fr 1fr 1fr"><button id="ns1" aria-pressed="true">Newton</button><button id="ns2" aria-pressed="false">Bisection</button><button id="ns3" aria-pressed="false">Interpol.</button><button id="ns4" aria-pressed="false">Trapezoid</button></div>
+  <div id="nm1"><div class="grid"><div><label for="nf">f(x) =</label><input id="nf" value="x^2 - 2" autocapitalize="off" autocomplete="off"></div><div><label for="nx0">Starting guess x₀</label><input id="nx0" value="1"></div><div><label for="ntol">Stop when the step is below</label><input id="ntol" value="1e-10"></div><div><label for="nex">Examples</label><select id="nex"><option value="">Load an example...</option></select></div></div>
+   <div class="row"><button class="go" id="ngo">Run Newton's method</button></div><div class="msg" id="nm"></div><div id="nout"></div></div>
+  <div id="nm2" hidden><div class="grid"><div><label for="bf">f(x) =</label><input id="bf" value="x^3 - x - 2" autocapitalize="off" autocomplete="off"></div><div><label for="bex">Examples</label><select id="bex"><option value="">Load an example...</option></select></div><div><label for="ba2">Left end a</label><input id="ba2" value="1"></div><div><label for="bb2">Right end b</label><input id="bb2" value="2"></div><div><label for="btol">Stop when the interval is below</label><input id="btol" value="1e-6"></div></div>
+   <div class="row"><button class="go" id="bgo">Run bisection</button></div><div class="msg" id="bm"></div><div id="bout"></div></div>
+  <div id="nm3" hidden><label for="ip">Data points: one per line as  x y</label><textarea id="ip" spellcheck="false">0 1
+1 3
+2 2
+4 5</textarea>
+   <div class="grid"><div><label for="ipx">Estimate y at x =</label><input id="ipx" value="3"></div><div><label for="ipf">True function (optional, to see the error)</label><input id="ipf" placeholder="e.g. sin(x)" autocapitalize="off"></div><div><label for="ipe">Examples</label><select id="ipe"><option value="">Load an example...</option></select></div></div>
+   <div class="row"><button class="go" id="ipgo">Interpolate</button></div><div class="msg" id="ipm"></div><div id="ipout"></div></div>
+  <div id="nm4" hidden><div class="grid"><div><label for="tf2">f(x) =</label><input id="tf2" value="x^2" autocapitalize="off" autocomplete="off"></div><div><label for="tex">Examples</label><select id="tex"><option value="">Load an example...</option></select></div><div><label for="ta2">from a =</label><input id="ta2" value="0"></div><div><label for="tb2">to b =</label><input id="tb2" value="1"></div><div><label for="tn2">strips n =</label><input id="tn2" value="4" inputmode="numeric"></div></div>
+   <div class="row"><button class="go" id="tgo2">Integrate</button></div><div class="msg" id="tm2"></div><div id="tout2"></div></div>
+ </div>
+</section>
+
+<!-- ============ UNITS AND FINANCE ============ -->
+<section id="p3" hidden>
+ <div class="card"><div class="sub2" style="grid-template-columns:1fr 1fr 1fr"><button id="us1" aria-pressed="true">Units</button><button id="us2" aria-pressed="false">Interest</button><button id="us3" aria-pressed="false">Loan</button><button id="us4" aria-pressed="false">Savings</button><button id="us5" aria-pressed="false">NPV, IRR</button><button id="us6" aria-pressed="false">Percent</button></div>
+  <div id="uf1"><div class="grid"><div><label for="uc">Quantity</label><select id="uc"></select></div><div><label for="uv">Value</label><input id="uv" value="5" inputmode="decimal"></div><div><label for="ufr">From</label><select id="ufr"></select></div><div><label for="uto">To</label><select id="uto"></select></div></div>
+   <div class="row"><button class="go" id="ugo">Convert</button><button id="uswap">⇄ Swap</button></div><div class="msg" id="um"></div><div id="uout"></div></div>
+  <div id="uf2" hidden><div class="grid"><div><label for="im">Find</label><select id="im"><option value="fv">Future value A</option><option value="pv">Starting amount P</option><option value="t">Time needed t (years)</option><option value="r">Rate needed r (% per year)</option></select></div><div><label for="ic">Compounded</label><select id="ic"><option value="1">yearly</option><option value="2">half-yearly</option><option value="4">quarterly</option><option value="12" selected>monthly</option><option value="52">weekly</option><option value="365">daily</option><option value="0">continuously</option></select></div>
+   <div><label for="ip0">Starting amount P</label><input id="ip0" value="5000" inputmode="decimal"></div><div><label for="ia0">Final amount A</label><input id="ia0" value="8000" inputmode="decimal"></div><div><label for="ir0">Rate r (% per year)</label><input id="ir0" value="6" inputmode="decimal"></div><div><label for="it0">Time t (years)</label><input id="it0" value="8" inputmode="decimal"></div></div>
+   <div class="row"><button class="go" id="igo2">Calculate</button></div><div class="msg" id="im2"></div><div id="iout2"></div></div>
+  <div id="uf3" hidden><div class="grid"><div><label for="la">Loan amount</label><input id="la" value="200000" inputmode="decimal"></div><div><label for="lr">Interest rate (% per year)</label><input id="lr" value="6" inputmode="decimal"></div><div><label for="lt">Length (years)</label><input id="lt" value="20" inputmode="decimal"></div><div><label for="lp">Payments per year</label><select id="lp"><option value="12" selected>12 (monthly)</option><option value="26">26 (fortnightly)</option><option value="52">52 (weekly)</option><option value="4">4 (quarterly)</option><option value="1">1 (yearly)</option></select></div><div><label for="le">Extra payment each period (optional)</label><input id="le" value="0" inputmode="decimal"></div></div>
+   <div class="row"><button class="go" id="lgo2">Calculate</button></div><div class="msg" id="lm2"></div><div id="lout2"></div></div>
+  <div id="uf4" hidden><div class="grid"><div><label for="sm">Find</label><select id="sm"><option value="fv">Final balance</option><option value="pmt">Deposit needed for a goal</option></select></div><div><label for="sg">Goal (final balance)</label><input id="sg" value="100000" inputmode="decimal"></div><div><label for="s0">Starting balance</label><input id="s0" value="1000" inputmode="decimal"></div><div><label for="sd">Deposit each period</label><input id="sd" value="200" inputmode="decimal"></div><div><label for="sr">Interest (% per year)</label><input id="sr" value="5" inputmode="decimal"></div><div><label for="st">Years</label><input id="st" value="20" inputmode="decimal"></div><div><label for="sp">Deposits per year</label><select id="sp"><option value="12" selected>12 (monthly)</option><option value="4">4 (quarterly)</option><option value="1">1 (yearly)</option><option value="52">52 (weekly)</option></select></div><div><label for="sw">When</label><select id="sw"><option value="0">end of each period</option><option value="1">start of each period</option></select></div></div>
+   <div class="row"><button class="go" id="sgo">Calculate</button></div><div class="msg" id="sm2"></div><div id="sout"></div></div>
+  <div id="uf5" hidden><label for="cf">Cash flows, in order (first one is today; negative = money paid out). Separate by commas or new lines.</label><textarea id="cf" spellcheck="false">-10000, 3000, 4000, 4500, 3000</textarea>
+   <div class="grid"><div><label for="cr">Discount rate (% per period)</label><input id="cr" value="8" inputmode="decimal"></div><div></div></div>
+   <div class="row"><button class="go" id="cgo">Calculate</button></div><div class="msg" id="cm"></div><div id="cout"></div></div>
+  <div id="uf6" hidden><div id="pcw"></div></div>
+ </div>
+</section>
+</main>
+<script>
+var VARX="x",EXTRA={},ENV={};
+/* ===== expression trees ===== */
+function EqErr(m){this.message=m;}
+function Nn(v){return {t:"n",v:v};}
+var X={t:"x"};
+function Cn(n){return {t:"c",n:n};}
+function Ad(a){return {t:"+",a:a};}
+function Ml(a){return {t:"*",a:a};}
+function Pw(b,e){return {t:"^",b:b,e:e};}
+function Fn(n,a){return {t:"f",n:n,a:a};}
+function hasX(n){switch(n.t){case "x":return true;case "n":case "c":return false;case "f":return hasX(n.a);case "^":return hasX(n.b)||hasX(n.e);default:return n.a.some(hasX);}}
+function evalN(n,x){var i,s;
+  switch(n.t){
+    case "n":return n.v;case "x":return x;case "c":return n.n==="pi"?Math.PI:n.n==="e"?Math.E:ENV[n.n];
+    case "+":s=0;for(i=0;i<n.a.length;i++)s+=evalN(n.a[i],x);return s;
+    case "*":s=1;for(i=0;i<n.a.length;i++)s*=evalN(n.a[i],x);return s;
+    case "^":return Math.pow(evalN(n.b,x),evalN(n.e,x));
+    case "f":var u=evalN(n.a,x);
+      switch(n.n){case "sin":return Math.sin(u);case "cos":return Math.cos(u);case "tan":return Math.tan(u);case "asin":return Math.asin(u);case "acos":return Math.acos(u);case "atan":return Math.atan(u);
+        case "sinh":return Math.sinh(u);case "cosh":return Math.cosh(u);case "tanh":return Math.tanh(u);case "exp":return Math.exp(u);case "ln":return Math.log(u);case "lnabs":return Math.log(Math.abs(u));case "abs":return Math.abs(u);}
+  }
+  return NaN;}
+function ratOf(v){
+  if(!isFinite(v))return null;if(Number.isInteger(v))return [v,1];
+  var s=v<0?-1:1,a=Math.abs(v),h0=0,h1=1,k0=1,k1=0,b=a,i;
+  for(i=0;i<25;i++){var ai=Math.floor(b),h2=ai*h1+h0,k2=ai*k1+k0;if(k2>1000)return null;h0=h1;h1=h2;k0=k1;k1=k2;
+    if(Math.abs(a-h1/k1)<1e-12*Math.max(1,a))return [s*h1,k1];var fr=b-ai;if(fr<1e-13)break;b=1/fr;}
+  return null;}
+/* ===== reading text ===== */
+function tokenize(s){var t=[],i=0,m;
+  while(i<s.length){var c=s[i];
+    if(/\s/.test(c)){i++;continue;}
+    if((m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i)))){t.push({k:"num",v:parseFloat(m[0])});i+=m[0].length;continue;}
+    if((m=/^[a-z_][a-z0-9_]*/.exec(s.slice(i)))){t.push({k:"id",v:m[0]});i+=m[0].length;continue;}
+    if("+-*/^()".indexOf(c)>=0){t.push({k:c});i++;continue;}
+    throw new EqErr("The symbol '"+c+"' is not allowed here.");}
+  return t;}
+var FN1={sin:1,cos:1,tan:1,asin:1,acos:1,atan:1,sinh:1,cosh:1,tanh:1,exp:1,ln:1,abs:1};
+function parseExpr(text){
+  var s=String(text).trim().toLowerCase().replace(/\*\*/g,"^").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/π/g,"pi").replace(/,/g,".");
+  s=s.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/,"");
+  if(s.indexOf("=")>=0)throw new EqErr("Type only the expression, e.g.  x^2*sin(x)  (no '=' sign).");
+  if(!s)throw new EqErr("The function is empty.");
+  var tk=tokenize(s),p=0;
+  function peek(){return tk[p];}
+  function isStart(t){return t&&(t.k==="num"||t.k==="id"||t.k==="(");}
+  function expr(){var a=term();while(peek()&&(peek().k==="+"||peek().k==="-")){var op=tk[p++].k,b=term();a=Ad([a,op==="+"?b:Ml([Nn(-1),b])]);}return a;}
+  function term(){var a=unary();for(;;){var t=peek();if(!t)break;
+    if(t.k==="*"){p++;a=Ml([a,unary()]);}else if(t.k==="/"){p++;a=Ml([a,Pw(unary(),Nn(-1))]);}
+    else if(isStart(t)){a=Ml([a,unary()]);}else break;}return a;}
+  function unary(){var t=peek();if(t&&t.k==="-"){p++;return Ml([Nn(-1),unary()]);}if(t&&t.k==="+"){p++;return unary();}return power();}
+  function power(){var b=primary();if(peek()&&peek().k==="^"){p++;return Pw(b,unary());}return b;}
+  function primary(){var t=tk[p++];
+    if(!t)throw new EqErr("The expression ends too early. Check the operators and brackets.");
+    if(t.k==="num")return Nn(t.v);
+    if(t.k==="("){var a=expr();if(!peek()||peek().k!==")")throw new EqErr("A bracket is not closed.");p++;return a;}
+    if(t.k==="id"){var v=t.v;
+      if(v===VARX)return X;if(v==="pi"||v==="e")return Cn(v);if(EXTRA[v])return Cn(v);
+      var isF=FN1[v]||/^(sqrt|log|log10|log2|sec|csc|cot)$/.test(v);
+      if(isF){if(!peek()||peek().k!=="(")throw new EqErr("Write the function with brackets, e.g. "+v+"(x).");p++;var u=expr();if(!peek()||peek().k!==")")throw new EqErr("A bracket is not closed.");p++;
+        if(FN1[v])return Fn(v,u);
+        if(v==="sqrt")return Pw(u,Nn(0.5));
+        if(v==="log"||v==="log10")return Ml([Fn("ln",u),Pw(Fn("ln",Nn(10)),Nn(-1))]);
+        if(v==="log2")return Ml([Fn("ln",u),Pw(Fn("ln",Nn(2)),Nn(-1))]);
+        if(v==="sec")return Pw(Fn("cos",u),Nn(-1));if(v==="csc")return Pw(Fn("sin",u),Nn(-1));
+        return Ml([Fn("cos",u),Pw(Fn("sin",u),Nn(-1))]);}
+      throw new EqErr("Unknown name '"+v+"'. Use x, pi, e or a function such as sin(x).");}
+    throw new EqErr("Unexpected '"+t.k+"'. Check the operators.");}
+  var r=expr();
+  if(p<tk.length)throw new EqErr("Could not read the expression near '"+(tk[p].v!==undefined?tk[p].v:tk[p].k)+"'.");
+  return r;}
+/* ===== printing ===== */
+function numStr(v){if(Object.is(v,-0))v=0;if(Number.isInteger(v)&&Math.abs(v)<1e15)return String(v);var r=ratOf(v);if(r)return r[0]+"/"+r[1];return String(parseFloat(v.toPrecision(7)));}
+function prec(n){switch(n.t){case "n":return n.v<0?1:(Number.isInteger(n.v)||!ratOf(n.v)?4:2);case "+":return 1;case "*":return (n.a[0].t==="n"&&n.a[0].v<0)?1:2;case "^":return 3;default:return 4;}}
+function S(n,mp){var s=str(n);return prec(n)<mp?"("+s+")":s;}
+function splitSign(t){
+  if(t.t==="n"&&t.v<0)return [-1,Nn(-t.v)];
+  if(t.t==="*"&&t.a[0].t==="n"&&t.a[0].v<0){var c=-t.a[0].v,rest=t.a.slice(1);return [-1,c===1?(rest.length===1?rest[0]:Ml(rest)):Ml([Nn(c)].concat(rest))];}
+  return [1,t];}
+function joinF(list){var out="";list.forEach(function(f,i){var s=S(f,3);if(i>0){var pv=list[i-1];out+=(pv.t==="n"&&/^([a-df-z(]|e($|[^a-z]))/.test(s))?"":"*";}out+=s;});return out;}
+function strMul(n){
+  var sign=1,coef=1,fs=n.a.slice();
+  if(fs[0].t==="n"){coef=fs[0].v;fs=fs.slice(1);}
+  if(coef<0){sign=-1;coef=-coef;}
+  var num=[],den=[];
+  fs.forEach(function(f){if(f.t==="^"&&f.e.t==="n"&&f.e.v<0)den.push(f.e.v===-1?f.b:Pw(f.b,Nn(-f.e.v)));else num.push(f);});
+  var r=ratOf(coef),p=coef,q=1;if(r){p=r[0];q=r[1];}
+  var nl=[];if(p!==1||!num.length)nl.push(Nn(p));nl=nl.concat(num);
+  var numS=nl.length?joinF(nl):"1";
+  var dl=[];if(q!==1)dl.push(Nn(q));dl=dl.concat(den);
+  var res=numS;
+  if(dl.length){var ds=joinF(dl);res+="/"+(dl.length>1?"("+ds+")":ds);}
+  return (sign<0?"-":"")+res;}
+function strPow(n){
+  if(n.e.t==="n"){var v=n.e.v;
+    if(v===0.5)return "sqrt("+str(n.b)+")";
+    if(v<0)return strMul(Ml([n]));}
+  return S(n.b,4)+"^"+S(n.e,4);}
+function str(n){
+  switch(n.t){
+    case "n":return numStr(n.v);case "x":return VARX;case "c":return n.n;
+    case "f":return n.n==="lnabs"?"ln|"+str(n.a)+"|":n.n+"("+str(n.a)+")";
+    case "+":{var out="";n.a.forEach(function(t,i){var sp=splitSign(t),s=S(sp[1],2);if(i===0)out+=(sp[0]<0?"-":"")+s;else out+=(sp[0]<0?" - ":" + ")+s;});return out;}
+    case "*":return strMul(n);
+    case "^":return strPow(n);}
+  return "?";}
+/* ===== simplifying ===== */
+function containsFunc(t){if(t.t==="f")return true;if(t.t==="^")return hasX(t.e)||containsFunc(t.b);if(t.t==="+"||t.t==="*")return t.a.some(containsFunc);return false;}
+function degX(t){if(t.t==="x")return 1;if(t.t==="^"&&t.b.t==="x"&&t.e.t==="n")return t.e.v;if(t.t==="*"){var d=0;t.a.forEach(function(f){d+=degX(f);});return d;}return 0;}
+function sortKey(t){if(!hasX(t))return [2,0];if(!containsFunc(t))return [0,-degX(t)];return [1,0];}
+function cmpTerm(a,b){var ka=sortKey(a),kb=sortKey(b);if(ka[0]!==kb[0])return ka[0]-kb[0];if(ka[1]!==kb[1])return ka[1]-kb[1];var sa=str(a),sb=str(b);return sa<sb?-1:sa>sb?1:0;}
+function facRank(f){var b=f.t==="^"?f.b:f;if(b.t==="x")return 0;if(b.t==="n"||b.t==="c")return 1;if(b.t==="f")return 3;return 2;}
+function cmpFac(a,b){var ra=facRank(a),rb=facRank(b);if(ra!==rb)return ra-rb;var sa=str(a),sb=str(b);return sa<sb?-1:sa>sb?1:0;}
+function mkMul(c,rest){return rest.t==="*"?Ml([Nn(c)].concat(rest.a)):Ml([Nn(c),rest]);}
+function simp(n){
+  switch(n.t){
+    case "n":case "x":case "c":return n;
+    case "f":return simpF(n.n,simp(n.a));
+    case "^":return simpPow(simp(n.b),simp(n.e));
+    case "+":return simpAdd(n.a.map(simp));
+    case "*":return simpMul(n.a.map(simp));}}
+function simpAdd(ts){
+  var flat=[];(function f(list){list.forEach(function(t){if(t.t==="+")f(t.a);else flat.push(t);});})(ts);
+  var cst=0,map={},order=[];
+  flat.forEach(function(t){var c=1,rest=t;
+    if(t.t==="n"){cst+=t.v;return;}
+    if(t.t==="*"&&t.a[0].t==="n"){c=t.a[0].v;rest=t.a.length===2?t.a[1]:Ml(t.a.slice(1));}
+    var k=str(rest);if(!map[k]){map[k]={c:0,rest:rest};order.push(k);}map[k].c+=c;});
+  var out=[];order.forEach(function(k){var m=map[k];if(Math.abs(m.c)<1e-13)return;out.push(m.c===1?m.rest:mkMul(m.c,m.rest));});
+  out.sort(cmpTerm);if(Math.abs(cst)>1e-13)out.push(Nn(cst));
+  if(!out.length)return Nn(0);if(out.length===1)return out[0];return Ad(out);}
+function simpMul(fs){
+  var flat=[];(function f(list){list.forEach(function(t){if(t.t==="*")f(t.a);else flat.push(t);});})(fs);
+  var coef=1,groups={},order=[];
+  for(var i=0;i<flat.length;i++){var t=flat[i];
+    if(t.t==="n"){coef*=t.v;continue;}
+    var b=t,e=1;if(t.t==="^"&&t.e.t==="n"){b=t.b;e=t.e.v;}
+    var k=str(b);if(!groups[k]){groups[k]={b:b,e:0};order.push(k);}groups[k].e+=e;}
+  if(coef===0)return Nn(0);
+  var out=[];
+  order.forEach(function(k){var g=groups[k],r=Math.abs(g.e)<1e-13?Nn(1):simpPow(g.b,Nn(g.e));
+    (r.t==="*"?r.a:[r]).forEach(function(q){if(q.t==="n")coef*=q.v;else out.push(q);});});
+  if(coef===0)return Nn(0);
+  out.sort(cmpFac);
+  if(!out.length)return Nn(coef);
+  if(coef===1&&out.length===1)return out[0];
+  return Ml((coef!==1?[Nn(coef)]:[]).concat(out));}
+function simpPow(b,e){
+  if(e.t==="n"){var v=e.v;if(v===0)return Nn(1);if(v===1)return b;
+    if(b.t==="n"){var r=Math.pow(b.v,v);if(isFinite(r)&&ratOf(r)&&!(b.v===0&&v<0))return Nn(r);return Pw(b,e);}
+    if(b.t==="^"&&b.e.t==="n"&&Number.isInteger(v))return simpPow(b.b,Nn(b.e.v*v));
+    if(b.t==="f"&&b.n==="exp")return Fn("exp",simpMul([e,b.a]));
+    if(b.t==="*"&&Number.isInteger(v))return simpMul(b.a.map(function(f){return simpPow(f,e);}));}
+  if(b.t==="c"&&b.n==="e")return Fn("exp",e);
+  if(b.t==="f"&&b.n==="exp")return Fn("exp",simpMul([e,b.a]));
+  return Pw(b,e);}
+var ODD=["sin","tan","asin","atan","sinh","tanh"],EVEN=["cos","cosh","abs","lnabs"];
+function simpF(name,a){
+  if(a.t==="n"){var v=a.v;
+    if(v===0&&(name==="sin"||name==="tan"||name==="asin"||name==="atan"||name==="sinh"||name==="tanh"))return Nn(0);
+    if(v===0&&(name==="cos"||name==="cosh"||name==="exp"))return Nn(1);
+    if(v===1&&(name==="ln"||name==="lnabs"))return Nn(0);
+    if(name==="abs")return Nn(Math.abs(v));}
+  if(name==="ln"&&a.t==="c"&&a.n==="e")return Nn(1);
+  if(name==="ln"&&a.t==="f"&&a.n==="exp")return a.a;
+  if(name==="lnabs"&&a.t==="f"&&a.n==="exp")return a.a;
+  if(name==="exp"&&a.t==="f"&&a.n==="ln")return a.a;
+  if(name==="abs"&&a.t==="f"&&a.n==="abs")return a;
+  if(a.t==="*"&&a.a[0].t==="n"&&a.a[0].v<0){
+    var pos=simpMul([Nn(-a.a[0].v)].concat(a.a.slice(1)));
+    if(ODD.indexOf(name)>=0)return simpMul([Nn(-1),simpF(name,pos)]);
+    if(EVEN.indexOf(name)>=0)return simpF(name,pos);}
+  return Fn(name,a);}
+/* ===== derivative ===== */
+function D(n){
+  switch(n.t){
+    case "n":case "c":return Nn(0);case "x":return Nn(1);
+    case "+":return Ad(n.a.map(D));
+    case "*":return Ad(n.a.map(function(f,i){return Ml(n.a.map(function(g,j){return i===j?D(g):g;}));}));
+    case "^":{var b=n.b,e=n.e,hb=hasX(b),he=hasX(e);
+      if(!he)return Ml([e,Pw(b,Ad([e,Nn(-1)])),D(b)]);
+      if(!hb)return Ml([n,Fn("ln",b),D(e)]);
+      return Ml([n,Ad([Ml([D(e),Fn("ln",b)]),Ml([e,D(b),Pw(b,Nn(-1))])])]);}
+    case "f":{var u=n.a,du=D(u);
+      switch(n.n){
+        case "sin":return Ml([Fn("cos",u),du]);case "cos":return Ml([Nn(-1),Fn("sin",u),du]);
+        case "tan":return Ml([Pw(Fn("cos",u),Nn(-2)),du]);
+        case "asin":return Ml([Pw(Ad([Nn(1),Ml([Nn(-1),Pw(u,Nn(2))])]),Nn(-0.5)),du]);
+        case "acos":return Ml([Nn(-1),Pw(Ad([Nn(1),Ml([Nn(-1),Pw(u,Nn(2))])]),Nn(-0.5)),du]);
+        case "atan":return Ml([Pw(Ad([Nn(1),Pw(u,Nn(2))]),Nn(-1)),du]);
+        case "sinh":return Ml([Fn("cosh",u),du]);case "cosh":return Ml([Fn("sinh",u),du]);
+        case "tanh":return Ml([Pw(Fn("cosh",u),Nn(-2)),du]);
+        case "exp":return Ml([n,du]);
+        case "ln":case "lnabs":return Ml([Pw(u,Nn(-1)),du]);
+        case "abs":return Ml([u,Pw(n,Nn(-1)),du]);}}}
+  return Nn(NaN);}
+function derivative(n){return simp(D(n));}
+function subst(n,u){switch(n.t){case "x":return u;case "n":case "c":return n;case "f":return Fn(n.n,subst(n.a,u));case "^":return Pw(subst(n.b,u),subst(n.e,u));default:return {t:n.t,a:n.a.map(function(q){return subst(q,u);})};}}
+function expand(n){
+  function ex(m){switch(m.t){
+    case "+":return [].concat.apply([],m.a.map(ex));
+    case "*":{var acc=[Nn(1)];m.a.forEach(function(f){var l=ex(f),na=[];acc.forEach(function(a){l.forEach(function(b){na.push(Ml([a,b]));});});acc=na;if(acc.length>300)throw 1;});return acc;}
+    case "^":if(m.e.t==="n"&&Number.isInteger(m.e.v)&&m.e.v>=2&&m.e.v<=12){var bl=ex(m.b);if(bl.length>1){var acc2=[Nn(1)],k;for(k=0;k<m.e.v;k++){var na2=[];acc2.forEach(function(a){bl.forEach(function(b){na2.push(Ml([a,b]));});});acc2=na2;if(acc2.length>300)throw 1;}return acc2;}}
+      return [m];
+    default:return [m];}}
+  try{return simp(Ad(ex(simp(n))));}catch(e){return simp(n);}}
+/* ===== shared helpers ===== */
+var KNOWNF=/^(sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|exp|ln|abs|sqrt|log|log10|log2|sec|csc|cot|pi|e)$/;
+function prep(text){var s=String(text).trim().toLowerCase().replace(/−/g,"-").replace(/π/g,"pi");if(s.indexOf("=")>=0)s=s.slice(s.lastIndexOf("=")+1);
+  return s.replace(/[a-z]+/g,function(w){if(KNOWNF.test(w)||w.length===1)return w;if(/^[xyt]+$/.test(w))return w.split("").join("*");return w;});}
+function parseV(text,xv,others){VARX=xv;EXTRA={};others.forEach(function(o){EXTRA[o]=1;});var t=prep(text);if(!t)throw new EqErr("The expression is empty.");return parseExpr(t);}
+function strV(ast,xv){VARX=xv;return str(ast);}
+function setEnv(o){for(var k in o)ENV[k]=o[k];}
+function rat2(v,maxD){var h1=1,h0=0,k1=0,k0=1,b=v,i;for(i=0;i<40;i++){var a=Math.floor(b);var h2=a*h1+h0,k2=a*k1+k0;if(k2>maxD)break;h0=h1;h1=h2;k0=k1;k1=k2;if(Math.abs(b-a)<1e-14)break;b=1/(b-a);}return [h1,k1];}
+function fmtV(v){if(Math.abs(v-Math.E)<2e-6)return "e ≈ 2.71828";if(Math.abs(v-Math.PI)<2e-6)return "π ≈ 3.14159";if(Math.abs(v-1/Math.E)<2e-6)return "1/e ≈ 0.367879";if(Number.isNaN(v))return "undefined";if(v===Infinity)return "∞";if(v===-Infinity)return "−∞";if(Math.abs(v)<1e-12)return "0";if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v)).replace("-","−");
+  var r=ratOf(v);if(r&&Math.abs(v-r[0]/r[1])<1e-9&&r[1]<=1000)return (r[0]<0?"−":"")+Math.abs(r[0])+"/"+r[1]+" ≈ "+dec(v);return dec(v);}
+function dec(v,d){if(!isFinite(v))return fmtV(v);if(v===0)return "0";var a=Math.abs(v),s;if(a>=1e9||a<1e-5)s=v.toExponential(4);else{s=v.toPrecision(Math.min(15,d||7));if(s.indexOf("e")<0&&s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");}return s.replace("-","−");}
+var SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};function sup(k){return String(k).replace(/[0-9]/g,function(c){return SUP[c];});}
+function ev1(ast,x){return evalN(ast,x);}
+/* Gauss–Legendre */
+var GLC={};function gl(n){if(GLC[n])return GLC[n];var xs=[],ws=[],i,j;for(i=0;i<n;i++){var z=Math.cos(Math.PI*(i+0.75)/(n+0.5)),pp,p1,p2,p3;for(var it=0;it<100;it++){p1=1;p2=0;for(j=0;j<n;j++){p3=p2;p2=p1;p1=((2*j+1)*z*p2-j*p3)/(j+1);}pp=n*(z*p1-p2)/(z*z-1);var z1=z;z=z1-p1/pp;if(Math.abs(z-z1)<1e-15)break;}xs.push(z);ws.push(2/((1-z*z)*pp*pp));}return GLC[n]={x:xs,w:ws};}
+function integ1(f,a,b,panels,n){panels=panels||1;n=n||16;var g=gl(n),s=0,p,i,h=(b-a)/panels;for(p=0;p<panels;p++){var lo=a+p*h,m=lo+h/2,r=h/2;for(i=0;i<n;i++)s+=g.w[i]*f(m+r*g.x[i])*r;}return s;}
+function nstep(span,n){var p=Math.pow(10,Math.floor(Math.log10(span/n))),m=span/n/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function tk(v){return dec(Math.round(v*1e9)/1e9,5);}
+function val(id){return parseNumber($(id).value);}
+function parseNumber(t){t=String(t).trim();if(!t)throw new EqErr("A field is empty.");var v=ev1(parseV(t,"x",[]),0);if(!isFinite(v))throw new EqErr("'"+t+"' is not a usable number.");return v;}
+function errMsg(e){return e instanceof EqErr?e.message:"Could not read the input. Check the formula and the numbers.";}
+function view(c,x0,x1,y0,y1,xf){var w=c.w,h=c.h,x=c.x,L=46,R=12,T=12,B=26,gr=css("--grid"),ax=css("--axis"),mut=css("--mut"),k,v;
+  function X(u){return L+(u-x0)/(x1-x0)*(w-L-R);}function Y(u){return T+(y1-u)/(y1-y0)*(h-T-B);}
+  x.clearRect(0,0,w,h);x.font="10.5px system-ui,sans-serif";x.lineWidth=1;
+  var sx=xf&&xf.step?xf.step:nstep(x1-x0,Math.max(3,Math.floor(w/62))),sy=nstep(y1-y0,5);x.textAlign="center";x.textBaseline="top";
+  for(k=Math.ceil(x0/sx-1e-9);k*sx<=x1+1e-9;k++){v=k*sx;x.strokeStyle=gr;x.beginPath();x.moveTo(X(v),T);x.lineTo(X(v),h-B);x.stroke();x.fillStyle=mut;x.fillText(xf&&xf.fmt?xf.fmt(v):tk(v),X(v),h-B+5);}
+  x.textAlign="right";x.textBaseline="middle";
+  for(k=Math.ceil(y0/sy-1e-9);k*sy<=y1+1e-9;k++){v=k*sy;x.strokeStyle=gr;x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.fillStyle=mut;x.fillText(tk(v),L-4,Y(v));}
+  x.strokeStyle=ax;x.lineWidth=1.5;if(y0<0&&y1>0){x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-R,Y(0));x.stroke();}if(x0<0&&x1>0){x.beginPath();x.moveTo(X(0),T);x.lineTo(X(0),h-B);x.stroke();}x.lineWidth=1;
+  return {X:X,Y:Y,L:L,T:T,R:R,B:B,w:w,h:h,x0:x0,x1:x1,y0:y0,y1:y1,c:c};}
+function curve(fr,f,xa,xb,color,lw,dash){var c=fr.c,x=c.x,N=Math.max(500,Math.round(c.w*1.6)),i,py=null,st=false,yr=fr.y1-fr.y0;
+  x.save();x.beginPath();x.rect(fr.L,fr.T,c.w-fr.L-fr.R,c.h-fr.T-fr.B);x.clip();x.strokeStyle=color;x.lineWidth=lw;x.lineJoin="round";if(dash)x.setLineDash(dash);x.beginPath();
+  for(i=0;i<=N;i++){var u=xa+(xb-xa)*i/N,y=f(u);if(!isFinite(y)||Math.abs(y)>1e8||(py!==null&&Math.abs(y-py)>yr*3)){st=false;py=isFinite(y)?y:null;continue;}
+    if(!st){x.moveTo(fr.X(u),fr.Y(y));st=true;}else x.lineTo(fr.X(u),fr.Y(y));py=y;}
+  x.stroke();x.restore();}
+function dot(x,px,py,r,col,hollow){x.beginPath();x.arc(px,py,r,0,TAU);if(hollow){x.fillStyle=css("--card");x.fill();x.strokeStyle=col;x.lineWidth=2.5;x.stroke();}else{x.fillStyle=col;x.fill();x.strokeStyle=css("--card");x.lineWidth=2;x.stroke();}}
+function autoY(f,xa,xb,minSpan){var v=[],i,N=500;for(i=0;i<=N;i++){var y=f(xa+(xb-xa)*i/N);if(isFinite(y)&&Math.abs(y)<1e6)v.push(y);}
+  if(v.length<3)return [-1,1];v.sort(function(a,b){return a-b;});var lo=v[Math.floor(v.length*.03)],hi=v[Math.floor(v.length*.97)],sp=hi-lo;if(sp<(minSpan||1e-3)){var m=(hi+lo)/2;lo=m-(minSpan||1);hi=m+(minSpan||1);sp=hi-lo;}return [lo-sp*.15,hi+sp*.15];}
+/* ================= shared helpers ================= */
+var $=function(i){return document.getElementById(i);},TAU=2*Math.PI;
+function UErr(m){this.message=m;}
+function errMsg(e){return (e instanceof UErr||e instanceof EqErr)?e.message:"Could not read the input. Please check what you typed.";}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function fitCv(cv,h){var dpr=Math.min(window.devicePixelRatio||1,3),w=cv.clientWidth||300;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function table(head,rows,cls){var h='<div class="tw"><table><tr>'+head.map(function(t){return "<th>"+t+"</th>";}).join("")+"</tr>";rows.forEach(function(r){h+="<tr"+(r.cls?' class="'+r.cls+'"':"")+">"+(r.cells||r).map(function(c){return '<td class="n">'+c+"</td>";}).join("")+"</tr>";});return h+"</table></div>";}
+function fillSel(id,list){$(id).innerHTML='<option value="">Load an example...</option>'+list.map(function(e,i){return '<option value="'+i+'">'+esc(e[0])+"</option>";}).join("");}
+function subNav(ids,show){ids.forEach(function(p,i){$(p).onclick=function(){ids.forEach(function(q,j){$(q).setAttribute("aria-pressed",i===j?"true":"false");});show(i);};});}
+/* BigInt helpers */
+function bigStr(b){var s=b.toString(),neg=s[0]==="-";if(neg)s=s.slice(1);var g=s.replace(/\B(?=(\d{3})+(?!\d))/g,",");if(s.length>40)g=s[0]+"."+s.slice(1,8)+" × 10^"+(s.length-1)+"  ("+s.length+" digits)";return (neg?"−":"")+g;}
+var FACT=[1n];function fact(n){for(var i=FACT.length;i<=n;i++)FACT[i]=FACT[i-1]*BigInt(i);return FACT[n];}
+function permB(n,r){var p=1n,i;for(i=0;i<r;i++)p*=BigInt(n-i);return p;}
+function combB(n,r){if(r<0||r>n)return 0n;r=Math.min(r,n-r);var c=1n,i;for(i=1;i<=r;i++)c=c*BigInt(n-r+i)/BigInt(i);return c;}
+function intIn(id,name,max,min){var t=$(id).value.trim();if(!/^-?\d+$/.test(t))throw new UErr(name+" must be a whole number.");var v=parseInt(t,10);if(min!==undefined&&v<min)throw new UErr(name+" must be at least "+min+".");if(v>max)throw new UErr(name+" is too large (maximum "+max+").");return v;}
+function numIn(id,name){var t=$(id).value.trim().replace(/−/g,"-");if(t==="")throw new UErr(name+" is empty.");var m=t.match(/^(-?[0-9.]+)\/([0-9.]+)$/),v=m?parseFloat(m[1])/parseFloat(m[2]):(/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(t)?parseFloat(t):NaN);if(!isFinite(v))throw new UErr(name+" must be a number (for example 2, -0.5 or 1/3).");return v;}
+function show(sel,on){$(sel).hidden=!on;}
+/* main tabs */
+var TAB=1,hooks={};
+function setTab(n){TAB=n;for(var i=1;i<=3;i++){$("p"+i).hidden=i!==n;$("t"+i).setAttribute("aria-pressed",i===n?"true":"false");}if(hooks.stop)hooks.stop();redraw();}
+[1,2,3].forEach(function(i){$("t"+i).onclick=function(){setTab(i);};});
+function redraw(){var f=hooks["r"+TAB];if(f)f();}
+window.addEventListener("resize",redraw);
+if(window.matchMedia)try{window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",redraw);}catch(e){}
+/* ================= LINEAR PROGRAMMING ================= */
+(function(){
+var CONS=[["1","1","<=","4"],["1","3","<=","6"],["1","0","<=","3"]];
+var PAL=["#2f7fc1","#d0392b","#1e8449","#8e44ad","#e67e22","#16a085","#7f8c8d","#c0392b"];
+var LPX=[["Production: max 3x + 2y",["max","3","2",true,[["1","1","<=","4"],["1","3","<=","6"],["1","0","<=","3"]]]],["Furniture: max 40x + 30y",["max","40","30",true,[["2","1","<=","16"],["1","2","<=","11"],["1","3","<=","15"]]]],["Diet: min 2x + 3y",["min","2","3",true,[["1","2",">=","4"],["3","1",">=","6"]]]],["Two optimal corners (alternative optima)",["max","1","1",true,[["1","1","<=","5"],["1","0","<=","4"],["0","1","<=","4"]]]],["Unbounded problem",["max","1","1",true,[["1","-1","<=","2"],["-1","1","<=","2"]]]],["Infeasible problem",["max","1","1",true,[["1","1","<=","2"],["1","1",">=","5"]]]],["With an equation: min 3x + 2y",["min","3","2",true,[["1","1","=","6"],["1","0","<=","4"],["0","1","<=","5"]]]]];
+fillSel("lpx",LPX);
+$("lpx").onchange=function(){var i=$("lpx").value;if(i==="")return;var e=LPX[+i][1];$("lps").value=e[0];$("lpc1").value=e[1];$("lpc2").value=e[2];$("lpnn").checked=e[3];CONS=e[4].map(function(r){return r.slice();});renderCons();$("lpx").value="";run();};
+function renderCons(){var h="";CONS.forEach(function(r,i){h+='<div class="lprow"><input data-i="'+i+'" data-k="0" value="'+esc(r[0])+'" inputmode="decimal" aria-label="x coefficient"><span>x +</span><input data-i="'+i+'" data-k="1" value="'+esc(r[1])+'" inputmode="decimal" aria-label="y coefficient"><span>y</span><select data-i="'+i+'" data-k="2" aria-label="comparison"><option value="<="'+(r[2]==="<="?" selected":"")+'>≤</option><option value=">="'+(r[2]===">="?" selected":"")+'>≥</option><option value="="'+(r[2]==="="?" selected":"")+'>=</option></select><input data-i="'+i+'" data-k="3" value="'+esc(r[3])+'" inputmode="decimal" aria-label="right-hand side"><button data-del="'+i+'" aria-label="Remove constraint">✕</button></div>';});$("lpcons").innerHTML=h||'<p class="note">No constraints yet.</p>';}
+$("lpcons").addEventListener("input",function(e){var t=e.target;if(t.dataset.i!==undefined)CONS[+t.dataset.i][+t.dataset.k]=t.value;});
+$("lpcons").addEventListener("change",function(e){var t=e.target;if(t.dataset.i!==undefined)CONS[+t.dataset.i][+t.dataset.k]=t.value;});
+$("lpcons").addEventListener("click",function(e){var b=e.target.closest("button[data-del]");if(b){CONS.splice(+b.dataset.del,1);renderCons();}});
+$("lpadd").onclick=function(){if(CONS.length>=8){$("lpm").textContent="At most 8 constraints.";return;}CONS.push(["1","1","<=","10"]);renderCons();};
+function lin(a,b){var s="",t=[[a,"x"],[b,"y"]];t.forEach(function(p){if(Math.abs(p[0])<1e-12)return;var ab=Math.abs(p[0]),c=Math.abs(ab-1)<1e-12?"":dec(ab,6);s+=(s?(p[0]<0?" − ":" + "):(p[0]<0?"−":""))+c+p[1];});return s||"0";}
+function numS(t,name){t=String(t).trim().replace(/−/g,"-");if(!t)throw new UErr("A "+name+" is empty.");var m=t.match(/^(-?[0-9.]+)\/([0-9.]+)$/),v=m?parseFloat(m[1])/parseFloat(m[2]):(/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(t)?parseFloat(t):NaN);if(!isFinite(v))throw new UErr("The "+name+" '"+t+"' is not a number.");return v;}
+function clip(poly,h){var out=[],n=poly.length,i;function side(p){return h.a*p[0]+h.b*p[1]-h.c;}
+ for(i=0;i<n;i++){var A=poly[i],B=poly[(i+1)%n],sa=side(A),sb=side(B);if(sa<=1e-9)out.push(A);if((sa<-1e-9&&sb>1e-9)||(sa>1e-9&&sb<-1e-9)){var t=sa/(sa-sb);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]);}}return out;}
+var P=null;
+function run(){var m=$("lpm");m.textContent="";$("lpout").hidden=true;P=null;
+ try{var max=$("lps").value==="max",c1=numS($("lpc1").value,"coefficient of x"),c2=numS($("lpc2").value,"coefficient of y"),nn=$("lpnn").checked,orig=[],H=[],i,j;
+  if(c1===0&&c2===0)throw new UErr("The objective needs at least one non-zero coefficient.");
+  CONS.forEach(function(r,k){var a=numS(r[0],"x coefficient in constraint "+(k+1)),b=numS(r[1],"y coefficient in constraint "+(k+1)),c=numS(r[3],"right-hand side in constraint "+(k+1));if(a===0&&b===0)throw new UErr("Constraint "+(k+1)+" has no x or y in it.");orig.push({a:a,b:b,op:r[2],c:c});
+   if(r[2]==="<="||r[2]==="=")H.push({a:a,b:b,c:c});if(r[2]===">="||r[2]==="=")H.push({a:-a,b:-b,c:-c});});
+  if(nn){H.push({a:-1,b:0,c:0});H.push({a:0,b:-1,c:0});}
+  if(!H.length)throw new UErr("Add at least one constraint.");
+  function feas(x,y){return H.every(function(h){return h.a*x+h.b*y<=h.c+1e-7*(1+Math.abs(h.c));});}
+  var V=[];for(i=0;i<H.length;i++)for(j=i+1;j<H.length;j++){var det=H[i].a*H[j].b-H[j].a*H[i].b;if(Math.abs(det)<1e-12)continue;var x=(H[i].c*H[j].b-H[j].c*H[i].b)/det,y=(H[i].a*H[j].c-H[j].a*H[i].c)/det;if(feas(x,y)&&!V.some(function(v){return Math.abs(v[0]-x)<1e-7&&Math.abs(v[1]-y)<1e-7;}))V.push([Math.abs(x)<1e-10?0:x,Math.abs(y)<1e-10?0:y]);}
+  var nonempty=V.length>0;if(!nonempty){for(i=-60;i<=60&&!nonempty;i++)for(j=-60;j<=60;j++)if(feas(i*2,j*2)){nonempty=true;break;}}
+  var status="ok",sign=max?1:-1,unb=false;
+  if(!nonempty)status="infeasible";
+  else{var dirs=[[1,0],[0,1],[-1,0],[0,-1]];H.forEach(function(h){var L=Math.hypot(h.a,h.b);dirs.push([h.b/L,-h.a/L]);dirs.push([-h.b/L,h.a/L]);});
+   dirs.forEach(function(d){if(H.every(function(h){return h.a*d[0]+h.b*d[1]<=1e-9;})&&sign*(c1*d[0]+c2*d[1])>1e-9)unb=true;});if(unb)status="unbounded";}
+  var vals=V.map(function(v){return c1*v[0]+c2*v[1];}),best=null,bi=[];
+  if(status==="ok"&&V.length){best=max?Math.max.apply(null,vals):Math.min.apply(null,vals);vals.forEach(function(z,k){if(Math.abs(z-best)<1e-8*(1+Math.abs(best)))bi.push(k);});}
+  P={max:max,c1:c1,c2:c2,nn:nn,orig:orig,H:H,V:V,vals:vals,best:best,bi:bi,status:status,sign:sign};
+  var xs=V.map(function(v){return v[0];}),ys=V.map(function(v){return v[1];});orig.forEach(function(o){if(o.a!==0&&o.c/o.a>0)xs.push(o.c/o.a);if(o.b!==0&&o.c/o.b>0)ys.push(o.c/o.b);});
+  var xmx=Math.max(1,Math.max.apply(null,xs.concat([1]))),ymx=Math.max(1,Math.max.apply(null,ys.concat([1]))),xmn=Math.min(0,Math.min.apply(null,xs)),ymn=Math.min(0,Math.min.apply(null,ys));
+  P.view=nn?[-xmx*.08,xmx*1.25,-ymx*.08,ymx*1.25]:[xmn-Math.max(1,xmx-xmn)*.3,xmx+Math.max(1,xmx-xmn)*.3,ymn-Math.max(1,ymx-ymn)*.3,ymx+Math.max(1,ymx-ymn)*.3];
+  if(V.length){var zl=Math.min.apply(null,vals),zh=Math.max.apply(null,vals),sp=(zh-zl)||Math.max(1,Math.abs(zl));P.zlo=zl-sp*.4;P.zhi=zh+sp*.4;P.z=best!==null?best:(zl+zh)/2;}else{P.zlo=-10;P.zhi=10;P.z=0;}
+  show1();}catch(e){m.textContent=errMsg(e);}}
+function show1(){var h="",Z=P.max?"maximum":"minimum",ob=lin(P.c1,P.c2);
+ if(P.status==="infeasible")h+='<div class="res warn"><b>No feasible region.</b> The constraints contradict each other: no point satisfies all of them at once, so the problem has no solution. Look at the picture to see which lines do not overlap.</div>';
+ else if(P.status==="unbounded")h+='<div class="res warn"><b>Unbounded.</b> The feasible region goes on forever in a direction where Z keeps getting '+(P.max?"larger":"smaller")+", so there is no "+Z+". (In a real problem this usually means a constraint is missing.)</div>";
+ else{var b=P.V[P.bi[0]];h+='<div class="res good"><b class="f ans">'+Z+" Z = "+dec(P.best,8)+"</b><br>"+(P.bi.length>1?"reached at every point on the edge between "+P.bi.map(function(k){return "("+dec(P.V[k][0],6)+", "+dec(P.V[k][1],6)+")";}).join(" and ")+" (alternative optima)":"at x = <b>"+dec(b[0],8)+"</b>, y = <b>"+dec(b[1],8)+"</b>")+"</div>";}
+ h+='<div class="card" style="padding:8px"><canvas id="lpcv" class="noTouch"></canvas></div><div class="row"><div style="flex:1;min-width:200px"><span class="lab">Objective line: Z = <b id="lpzl"></b></span><input type="range" id="lpz" aria-label="Objective value" min="0" max="1000" value="500"></div></div><div class="ro" id="lpzt"></div><p class="hint">Teal = feasible region (every constraint satisfied). Dots = corner points. The dashed orange line is c₁x + c₂y = Z: slide it, and the best Z is the last place it touches the region.</p>';
+ var steps=[];
+ P.orig.forEach(function(o,k){var ix=o.a!==0?dec(o.c/o.a,5):null,iy=o.b!==0?dec(o.c/o.b,5):null,ok=(o.op==="<="?0<=o.c:o.op===">="?0>=o.c:o.c===0);steps.push("Constraint "+(k+1)+": "+lin(o.a,o.b)+" "+(o.op==="<="?"≤":o.op===">="?"≥":"=")+" "+dec(o.c,6)+". Its line passes through "+(ix!==null?"("+ix+", 0)":"")+(ix!==null&&iy!==null?" and ":"")+(iy!==null?"(0, "+iy+")":"")+(o.a===0?" (a horizontal line)":o.b===0?" (a vertical line)":"")+". The origin (0, 0) "+(ok?"satisfies it, so the allowed side is the one containing the origin.":"does not satisfy it, so the allowed side is the one away from the origin.")+" Colour: "+["blue","red","green","purple","orange","teal","grey","dark red"][k%8]+".");});
+ if(P.nn)steps.push("x ≥ 0 and y ≥ 0 keep us in the top-right quarter (the first quadrant).");
+ steps.push("The feasible region is where all allowed sides overlap (the teal shape).");
+ if(P.V.length)steps.push("The best value of a straight-line objective is always at a corner point (a vertex). The corners are where two boundary lines meet and all constraints still hold: "+P.V.map(function(v){return "("+dec(v[0],5)+", "+dec(v[1],5)+")";}).join(", ")+".");
+ if(P.status==="ok")steps.push("Evaluate Z = "+ob+" at each corner (table below) and pick the "+Z+": "+dec(P.best,8)+".");
+ h+='<div class="card" style="margin-top:12px"><h2>Step by step</h2><ol class="steps">'+steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ol></div>";
+ if(P.V.length){var rows=P.V.map(function(v,k){return {cls:P.bi.indexOf(k)>=0?"hl":"",cells:["("+dec(v[0],6)+", "+dec(v[1],6)+")",esc(dec(P.c1,5)+"×"+dec(v[0],5)+" + "+dec(P.c2,5)+"×"+dec(v[1],5)),dec(P.vals[k],8)]};});h+='<div class="card"><h2>Corner points</h2>'+table(["corner (x, y)","Z = "+esc(ob),"Z value"],rows)+"</div>";}
+ $("lpout").innerHTML=h;$("lpout").hidden=false;var z=$("lpz");z.value=Math.round((P.z-P.zlo)/(P.zhi-P.zlo)*1000);z.oninput=function(){P.z=P.zlo+(P.zhi-P.zlo)*(+z.value)/1000;draw();};draw();}
+function draw(){var cv=$("lpcv");if(!P||!cv)return;var c=fitCv(cv,Math.min(420,Math.max(280,(cv.clientWidth||320)*.95))),V=P.view,fr=view(c,V[0],V[1],V[2],V[3]),x=c.x,i;
+ var poly=[[V[0],V[2]],[V[1],V[2]],[V[1],V[3]],[V[0],V[3]]];P.H.forEach(function(h){poly=clip(poly,h);});
+ if(poly.length>=3){x.beginPath();poly.forEach(function(p,k){if(k===0)x.moveTo(fr.X(p[0]),fr.Y(p[1]));else x.lineTo(fr.X(p[0]),fr.Y(p[1]));});x.closePath();x.fillStyle="rgba(14,124,134,.30)";x.fill();x.strokeStyle=css("--c1");x.lineWidth=2;x.stroke();}
+ function ends(a,b,cc){var pts=[];if(Math.abs(b)>1e-12){[V[0],V[1]].forEach(function(xx){var yy=(cc-a*xx)/b;if(yy>=V[2]-1e-9&&yy<=V[3]+1e-9)pts.push([xx,yy]);});}if(Math.abs(a)>1e-12){[V[2],V[3]].forEach(function(yy){var xx=(cc-b*yy)/a;if(xx>=V[0]-1e-9&&xx<=V[1]+1e-9)pts.push([xx,yy]);});}return pts;}
+ x.font="bold 11px system-ui";P.orig.forEach(function(o,k){var e=ends(o.a,o.b,o.c);if(e.length<2)return;var col=PAL[k%PAL.length];x.strokeStyle=col;x.lineWidth=2.4;x.beginPath();x.moveTo(fr.X(e[0][0]),fr.Y(e[0][1]));x.lineTo(fr.X(e[1][0]),fr.Y(e[1][1]));x.stroke();
+  var t=.72,lx=fr.X(e[0][0]+(e[1][0]-e[0][0])*t),ly=fr.Y(e[0][1]+(e[1][1]-e[0][1])*t),txt=lin(o.a,o.b)+(o.op==="<="?" ≤ ":o.op===">="?" ≥ ":" = ")+dec(o.c,4),tw=x.measureText(txt).width;lx=Math.max(fr.L+tw/2+2,Math.min(c.w-fr.R-tw/2-2,lx));ly=Math.max(fr.T+9,Math.min(c.h-fr.B-9,ly-9));x.fillStyle=css("--card");x.globalAlpha=.85;x.fillRect(lx-tw/2-2,ly-8,tw+4,16);x.globalAlpha=1;x.fillStyle=col;x.textAlign="center";x.textBaseline="middle";x.fillText(txt,lx,ly);});
+ var e2=ends(P.c1,P.c2,P.z);if(e2.length>=2){x.save();x.strokeStyle=css("--c2");x.lineWidth=3;x.setLineDash([8,5]);x.beginPath();x.moveTo(fr.X(e2[0][0]),fr.Y(e2[0][1]));x.lineTo(fr.X(e2[1][0]),fr.Y(e2[1][1]));x.stroke();x.restore();}
+ var gl=Math.hypot(P.c1,P.c2),ox=P.V.length?P.V[0][0]:0,oy=P.V.length?P.V[0][1]:0;var ax=fr.X(ox),ay=fr.Y(oy),L=40*(P.sign),ex=ax+P.c1/gl*L,ey=ay-P.c2/gl*L;x.strokeStyle=css("--c2");x.fillStyle=css("--c2");x.lineWidth=2.5;x.beginPath();x.moveTo(ax,ay);x.lineTo(ex,ey);x.stroke();var an=Math.atan2(ey-ay,ex-ax);x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-9*Math.cos(an-.4),ey-9*Math.sin(an-.4));x.lineTo(ex-9*Math.cos(an+.4),ey-9*Math.sin(an+.4));x.closePath();x.fill();
+ x.font="11px system-ui";P.V.forEach(function(v,k){var best=P.bi.indexOf(k)>=0;dot(x,fr.X(v[0]),fr.Y(v[1]),best?8:5,best?css("--c2"):css("--ink"));x.fillStyle=css("--ink");x.textAlign="left";x.textBaseline="bottom";var lt="("+dec(v[0],4)+", "+dec(v[1],4)+")",lx=fr.X(v[0])+7;if(lx+x.measureText(lt).width>c.w-4)lx=fr.X(v[0])-7-x.measureText(lt).width;x.fillText(lt,lx,fr.Y(v[1])-6);});
+ $("lpzl").textContent=dec(P.z,6);var side=0,pos=0,neg=0;poly.forEach(function(p){var d=P.c1*p[0]+P.c2*p[1]-P.z;if(d>1e-9)pos++;else if(d<-1e-9)neg++;else side++;});
+ $("lpzt").textContent="Z = "+lin(P.c1,P.c2)+" = "+dec(P.z,6)+" → "+(poly.length<3?"(no region to compare)":(pos&&neg)||side?"this line cuts through the feasible region: points with this Z exist.":"this line misses the feasible region: no feasible point has this Z.");}
+hooks.r1=draw;renderCons();$("lpgo").onclick=run;run();
+})();
+/* ================= NUMERICAL METHODS ================= */
+(function(){
+subNav(["ns1","ns2","ns3","ns4"],function(i){["nm1","nm2","nm3","nm4"].forEach(function(id,j){show(id,i===j);});stopAll();redr();});
+var timers={};function stopAll(){for(var k in timers){clearInterval(timers[k]);timers[k]=null;}["nplay","bplay","tplay2"].forEach(function(id){var b=$(id);if(b)b.textContent=id==="tplay2"?"▶ Add strips":"▶ Play";});}
+function fnOf(t){var ast=parseV(t,"x",[]);VARX="x";return {ast:ast,f:function(x){return evalN(ast,x);}};}
+function tolIn(id){var v=parseNumber($(id).value);if(!(v>0))throw new EqErr("The tolerance must be a positive number, for example 1e-6.");return v;}
+function mkPlay(btn,key,get,set,max,onTick){$(btn).onclick=function(){if(timers[key]){clearInterval(timers[key]);timers[key]=null;$(btn).textContent=btn==="tplay2"?"▶ Add strips":"▶ Play";return;}$(btn).textContent="⏸ Pause";if(get()>=max)set(0);timers[key]=setInterval(function(){var n=get()+1;if(n>max){clearInterval(timers[key]);timers[key]=null;$(btn).textContent=btn==="tplay2"?"▶ Add strips":"▶ Play";return;}set(n);onTick();},key==="t"?450:900);};}
+/* ---------- Newton ---------- */
+var NX=[["√2 from x² − 2 = 0",["x^2-2","1"]],["Solve cos x = x",["cos(x)-x","1"]],["x³ − 2x − 5 = 0 (Newton's own example)",["x^3-2*x-5","2"]],["eˣ = 3x (two roots: try 0 and 2)",["exp(x)-3*x","0"]],["Cube root of 10",["x^3-10","2"]],["Failure: cycles forever (x³ − 2x + 2 from 0)",["x^3-2*x+2","0"]],["Failure: flat start (x² + 1 has no real root)",["x^2+1","1"]]];
+fillSel("nex",NX);$("nex").onchange=function(){var i=$("nex").value;if(i==="")return;var e=NX[+i][1];$("nf").value=e[0];$("nx0").value=e[1];$("nex").value="";runN();};
+var N=null;
+function runN(){stopAll();var m=$("nm");m.textContent="";$("nout").innerHTML="";N=null;
+ try{var F=fnOf($("nf").value),x=parseNumber($("nx0").value),tol=tolIn("ntol"),d=derivative(F.ast),ds=strV(d,"x"),fp=function(t){return evalN(d,t);},rows=[],status="",n;
+  for(n=0;n<40;n++){var fx=F.f(x),dfx=fp(x);if(!isFinite(fx)){status="f(x) is not defined at x = "+dec(x,8)+", so the method cannot continue.";break;}
+   if(Math.abs(dfx)<1e-13){status="f′(x) is 0 at x = "+dec(x,8)+": the tangent is horizontal and never meets the x-axis, so Newton's method fails here. Try another starting guess.";break;}
+   var xn=x-fx/dfx;rows.push({n:n,x:x,fx:fx,d:dfx,xn:xn,step:Math.abs(xn-x)});x=xn;if(!isFinite(x)||Math.abs(x)>1e12){status="The guesses are flying off to infinity: the method diverges from this start.";break;}
+   if(Math.abs(xn-rows[n].x)<tol||Math.abs(F.f(xn))<1e-15){status="ok";break;}}
+  if(!status)status="max";if(!rows.length)throw new UErr(status);
+  var root=x,conv=status==="ok";rows.forEach(function(r){r.err=Math.abs(r.x-root);});
+  N={F:F,rows:rows,root:root,conv:conv,k:rows.length-1,d:d};var last=rows[rows.length-1];
+  var h='<div class="res '+(conv?"good":"warn")+'">'+(conv?'<b class="f ans">Root ≈ '+dec(root,12)+"</b><br>after "+rows.length+" iteration"+(rows.length>1?"s":"")+'; f(root) = '+dec(F.f(root),3):"<b>Did not converge.</b> "+esc(status==="max"?"40 iterations were not enough: the guesses may be cycling or creeping. Try another starting value.":status))+"</div>";
+  h+='<div class="words"><b>The idea:</b> draw the tangent line at the current guess; where it crosses the x-axis is the next guess: x<sub>n+1</sub> = x<sub>n</sub> − f(x<sub>n</sub>) / f′(x<sub>n</sub>). Here f′(x) = <span class="f">'+esc(ds)+"</span>.</div>";
+  h+='<div class="card" style="padding:8px;margin-top:10px"><canvas id="ncv" class="noTouch"></canvas></div><div class="row"><button id="nprev">◀</button><input type="range" id="nsl" min="0" max="'+(rows.length-1)+'" value="'+(rows.length-1)+'" style="flex:1;min-width:100px" aria-label="Iteration"><button id="nnext">▶</button><button class="go" id="nplay">▶ Play</button></div><div class="words" id="ntxt"></div>';
+  h+="<h3>Every iteration</h3>"+table(["n","xₙ","f(xₙ)","f′(xₙ)","xₙ₊₁ = xₙ − f/f′","|step|","|xₙ − root|"],rows.map(function(r){return [r.n,dec(r.x,12),dec(r.fx,6),dec(r.d,6),dec(r.xn,12),dec(r.step,3),dec(r.err,3)];}));
+  if(conv&&rows.length>3)h+='<p class="note">Look at the last column: near the root the error is roughly squared each time (for example 10⁻³ → 10⁻⁶ → 10⁻¹²). That is why Newton\'s method is so fast.</p>';
+  $("nout").innerHTML=h;$("nsl").oninput=function(){stopAll();N.k=+this.value;drawN();};$("nprev").onclick=function(){stopAll();N.k=Math.max(0,N.k-1);$("nsl").value=N.k;drawN();};$("nnext").onclick=function(){stopAll();N.k=Math.min(N.rows.length-1,N.k+1);$("nsl").value=N.k;drawN();};
+  mkPlay("nplay","n",function(){return N.k;},function(v){N.k=v;},N.rows.length-1,function(){$("nsl").value=N.k;drawN();});drawN();}catch(e){m.textContent=errMsg(e);}}
+function drawN(){var cv=$("ncv");if(!N||!cv)return;var R=N.rows,xs=R.map(function(r){return r.x;}).concat([N.root]),lo=Math.min.apply(null,xs),hi=Math.max.apply(null,xs),w=Math.max(hi-lo,1e-3*Math.max(1,Math.abs(hi))),x0=lo-w*.25,x1=hi+w*.25,f=N.F.f;if(!isFinite(x0)||!isFinite(x1))return;
+ var c=fitCv(cv,Math.min(360,Math.max(240,(cv.clientWidth||320)*.8))),yr=autoY(f,x0,x1,1e-3),ylo=Math.min(yr[0],0)-(yr[1]-yr[0])*.05,yhi=Math.max(yr[1],0)+(yr[1]-yr[0])*.05,fr=view(c,x0,x1,ylo,yhi),x=c.x,k=N.k,j;
+ curve(fr,f,x0,x1,css("--c1"),3);x.strokeStyle=css("--axis");x.lineWidth=1.5;x.beginPath();x.moveTo(fr.L,fr.Y(0));x.lineTo(c.w-fr.R,fr.Y(0));x.stroke();
+ x.save();x.beginPath();x.rect(fr.L,fr.T,c.w-fr.L-fr.R,c.h-fr.T-fr.B);x.clip();
+ for(j=0;j<=k;j++){var r=R[j],cur=j===k;x.strokeStyle=cur?css("--c2"):css("--axis");x.globalAlpha=cur?1:.55;x.lineWidth=cur?3:1.4;x.setLineDash(cur?[]:[4,4]);x.beginPath();x.moveTo(fr.X(r.x),fr.Y(0));x.lineTo(fr.X(r.x),fr.Y(r.fx));x.stroke();x.setLineDash([]);
+  var sl=r.d,ya=r.fx+sl*(x0-r.x),yb=r.fx+sl*(x1-r.x);x.beginPath();x.moveTo(fr.X(x0),fr.Y(ya));x.lineTo(fr.X(x1),fr.Y(yb));x.stroke();x.globalAlpha=1;}
+ x.restore();
+ for(j=0;j<=k;j++){dot(x,fr.X(R[j].x),fr.Y(0),j===k?6:4,j===k?css("--c2"):css("--ink"));}dot(x,fr.X(R[k].xn),fr.Y(0),6,css("--red"));
+ var r2=R[k];$("ntxt").innerHTML="<b>Step "+(k+1)+" of "+R.length+":</b> at x<sub>"+k+"</sub> = "+dec(r2.x,10)+", f = "+dec(r2.fx,6)+" and the slope is "+dec(r2.d,6)+". The tangent meets the x-axis at x<sub>"+(k+1)+"</sub> = "+dec(r2.x,8)+" − "+dec(r2.fx,6)+" / "+dec(r2.d,6)+" = <b>"+dec(r2.xn,12)+"</b> (red dot).";}
+$("ngo").onclick=runN;["nf","nx0","ntol"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runN();};});
+/* ---------- Bisection ---------- */
+var BX=[["x³ − x − 2 on [1, 2]",["x^3-x-2","1","2"]],["cos x = x on [0, 1]",["cos(x)-x","0","1"]],["√2: x² − 2 on [0, 2]",["x^2-2","0","2"]],["eˣ = 3 on [0, 2]",["exp(x)-3","0","2"]],["x³ − 6x² + 11x − 6 on [0, 1.5] (root 1)",["x^3-6*x^2+11*x-6","0","1.5"]],["Not bracketed: x² − 2 on [2, 3]",["x^2-2","2","3"]]];
+fillSel("bex",BX);$("bex").onchange=function(){var i=$("bex").value;if(i==="")return;var e=BX[+i][1];$("bf").value=e[0];$("ba2").value=e[1];$("bb2").value=e[2];$("bex").value="";runB();};
+var B=null;
+function runB(){stopAll();var m=$("bm");m.textContent="";$("bout").innerHTML="";B=null;
+ try{var F=fnOf($("bf").value),a=parseNumber($("ba2").value),b=parseNumber($("bb2").value),tol=tolIn("btol");if(!(b>a))throw new UErr("The right end b must be larger than the left end a.");
+  var fa=F.f(a),fb=F.f(b);if(!isFinite(fa)||!isFinite(fb))throw new UErr("f is not defined at one of the ends.");
+  if(fa*fb>0){var sc=[],i,px=a,pf=fa,hint="";for(i=1;i<=400;i++){var xx=-10+20*i/400,fx=F.f(xx);if(i>1&&isFinite(fx)&&isFinite(pf)&&pf*fx<=0&&sc.length<4)sc.push("["+dec(px,4)+", "+dec(xx,4)+"]");px=xx;pf=fx;}
+   throw new UErr("f(a) = "+dec(fa,5)+" and f(b) = "+dec(fb,5)+" have the same sign, so we cannot be sure there is a root between them (bisection needs one value above 0 and one below)."+(sc.length?" Intervals between −10 and 10 where f changes sign: "+sc.join(", ")+".":" No sign change found between −10 and 10."));}
+  var rows=[],lo=a,hi=b,flo=fa,n;for(n=0;n<80;n++){var c=(lo+hi)/2,fc=F.f(c),w=hi-lo,pick;if(fc===0)pick="f(c) = 0 exactly: stop";else pick=flo*fc<0?"root is in the LEFT half: b ← c":"root is in the RIGHT half: a ← c";rows.push({n:n,a:lo,b:hi,c:c,fc:fc,w:w,pick:pick});if(fc===0||(hi-lo)/2<tol){lo=hi=c;break;}if(flo*fc<0)hi=c;else{lo=c;flo=fc;}}
+  var root=rows[rows.length-1].c;B={F:F,rows:rows,root:root,k:rows.length-1,a:a,b:b};
+  var need=Math.ceil(Math.log2((b-a)/tol));var h='<div class="res good"><b class="f ans">Root ≈ '+dec(root,10)+"</b><br>found after "+rows.length+" halvings; f(root) = "+dec(F.f(root),3)+" (error at most "+dec(rows[rows.length-1].w/2,3)+")</div>";
+  h+='<div class="words"><b>The idea:</b> if f(a) and f(b) have opposite signs, a continuous f must cross zero in between. Cut the interval in half, keep the half where the sign still changes, and repeat. Each step halves the error, so reaching a tolerance of '+dec(tol,3)+" on [ "+dec(a,5)+", "+dec(b,5)+" ] needs about log₂("+dec((b-a)/tol,4)+") ≈ "+need+" steps.</div>";
+  h+='<div class="card" style="padding:8px;margin-top:10px"><canvas id="bcv" class="noTouch"></canvas></div><div class="row"><button id="bprev">◀</button><input type="range" id="bsl" min="0" max="'+(rows.length-1)+'" value="'+(rows.length-1)+'" style="flex:1;min-width:100px" aria-label="Iteration"><button id="bnext">▶</button><button class="go" id="bplay">▶ Play</button></div><div class="words" id="btxt"></div>';
+  h+="<h3>Every iteration</h3>"+table(["n","a","b","c = (a+b)/2","f(c)","width b − a","next step"],rows.map(function(r){return [r.n,dec(r.a,9),dec(r.b,9),dec(r.c,9),dec(r.fc,5),dec(r.w,4),esc(r.pick)];}));
+  $("bout").innerHTML=h;$("bsl").oninput=function(){stopAll();B.k=+this.value;drawB();};$("bprev").onclick=function(){stopAll();B.k=Math.max(0,B.k-1);$("bsl").value=B.k;drawB();};$("bnext").onclick=function(){stopAll();B.k=Math.min(B.rows.length-1,B.k+1);$("bsl").value=B.k;drawB();};
+  mkPlay("bplay","b",function(){return B.k;},function(v){B.k=v;},B.rows.length-1,function(){$("bsl").value=B.k;drawB();});drawB();}catch(e){m.textContent=errMsg(e);}}
+function drawB(){var cv=$("bcv");if(!B||!cv)return;var w=B.b-B.a,x0=B.a-w*.08,x1=B.b+w*.08,f=B.F.f,c=fitCv(cv,Math.min(340,Math.max(230,(cv.clientWidth||320)*.75))),yr=autoY(f,x0,x1,1e-3),fr=view(c,x0,x1,Math.min(yr[0],0)-(yr[1]-yr[0])*.05,Math.max(yr[1],0)+(yr[1]-yr[0])*.05),x=c.x,r=B.rows[B.k];
+ x.fillStyle="rgba(14,124,134,.20)";x.fillRect(fr.X(r.a),fr.T,fr.X(r.b)-fr.X(r.a),c.h-fr.T-fr.B);x.strokeStyle=css("--c1");x.lineWidth=2;x.beginPath();x.moveTo(fr.X(r.a),fr.T);x.lineTo(fr.X(r.a),c.h-fr.B);x.moveTo(fr.X(r.b),fr.T);x.lineTo(fr.X(r.b),c.h-fr.B);x.stroke();
+ curve(fr,f,x0,x1,css("--ink"),2.6);x.strokeStyle=css("--axis");x.lineWidth=1.5;x.beginPath();x.moveTo(fr.L,fr.Y(0));x.lineTo(c.w-fr.R,fr.Y(0));x.stroke();
+ var ya=f(r.a),yb=f(r.b);if(isFinite(ya))dot(x,fr.X(r.a),fr.Y(ya),5,css("--c1"));if(isFinite(yb))dot(x,fr.X(r.b),fr.Y(yb),5,css("--c1"));dot(x,fr.X(r.c),fr.Y(r.fc),6,css("--c2"));dot(x,fr.X(r.c),fr.Y(0),5,css("--red"));
+ $("btxt").innerHTML="<b>Step "+(B.k+1)+" of "+B.rows.length+":</b> the root is trapped in [ "+dec(r.a,8)+", "+dec(r.b,8)+" ] (width "+dec(r.w,4)+"). Midpoint c = "+dec(r.c,9)+", f(c) = "+dec(r.fc,6)+" → "+esc(r.pick)+".";}
+$("bgo").onclick=runB;["bf","ba2","bb2","btol"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runB();};});
+/* ---------- Interpolation ---------- */
+var rung=[];(function(){for(var i=0;i<=8;i++){var x=-1+i*.25;rung.push(x+" "+(Math.round(1/(1+25*x*x)*1e6)/1e6));}})();
+var IPX=[["Four points",["0 1\n1 3\n2 2\n4 5","3",""]],["Samples of sin x (π/6 steps)",["0 0\npi/6 0.5\npi/3 0.8660254\npi/2 1","pi/4","sin(x)"]],["Straight line through 3 points",["1 2\n2 4\n3 6","2.5",""]],["Runge's warning: 1/(1+25x²) with 9 equal steps",[rung.join("\n"),"0.9","1/(1+25*x^2)"]],["Population (year, billions)",["1990 5.33\n2000 6.14\n2010 6.96\n2020 7.82","2015",""]]];
+fillSel("ipe",IPX);$("ipe").onchange=function(){var i=$("ipe").value;if(i==="")return;var e=IPX[+i][1];$("ip").value=e[0];$("ipx").value=e[1];$("ipf").value=e[2];$("ipe").value="";runI();};
+var I=null;
+function runI(){var m=$("ipm");m.textContent="";$("ipout").innerHTML="";I=null;
+ try{var pts=[];$("ip").value.split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;var t=l.split(/[\s,;]+/);if(t.length!==2)throw new UErr("Each line needs exactly two numbers: x then y. Problem line: '"+l+"'.");pts.push([parseNumber(t[0]),parseNumber(t[1])]);});
+  if(pts.length<2)throw new UErr("Enter at least 2 points.");if(pts.length>10)throw new UErr("Use at most 10 points.");pts.sort(function(p,q){return p[0]-q[0];});for(var i=1;i<pts.length;i++)if(pts[i][0]===pts[i-1][0])throw new UErr("Two points have the same x ("+dec(pts[i][0])+"). Each x may appear only once.");
+  var xs=pts[0],xq=parseNumber($("ipx").value),n=pts.length,X=pts.map(function(p){return p[0];}),Y=pts.map(function(p){return p[1];}),D=[Y.slice()],j,k;
+  for(j=1;j<n;j++){var col=[];for(k=0;k<n-j;k++)col.push((D[j-1][k+1]-D[j-1][k])/(X[k+j]-X[k]));D.push(col);}
+  var A=D.map(function(c){return c[0];});
+  function newtonEval(x){var s=A[n-1],q;for(q=n-2;q>=0;q--)s=s*(x-X[q])+A[q];return s;}
+  var poly=[0],basis=[1];for(k=0;k<n;k++){poly=poly.concat(new Array(Math.max(0,basis.length-poly.length)).fill(0));basis.forEach(function(b,q){poly[q]=(poly[q]||0)+A[k]*b;});var nb=new Array(basis.length+1).fill(0);basis.forEach(function(b,q){nb[q+1]+=b;nb[q]-=X[k]*b;});basis=nb;}
+  while(poly.length>1&&Math.abs(poly[poly.length-1])<1e-12)poly.pop();
+  var pv=newtonEval(xq),lin=null;if(xq>=X[0]&&xq<=X[n-1]){for(k=0;k<n-1;k++)if(xq<=X[k+1]){lin=Y[k]+(Y[k+1]-Y[k])*(xq-X[k])/(X[k+1]-X[k]);break;}}
+  var Ft=$("ipf").value.trim()?fnOf($("ipf").value):null;I={X:X,Y:Y,xq:xq,pv:pv,lin:lin,F:Ft,ev:newtonEval,n:n};
+  var h='<div class="res good"><b class="f ans">P('+dec(xq,6)+") = "+dec(pv,10)+"</b><br>(the polynomial of degree "+(n-1)+" through all "+n+" points)"+(lin!==null?"<br>Straight-line (piecewise linear) estimate: "+dec(lin,10):"")+"</div>";
+  if(xq<X[0]||xq>X[n-1])h+='<div class="res warn"><b>Extrapolation:</b> x = '+dec(xq,6)+" is outside the data ("+dec(X[0],5)+" to "+dec(X[n-1],5)+"). Polynomials can go badly wrong outside the data, so treat this value with great caution.</div>";
+  if(Ft){var tv=Ft.f(xq);if(isFinite(tv))h+='<div class="res">True value f('+dec(xq,6)+") = "+dec(tv,10)+". Error of the polynomial: <b>"+dec(Math.abs(pv-tv),4)+"</b>"+(lin!==null?"; error of the straight-line estimate: "+dec(Math.abs(lin-tv),4):"")+".</div>";}
+  if(n>=8)h+='<div class="res warn">With many equally spaced points, a single high-degree polynomial can wiggle wildly near the ends (Runge\'s phenomenon). Compare with the grey straight-line version in the graph.</div>';
+  h+='<div class="card" style="padding:8px;margin-top:10px"><canvas id="icv" class="noTouch"></canvas></div><p class="hint"><span style="color:var(--c1)">■</span> polynomial &nbsp;<span style="color:var(--axis)">■</span> joining points with straight lines'+(Ft?' &nbsp;<span style="color:var(--ink)">■</span> true function':"")+" &nbsp;<span style=\"color:var(--c2)\">■</span> your x</p>";
+  h+="<h3>Newton's divided differences</h3>"+(function(){var head=["x","y"],q;for(q=1;q<n;q++)head.push("Δ"+q);var rows=[];for(k=0;k<n;k++){var r=[dec(X[k],8),dec(Y[k],8)];for(q=1;q<n;q++)r.push(k<n-q?dec(D[q][k],7):"");rows.push(r);}return table(head,rows);})();
+  h+='<p class="note">Each column is the difference of the column before, divided by the x-gap. The top row gives the coefficients: P(x) = '+A.map(function(a,q){var f=dec(a,6)+(q?" "+X.slice(0,q).map(function(xv){return "(x − "+dec(xv,5)+")";}).join(""):"");return f;}).join(" + ").replace(/\+ -/g,"− ")+".</p>";
+  if(Math.max.apply(null,X.map(Math.abs))<=100&&n<=8){h+='<div class="res"><b>Expanded:</b> <span class="f" style="overflow-wrap:anywhere">P(x) = '+esc(poly.map(function(c,q){return {c:c,q:q};}).filter(function(t){return Math.abs(t.c)>1e-10;}).map(function(t,i){var s=(i?(t.c<0?" − ":" + "):(t.c<0?"−":""))+(t.q===0||Math.abs(Math.abs(t.c)-1)>1e-9?dec(Math.abs(t.c),6):"")+(t.q>0?"x"+(t.q>1?sup(t.q):""):"");return s;}).join("")||"0")+"</span></div>";}
+  var rows2=[],sumL=0;for(k=0;k<n;k++){var L=1;for(j=0;j<n;j++)if(j!==k)L*=(xq-X[j])/(X[k]-X[j]);sumL+=L;rows2.push([k,dec(X[k],6),dec(Y[k],6),dec(L,8),dec(Y[k]*L,8)]);}
+  h+="<h3>The same answer by Lagrange weights at x = "+dec(xq,6)+"</h3>"+table(["i","xᵢ","yᵢ","ℓᵢ(x)","yᵢ·ℓᵢ(x)"],rows2)+'<p class="note">Each weight ℓᵢ(x) is 1 at its own point and 0 at the others. The weights add up to '+dec(sumL,8)+" (always 1), and the sum of the last column is the estimate "+dec(pv,10)+".</p>";
+  $("ipout").innerHTML=h;drawI();}catch(e){m.textContent=errMsg(e);}}
+function drawI(){var cv=$("icv");if(!I||!cv)return;var X=I.X,lo=Math.min(X[0],I.xq),hi=Math.max(X[I.n-1],I.xq),w=hi-lo||1,x0=lo-w*.08,x1=hi+w*.08,c=fitCv(cv,Math.min(360,Math.max(240,(cv.clientWidth||320)*.8))),f=I.ev,ys=I.Y.slice();
+ var yr=autoY(function(x){return f(x);},x0,x1,1e-3),ylo=Math.min(yr[0],Math.min.apply(null,ys)-.05*Math.abs(Math.min.apply(null,ys))),yhi=Math.max(yr[1],Math.max.apply(null,ys));var sp=yhi-ylo||1;ylo-=sp*.05;yhi+=sp*.05;
+ var fr=view(c,x0,x1,ylo,yhi),x=c.x;
+ x.strokeStyle=css("--axis");x.lineWidth=2;x.beginPath();I.X.forEach(function(v,k){if(k===0)x.moveTo(fr.X(v),fr.Y(I.Y[k]));else x.lineTo(fr.X(v),fr.Y(I.Y[k]));});x.stroke();
+ if(I.F)curve(fr,I.F.f,x0,x1,css("--ink"),2,[6,4]);curve(fr,f,x0,x1,css("--c1"),3);
+ x.setLineDash([4,4]);x.strokeStyle=css("--c2");x.lineWidth=1.5;x.beginPath();x.moveTo(fr.X(I.xq),fr.T);x.lineTo(fr.X(I.xq),c.h-fr.B);x.stroke();x.setLineDash([]);
+ I.X.forEach(function(v,k){dot(x,fr.X(v),fr.Y(I.Y[k]),5,css("--ink"));});if(isFinite(I.pv)&&I.pv>=ylo&&I.pv<=yhi)dot(x,fr.X(I.xq),fr.Y(I.pv),7,css("--c2"));}
+$("ipgo").onclick=runI;["ipx","ipf"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runI();};});
+/* ---------- Trapezoid ---------- */
+var TX=[["x² on [0, 1] (exact 1/3)",["x^2","0","1","4"]],["sin x on [0, π]  (exact 2)",["sin(x)","0","pi","6"]],["eˣ on [0, 1]",["exp(x)","0","1","8"]],["1/x on [1, 2]  (exact ln 2)",["1/x","1","2","5"]],["√x on [0, 1] (slow: sharp at 0)",["sqrt(x)","0","1","8"]],["exp(−x²) on [0, 1] (bell curve)",["exp(-x^2)","0","1","6"]],["x³ − 2x + 3 on [−1, 2]",["x^3-2*x+3","-1","2","6"]]];
+fillSel("tex",TX);$("tex").onchange=function(){var i=$("tex").value;if(i==="")return;var e=TX[+i][1];$("tf2").value=e[0];$("ta2").value=e[1];$("tb2").value=e[2];$("tn2").value=e[3];$("tex").value="";runT();};
+var T=null;
+function trap(f,a,b,n){var h=(b-a)/n,s=f(a)+f(b),i;for(i=1;i<n;i++)s+=2*f(a+i*h);return s*h/2;}
+function simp(f,a,b,n){var h=(b-a)/n,s=f(a)+f(b),i;for(i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3;}
+function runT(){var m=$("tm2");m.textContent="";$("tout2").innerHTML="";T=null;
+ try{var F=fnOf($("tf2").value),a=parseNumber($("ta2").value),b=parseNumber($("tb2").value),n=parseNumber($("tn2").value);if(!(b>a))throw new UErr("The upper limit b must be larger than a.");if(n!==Math.floor(n)||n<1||n>100000)throw new UErr("n must be a whole number from 1 to 100000.");
+  if(!isFinite(F.f(a))||!isFinite(F.f(b))||!isFinite(F.f((a+b)/2)))throw new UErr("f is not defined at an end-point or the middle of [a, b].");
+  var f=F.f,h=(b-a)/n,Tn=trap(f,a,b,n),exact=integ1(f,a,b,64,16),Sn=n%2===0?simp(f,a,b,n):null,mx=0,k,hh=(b-a)/2000;
+  for(k=1;k<2000;k++){var xx=a+k*hh,d2=Math.abs((f(xx+hh)-2*f(xx)+f(xx-hh))/(hh*hh));if(isFinite(d2)&&d2>mx)mx=d2;}
+  var bound=(b-a)*h*h/12*mx;T={F:F,a:a,b:b,n:n,Tn:Tn,exact:exact};
+  var xs=[],ys=[],i;for(i=0;i<=n&&i<=60;i++){xs.push(a+i*h);ys.push(f(a+i*h));}
+  var hh2='<div class="res good"><b class="f ans">T<sub>'+n+"</sub> ≈ "+dec(Tn,10)+"</b><br>accurate value ≈ "+dec(exact,10)+"; the error is <b>"+dec(Math.abs(Tn-exact),4)+"</b>"+(Sn!==null?"<br>Simpson's rule with the same points: "+dec(Sn,10)+" (error "+dec(Math.abs(Sn-exact),3)+")":"")+"</div>";
+  hh2+='<div class="words"><b>The idea:</b> cut the area under the curve into n strips of width h = (b − a)/n = '+dec(h,8)+". Replace each curved top by a straight line: each strip becomes a trapezoid with area h·(f(left) + f(right))/2. Adding them up gives T = h/2 · [ f₀ + 2(f₁ + … + fₙ₋₁) + fₙ ].</div>";
+  hh2+='<div class="card" style="padding:8px;margin-top:10px"><canvas id="tcv" class="noTouch"></canvas></div><div class="row"><div style="flex:1;min-width:170px"><span class="lab">Strips drawn: <b id="tnl"></b></span><input type="range" id="tns" min="1" max="60" value="'+Math.min(60,n)+'" aria-label="Number of strips"></div><button class="go" id="tplay2">▶ Add strips</button></div>';
+  var rows=xs.map(function(v,q){var wgt=(q===0||q===n)?1:2;return [q,dec(v,8),dec(ys[q],8),wgt,dec(wgt*ys[q],8)];}),s=0;ys.forEach(function(v,q){s+=((q===0||q===n)?1:2)*v;});
+  hh2+="<h3>Step by step</h3>"+table(["i","xᵢ","f(xᵢ)","weight","weight × f"],rows)+(n>60?'<p class="note">Showing the first 61 of '+(n+1)+" points.</p>":'<p class="note">Sum of the last column = '+dec(s,10)+"; multiply by h/2 = "+dec(h/2,8)+" → <b>"+dec(Tn,10)+"</b>.</p>");
+  hh2+='<div class="res"><b>Error estimate:</b> |error| ≤ (b − a)·h²/12 · max|f″| ≈ '+dec(b-a,5)+" × "+dec(h*h,4)+" / 12 × "+dec(mx,5)+" = <b>"+dec(bound,4)+"</b> (the actual error "+dec(Math.abs(Tn-exact),4)+" is within it). The h² means doubling n cuts the error to about a quarter.</div>";
+  var cr=[],pe=null,q;for(q=1;q<=512&&q<=100000;q*=2){var tv=trap(f,a,b,q),er=Math.abs(tv-exact);cr.push([q,dec(tv,10),dec(er,4),pe&&er>1e-15?dec(pe/er,3):"—"]);pe=er;}
+  hh2+="<h3>What happens as n doubles</h3>"+table(["n","Tₙ","error","previous error ÷ error"],cr)+'<p class="note">The last column settles near 4 because the trapezoid rule has error proportional to 1/n².</p>';
+  $("tout2").innerHTML=hh2;var sl=$("tns");sl.oninput=function(){stopAll();$("tn2").value=sl.value;runT();};
+  mkPlay("tplay2","t",function(){return +sl.value;},function(v){sl.value=Math.max(1,v);},60,function(){$("tn2").value=sl.value;drawT();$("tnl").textContent=sl.value;});drawT();}catch(e){m.textContent=errMsg(e);}}
+function drawT(){var cv=$("tcv");if(!T||!cv)return;var a=T.a,b=T.b,w=b-a,x0=a-w*.05,x1=b+w*.05,f=T.F.f,c=fitCv(cv,Math.min(320,Math.max(220,(cv.clientWidth||320)*.7))),yr=autoY(f,a,b,1e-3),ylo=Math.min(yr[0],0),yhi=Math.max(yr[1],0),sp=yhi-ylo||1,fr=view(c,x0,x1,ylo-sp*.04,yhi+sp*.06),x=c.x,n=+$("tns").value,h=w/n,i;$("tnl").textContent=n;
+ x.fillStyle="rgba(14,124,134,.25)";x.strokeStyle=css("--c1");x.lineWidth=n>30?1:1.8;for(i=0;i<n;i++){var xa=a+i*h,xb=xa+h,ya=f(xa),yb=f(xb);x.beginPath();x.moveTo(fr.X(xa),fr.Y(0));x.lineTo(fr.X(xa),fr.Y(ya));x.lineTo(fr.X(xb),fr.Y(yb));x.lineTo(fr.X(xb),fr.Y(0));x.closePath();x.fill();x.stroke();}
+ curve(fr,f,a,b,css("--ink"),2.8);x.fillStyle=css("--ink");x.font="12px system-ui";x.textAlign="left";x.textBaseline="top";x.fillText("T = "+dec(trap(f,a,b,n),8)+"   (accurate: "+dec(T.exact,8)+")",fr.L+6,fr.T+4);}
+hooks.r2=redr;function redr(){drawN();drawB();drawI();drawT();}
+$("tgo2").onclick=runT;["tf2","ta2","tb2","tn2"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runT();};});
+var ps=hooks.stop;hooks.stop=function(){if(ps)ps();stopAll();};
+runN();runB();runI();runT();
+})();
+/* ================= UNITS & FINANCE ================= */
+(function(){
+var PANES=["uf1","uf2","uf3","uf4","uf5","uf6"];
+subNav(["us1","us2","us3","us4","us5","us6"],function(i){PANES.forEach(function(id,j){show(id,i===j);});redraw3();});
+function money(v,d){if(!isFinite(v))return "—";d=d===undefined?2:d;var neg=v<0,s=Math.abs(v).toFixed(d),p=s.split(".");p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");return (neg?"−":"")+p.join(".");}
+function pct(v,d){return (isFinite(v)?(Math.round(v*Math.pow(10,d===undefined?3:d))/Math.pow(10,d===undefined?3:d)):"—")+"%";}
+function posIn(id,name,zeroOk){var v=numIn(id,name);if(zeroOk?v<0:v<=0)throw new UErr(name+" must be "+(zeroOk?"0 or more":"greater than 0")+".");return v;}
+/* line chart helper: series=[{pts:[[x,y]],color,label}] */
+function lineChart(cv,series,xl,yl,h0){var xs=[],ys=[];series.forEach(function(s){s.pts.forEach(function(p){xs.push(p[0]);ys.push(p[1]);});});var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min(0,Math.min.apply(null,ys)),y1=Math.max.apply(null,ys);if(x1===x0)x1=x0+1;if(y1===y0)y1=y0+1;var sp=y1-y0;
+ var c=fitCv(cv,Math.min(h0||300,Math.max(210,(cv.clientWidth||320)*.65))),fr=view(c,x0,x1,y0,y1+sp*.05),x=c.x;
+ series.forEach(function(s){x.strokeStyle=s.color;x.lineWidth=2.8;x.setLineDash(s.dash||[]);x.beginPath();s.pts.forEach(function(p,i){var px=fr.X(p[0]),py=fr.Y(p[1]);if(i)x.lineTo(px,py);else x.moveTo(px,py);});x.stroke();x.setLineDash([]);});
+ x.fillStyle=css("--mut");x.font="12px system-ui";x.textAlign="right";x.textBaseline="bottom";x.fillText(xl||"",c.w-fr.R,c.h-1);return {fr:fr,c:c};}
+function legend(items){return '<p class="hint">'+items.map(function(i){return '<span style="color:'+i[0]+'">■</span> '+i[1];}).join(" &nbsp; ")+"</p>";}
+function thin(arr,max){if(arr.length<=max)return arr;var o=[],s=(arr.length-1)/(max-1),i;for(i=0;i<max;i++)o.push(arr[Math.round(i*s)]);return o;}
+var redrawers=[];function redraw3(){redrawers.forEach(function(f){try{f();}catch(e){}});}
+hooks.r3=redraw3;
+function enter(ids,fn){ids.forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")fn();};});}
+/* ---------- Units ---------- */
+var U={Length:{base:"metre",u:[["millimetre (mm)",.001],["centimetre (cm)",.01],["metre (m)",1],["kilometre (km)",1000],["inch (in)",.0254],["foot (ft)",.3048],["yard (yd)",.9144],["mile (mi)",1609.344],["nautical mile",1852]]},
+ Mass:{base:"kilogram",u:[["milligram (mg)",1e-6],["gram (g)",.001],["kilogram (kg)",1],["tonne (t)",1000],["ounce (oz)",.028349523125],["pound (lb)",.45359237],["stone (st)",6.35029318]]},
+ Volume:{base:"litre",u:[["millilitre (mL)",.001],["litre (L)",1],["cubic metre (m³)",1000],["teaspoon (US)",.00492892159375],["tablespoon (US)",.01478676478125],["fluid ounce (US)",.0295735295625],["cup (US)",.2365882365],["pint (US)",.473176473],["gallon (US)",3.785411784],["gallon (UK)",4.54609]]},
+ Area:{base:"square metre",u:[["cm²",1e-4],["m²",1],["hectare (ha)",1e4],["km²",1e6],["in²",6.4516e-4],["ft²",.09290304],["acre",4046.8564224],["mi²",2589988.110336]]},
+ Speed:{base:"metre per second",u:[["m/s",1],["km/h",1/3.6],["mph",.44704],["knot",1852/3600],["ft/s",.3048],["Mach (at sea level)",340.29]]},
+ Time:{base:"second",u:[["millisecond",.001],["second",1],["minute",60],["hour",3600],["day",86400],["week",604800],["year (365 days)",31536000]]},
+ Data:{base:"byte",u:[["bit",.125],["byte (B)",1],["kilobyte (kB = 1000 B)",1e3],["megabyte (MB)",1e6],["gigabyte (GB)",1e9],["terabyte (TB)",1e12],["kibibyte (KiB = 1024 B)",1024],["mebibyte (MiB)",1048576],["gibibyte (GiB)",1073741824]]},
+ Pressure:{base:"pascal",u:[["pascal (Pa)",1],["kilopascal (kPa)",1000],["bar",1e5],["atmosphere (atm)",101325],["mmHg (torr)",133.322387415],["psi",6894.757293168]]},
+ Energy:{base:"joule",u:[["joule (J)",1],["kilojoule (kJ)",1000],["calorie (cal)",4.184],["kilocalorie (kcal)",4184],["watt-hour (Wh)",3600],["kilowatt-hour (kWh)",3.6e6],["BTU",1055.05585262]]},
+ Power:{base:"watt",u:[["watt (W)",1],["kilowatt (kW)",1000],["megawatt (MW)",1e6],["horsepower (mechanical)",745.69987158]]},
+ Angle:{base:"degree",u:[["degree (°)",1],["radian (rad)",180/Math.PI],["gradian (gon)",.9],["turn",360],["arcminute (′)",1/60],["arcsecond (″)",1/3600]]},
+ Temperature:{temp:true,u:[["Celsius (°C)"],["Fahrenheit (°F)"],["Kelvin (K)"]]}};
+$("uc").innerHTML=Object.keys(U).map(function(k){return "<option>"+k+"</option>";}).join("");
+function fillU(){var c=U[$("uc").value],o=c.u.map(function(u,i){return '<option value="'+i+'">'+esc(u[0])+"</option>";}).join("");$("ufr").innerHTML=o;$("uto").innerHTML=o;var d=c.temp?[0,1]:{Length:[3,7],Mass:[2,5],Volume:[1,8],Area:[1,6],Speed:[1,2],Time:[3,1],Data:[4,1],Pressure:[3,5],Energy:[3,5],Power:[1,3],Angle:[0,1]}[$("uc").value];$("ufr").value=d[0];$("uto").value=d[1];}
+$("uc").onchange=function(){fillU();runU();};fillU();
+function toBase(cat,i,v){return cat.temp?(i===0?v+273.15:i===1?(v-32)*5/9+273.15:v):v*cat.u[i][1];}
+function fromBase(cat,i,k){return cat.temp?(i===0?k-273.15:i===1?(k-273.15)*9/5+32:k):k/cat.u[i][1];}
+function runU(){var m=$("um");m.textContent="";try{var cat=U[$("uc").value],v=numIn("uv","The value"),a=+$("ufr").value,b=+$("uto").value,k=toBase(cat,a,v);if(cat.temp&&k<0)throw new UErr("That is below absolute zero (0 K = −273.15 °C), which cannot exist.");
+ var r=fromBase(cat,b,k),h='<div class="res good"><b class="f ans">'+dec(v,10)+" "+esc(cat.u[a][0])+" = "+dec(r,10)+" "+esc(cat.u[b][0])+"</b></div>";
+ if(cat.temp){var F=["°C","°F","K"],steps=["°C → °F: multiply by 9/5 and add 32.","°F → °C: subtract 32, then multiply by 5/9.","°C → K: add 273.15."];h+='<div class="words"><b>Working:</b> temperatures do not convert by a single multiplier. '+steps.join(" ")+" Here: "+dec(v,8)+" "+F[a]+" → "+dec(k,8)+" K (the common middle step) → "+dec(r,8)+" "+F[b]+".</div>";}
+ else{var f1=cat.u[a][1],f2=cat.u[b][1];h+='<div class="words"><b>Working:</b> 1 '+esc(cat.u[a][0])+" = "+dec(f1,10)+" "+cat.base+"s, and 1 "+esc(cat.u[b][0])+" = "+dec(f2,10)+" "+cat.base+"s.<br>So multiply by "+dec(f1,10)+" / "+dec(f2,10)+" = <b>"+dec(f1/f2,10)+"</b>: "+dec(v,10)+" × "+dec(f1/f2,10)+" = "+dec(r,10)+".</div>";}
+ h+="<h3>"+dec(v,10)+" "+esc(cat.u[a][0])+" in every unit</h3>"+table(["Unit","Value"],cat.u.map(function(u,i){return {cls:i===b?"best":"",cells:[esc(u[0]),dec(fromBase(cat,i,k),10)]};}));
+ $("uout").innerHTML=h;}catch(e){m.textContent=errMsg(e);$("uout").innerHTML="";}}
+$("ugo").onclick=runU;$("uswap").onclick=function(){var a=$("ufr").value;$("ufr").value=$("uto").value;$("uto").value=a;runU();};$("ufr").onchange=$("uto").onchange=runU;enter(["uv"],runU);runU();
+/* ---------- Interest ---------- */
+function growth(P,r,n,t,simple){return simple?P*(1+r*t):(n===0?P*Math.exp(r*t):P*Math.pow(1+r/n,n*t));}
+var IC=null;
+function runI(){var m=$("im2");m.textContent="";try{var mode=$("im").value,n=+$("ic").value,P,A,r,t;
+ if(mode!=="pv")P=posIn("ip0","Starting amount");if(mode!=="fv"){A=posIn("ia0","Final amount");}if(mode!=="r")r=numIn("ir0","The rate")/100;if(mode!=="t")t=posIn("it0","Time",true);
+ if(mode==="pv"&&r===undefined)r=0;var nm=n===0?"continuously":n===1?"yearly":n===2?"half-yearly":n===4?"quarterly":n===12?"monthly":n===52?"weekly":"daily",h="",work="";
+ if(mode==="r"){if(!(t>0))throw new UErr("Time must be greater than 0 to find a rate.");if(A<=0||P<=0)throw new UErr("Amounts must be positive.");}
+ if(mode==="fv"){A=growth(P,r,n,t);work=n===0?"A = P·e<sup>rt</sup> = "+money(P)+" × e<sup>"+dec(r,8)+" × "+dec(t,6)+"</sup>":"A = P(1 + r/n)<sup>nt</sup> = "+money(P)+" × (1 + "+dec(r,8)+"/"+n+")<sup>"+n+" × "+dec(t,6)+"</sup>";h='<div class="res good"><b class="f ans">A = '+money(A)+"</b><br>"+money(P)+" grows to "+money(A)+" in "+dec(t,6)+" years at "+dec(r*100,6)+"% compounded "+nm+".</div><div class=\"words\"><b>Formula:</b> "+work+" = <b>"+money(A)+"</b>.</div>";}
+ else if(mode==="pv"){P=A/growth(1,r,n,t);h='<div class="res good"><b class="f ans">P = '+money(P)+"</b><br>To have "+money(A)+" in "+dec(t,6)+" years at "+dec(r*100,6)+"% compounded "+nm+", start with "+money(P)+".</div><div class=\"words\"><b>Formula:</b> P = A ÷ growth factor = "+money(A)+" ÷ "+dec(growth(1,r,n,t),10)+" = <b>"+money(P)+"</b>.</div>";}
+ else if(mode==="t"){var gf=n===0?r:n*Math.log(1+r/n);if(!(r>0)&&A>P)throw new UErr("With a rate of 0 or less the money never grows to that amount.");t=Math.log(A/P)/gf;if(!isFinite(t)||t<0)throw new UErr("With these numbers the balance never reaches the target.");h='<div class="res good"><b class="f ans">t = '+dec(t,6)+" years</b> (about "+Math.floor(t)+" years "+Math.round((t-Math.floor(t))*12)+" months)</div><div class=\"words\"><b>Working:</b> solve P·growth = A for t using logarithms: t = ln(A/P) ÷ "+(n===0?"r":"[n·ln(1 + r/n)]")+" = ln("+dec(A/P,8)+") ÷ "+dec(gf,8)+" = <b>"+dec(t,8)+"</b>.</div>";}
+ else{if(!(t>0))throw new UErr("Time must be greater than 0.");var g=A/P;r=n===0?Math.log(g)/t:n*(Math.pow(g,1/(n*t))-1);h='<div class="res good"><b class="f ans">r = '+dec(r*100,6)+"% per year</b></div><div class=\"words\"><b>Working:</b> "+(n===0?"r = ln(A/P) ÷ t = ln("+dec(g,8)+") ÷ "+dec(t,6):"r = n·[(A/P)<sup>1/(nt)</sup> − 1] = "+n+" × ["+dec(g,8)+"<sup>1/"+dec(n*t,6)+"</sup> − 1]")+" = <b>"+dec(r,10)+"</b>, i.e. "+dec(r*100,6)+"%.</div>";}
+ var ear=n===0?Math.exp(r)-1:Math.pow(1+r/n,n)-1,dbl=r>0?(n===0?Math.log(2)/r:Math.log(2)/(n*Math.log(1+r/n))):NaN;
+ h+='<div class="res">Effective annual rate (what you really earn in one year): <b>'+dec(ear*100,6)+"%</b>"+(isFinite(dbl)?"<br>Money doubles in about <b>"+dec(dbl,5)+" years</b> (rule of 72 guess: "+dec(72/(r*100),4)+").":"")+"</div>";
+ var T=Math.max(1,Math.ceil(t)),yrs=[],cr=[],sr=[],y,rows=[];for(y=0;y<=T;y++){var c1=growth(P,r,n,y),s1=growth(P,r,n,y,true);cr.push([y,c1]);sr.push([y,s1]);rows.push([y,money(s1),money(c1),money(c1-s1)]);}
+ IC={cr:cr,sr:sr};h+='<h3>Simple vs compound interest</h3><div class="card" style="padding:8px"><canvas id="icv" class="noTouch"></canvas></div>'+legend([[css("--c1"),"compound ("+nm+")"],[css("--c2"),"simple interest (no interest on interest)"]]);
+ h+=table(["Year","Simple","Compound","Extra from compounding"],thin(rows,T+1>40?41:T+1))+'<p class="note">Simple interest only ever earns on the original P. Compound interest earns on the interest too, so the gap widens every year.</p>';
+ $("iout2").innerHTML=h;drawIC();}catch(e){m.textContent=errMsg(e);$("iout2").innerHTML="";IC=null;}}
+function drawIC(){var cv=$("icv");if(!IC||!cv)return;lineChart(cv,[{pts:IC.sr,color:css("--c2"),dash:[6,4]},{pts:IC.cr,color:css("--c1")}],"years");}
+function syncI(){var md=$("im").value;$("ip0").disabled=md==="pv";$("ia0").disabled=md==="fv";$("ir0").disabled=md==="r";$("it0").disabled=md==="t";}
+$("im").onchange=function(){syncI();runI();};$("ic").onchange=runI;$("igo2").onclick=runI;enter(["ip0","ia0","ir0","it0"],runI);syncI();runI();redrawers.push(drawIC);
+/* ---------- Loan ---------- */
+var LC=null;
+function runL(){var m=$("lm2");m.textContent="";try{var P=posIn("la","Loan amount"),r=numIn("lr","Interest rate")/100,yrs=posIn("lt","Length"),n=+$("lp").value,ex=posIn("le","Extra payment",true);if(r<0)throw new UErr("The rate cannot be negative.");
+ var N=Math.round(yrs*n),i=r/n;if(N<1||N>5000)throw new UErr("The loan must have between 1 and 5000 payments.");
+ var pmt=i===0?P/N:P*i/(1-Math.pow(1+i,-N)),sched=[],bal=P,tot=0,k,paid=0,sched0=[];
+ for(k=1;k<=N&&bal>0.005;k++){var it=bal*i,pay=Math.min(pmt+ex,bal+it),pr=pay-it;bal-=pr;if(bal<0.005)bal=0;tot+=it;paid+=pay;sched.push({k:k,pay:pay,it:it,pr:pr,bal:bal});}
+ var base=pmt*N,totalInt0=base-P,nk=sched.length;LC={s:sched,N:N};
+ var h='<div class="res good"><b class="f ans">Payment: '+money(pmt)+" per period</b><br>"+N+" payments of "+money(pmt)+"; total repaid "+money(base)+", of which interest is <b>"+money(totalInt0)+"</b> ("+dec(totalInt0/P*100,4)+"% of the loan).</div>";
+ h+='<div class="words"><b>Formula:</b> payment = P·i / (1 − (1 + i)<sup>−N</sup>), with i = r/n = '+dec(i,8)+" per period and N = "+N+": "+money(P)+" × "+dec(i,8)+" / (1 − "+dec(Math.pow(1+i,-N),8)+") = <b>"+money(pmt)+"</b>.</div>";
+ if(ex>0){var saveI=totalInt0-tot;h+='<div class="res">With the extra '+money(ex)+" each period you finish after <b>"+nk+"</b> payments (about "+dec(nk/n,4)+" years, "+dec((N-nk)/n,3)+" years early), pay <b>"+money(tot)+"</b> interest, and save <b>"+money(saveI)+"</b>.</div>";}
+ var yr=[],bs=[[0,P]],ps=[[0,0]],is=[[0,0]],cumI=0,cumP=0;sched.forEach(function(s){cumI+=s.it;cumP+=s.pr;bs.push([s.k/n,s.bal]);});
+ h+='<h3>Balance remaining</h3><div class="card" style="padding:8px"><canvas id="lcv" class="noTouch"></canvas></div><p class="hint">Early payments are mostly interest; later ones are mostly principal, so the balance falls slowly at first and faster at the end.</p>';
+ var yrows=[],ci=0,cp=0,py=Math.ceil(nk/n),yy,q;for(yy=1;yy<=py;yy++){var yi=0,yp=0,yb=0;for(q=(yy-1)*n;q<Math.min(yy*n,nk);q++){yi+=sched[q].it;yp+=sched[q].pr;yb=sched[q].bal;}yrows.push([yy,money(yp),money(yi),money(yb)]);}
+ h+="<h3>Year by year</h3>"+table(["Year","Principal paid","Interest paid","Balance at end"],yrows);
+ h+="<h3>Every payment"+(nk>360?" (first 360)":"")+"</h3>"+table(["#","Payment","Interest","Principal","Balance"],sched.slice(0,360).map(function(s){return [s.k,money(s.pay),money(s.it),money(s.pr),money(s.bal)];}));
+ $("lout2").innerHTML=h;LC.bs=bs;drawLC();}catch(e){m.textContent=errMsg(e);$("lout2").innerHTML="";LC=null;}}
+function drawLC(){var cv=$("lcv");if(!LC||!cv)return;lineChart(cv,[{pts:LC.bs,color:css("--c1")}],"years");}
+$("lgo2").onclick=runL;$("lp").onchange=runL;enter(["la","lr","lt","le"],runL);runL();redrawers.push(drawLC);
+/* ---------- Savings ---------- */
+var SC=null;
+function fvAnn(pmt,i,N,due){return i===0?pmt*N:pmt*((Math.pow(1+i,N)-1)/i)*(due?1+i:1);}
+function runS(){var m=$("sm2");m.textContent="";try{var mode=$("sm").value,S0=posIn("s0","Starting balance",true),r=numIn("sr","Interest")/100,yrs=posIn("st","Years"),n=+$("sp").value,due=+$("sw").value===1,N=Math.round(yrs*n),i=r/n,pmt,h="";if(N<1||N>6000)throw new UErr("Choose between 1 and 6000 deposit periods.");
+ var g=Math.pow(1+i,N);
+ if(mode==="fv"){pmt=posIn("sd","Deposit",true);}else{var G=posIn("sg","Goal");var need=G-S0*g,f=fvAnn(1,i,N,due);if(need<=0){pmt=0;}else pmt=need/f;}
+ var fv=S0*g+fvAnn(pmt,i,N,due),dep=pmt*N,intr=fv-S0-dep;
+ if(mode==="fv")h+='<div class="res good"><b class="f ans">Final balance: '+money(fv)+"</b><br>You pay in "+money(S0+dep)+" ("+money(S0)+" at the start + "+N+" deposits of "+money(pmt)+") and interest adds <b>"+money(intr)+"</b>.</div>";
+ else h+='<div class="res good"><b class="f ans">Deposit needed: '+money(pmt)+" per period</b><br>"+(pmt===0?"Your starting balance alone already grows past the goal.":"Pay "+money(pmt)+" "+(due?"at the start":"at the end")+" of each of "+N+" periods to reach "+money(fv)+". You deposit "+money(dep)+" in total; interest provides "+money(intr)+".")+"</div>";
+ h+='<div class="words"><b>Formula:</b> balance = S₀·(1 + i)<sup>N</sup> + pmt · [(1 + i)<sup>N</sup> − 1] / i'+(due?" · (1 + i)":"")+", with i = r/n = "+dec(i,8)+" and N = "+N+". The first part grows your starting balance: "+money(S0)+" × "+dec(g,8)+" = "+money(S0*g)+"; the second part is the deposits: "+money(fvAnn(pmt,i,N,due))+".</div>";
+ var bal=S0,tot=S0,pts=[[0,S0]],pts2=[[0,S0]],rows=[],k,cumI=0;for(k=1;k<=N;k++){var iv=bal*i;if(due){bal+=pmt;tot+=pmt;iv=bal*i;}bal+=iv;cumI+=iv;if(!due){bal+=pmt;tot+=pmt;}pts.push([k/n,bal]);pts2.push([k/n,tot]);if(k%n===0||k===N)rows.push([dec(k/n,4),money(tot),money(cumI),money(bal)]);}
+ SC={pts:pts,pts2:pts2};
+ h+='<h3>Growth</h3><div class="card" style="padding:8px"><canvas id="scv" class="noTouch"></canvas></div>'+legend([[css("--c1"),"balance"],[css("--c2"),"total you paid in"]])+'<p class="note">The gap between the lines is interest. It grows faster the longer you leave the money, which is the power of compounding.</p>';
+ h+=table(["Year","Paid in so far","Interest so far","Balance"],rows.length>41?thin(rows,41):rows);
+ $("sout").innerHTML=h;drawSC();}catch(e){m.textContent=errMsg(e);$("sout").innerHTML="";SC=null;}}
+function drawSC(){var cv=$("scv");if(!SC||!cv)return;lineChart(cv,[{pts:SC.pts2,color:css("--c2"),dash:[6,4]},{pts:SC.pts,color:css("--c1")}],"years");}
+function syncS(){var f=$("sm").value==="fv";$("sd").disabled=!f;$("sg").disabled=f;}
+$("sm").onchange=function(){syncS();runS();};$("sp").onchange=$("sw").onchange=runS;$("sgo").onclick=runS;enter(["sg","s0","sd","sr","st"],runS);syncS();runS();redrawers.push(drawSC);
+/* ---------- NPV / IRR ---------- */
+var CC=null;
+function npv(cf,r){var s=0,k;for(k=0;k<cf.length;k++)s+=cf[k]/Math.pow(1+r,k);return s;}
+function irr(cf){var lo=-.99,hi=10,fl=npv(cf,lo),fh=npv(cf,hi),k;if(!(fl*fh<0)){var best=null;for(k=0;k<=400;k++){var a=-.99+k*.05,b=a+.05;if(npv(cf,a)*npv(cf,b)<0){lo=a;hi=b;fl=npv(cf,lo);best=1;break;}}if(!best)return NaN;}
+ for(k=0;k<200;k++){var mid=(lo+hi)/2,fm=npv(cf,mid);if(fl*fm<=0)hi=mid;else{lo=mid;fl=fm;}}return (lo+hi)/2;}
+function runC(){var m=$("cm");m.textContent="";try{var cf=$("cf").value.replace(/−/g,"-").split(/[\s,;]+/).filter(Boolean).map(function(t){var v=parseFloat(t);if(!/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(t))throw new UErr("'"+t+"' is not a number.");return v;});
+ if(cf.length<2)throw new UErr("Enter at least two cash flows.");if(cf.length>60)throw new UErr("Use at most 60 cash flows.");var r=numIn("cr","Discount rate")/100;if(r<=-1)throw new UErr("The rate must be above −100%.");
+ var N=npv(cf,r),rate=irr(cf),k,cum=0,pb=null,rows=[],dcum=0;
+ for(k=0;k<cf.length;k++){var df=1/Math.pow(1+r,k),pv=cf[k]*df;dcum+=pv;var prev=cum;cum+=cf[k];if(pb===null&&k>0&&prev<0&&cum>=0)pb=k-1+(-prev)/cf[k];rows.push([k,money(cf[k]),dec(df,6),money(pv),money(cum),money(dcum)]);}
+ var h='<div class="res '+(N>=0?"good":"warn")+'"><b class="f ans">NPV = '+money(N)+"</b><br>"+(N>=0?"Positive: at a "+pct(r*100,4)+" discount rate this is worth doing (it earns more than the rate).":"Negative: at a "+pct(r*100,4)+" discount rate this loses value.")+"</div>";
+ h+='<div class="res">'+(isNaN(rate)?"<b>IRR:</b> none found (the cash flows need at least one negative and one positive).":"<b>IRR ≈ "+dec(rate*100,6)+"% per period</b>, the discount rate at which NPV is exactly 0.")+"<br>"+(pb!==null?"Simple payback: "+dec(pb,4)+" periods.":"Simple payback: never within these periods.")+"</div>";
+ h+='<div class="words"><b>The idea:</b> money later is worth less than money now. Each cash flow CFₖ is divided by (1 + r)<sup>k</sup> to give its present value; NPV is their total. The IRR is the rate that makes NPV = 0.</div>';
+ h+=table(["Period","Cash flow","1/(1+r)ᵏ","Present value","Running total","Running PV total"],rows);
+ var pts=[],hi=Math.max(.3,isNaN(rate)?0:rate*1.6),j;for(j=0;j<=60;j++){var rr=-.05+(hi+.05)*j/60;pts.push([rr*100,npv(cf,rr)]);}
+ CC={pts:pts,rate:rate,r:r};h+='<h3>NPV against the discount rate</h3><div class="card" style="padding:8px"><canvas id="ccv" class="noTouch"></canvas></div><p class="hint">Where the curve crosses zero is the IRR; the dot is your chosen rate.</p>';
+ $("cout").innerHTML=h;drawCC();}catch(e){m.textContent=errMsg(e);$("cout").innerHTML="";CC=null;}}
+function drawCC(){var cv=$("ccv");if(!CC||!cv)return;var o=lineChart(cv,[{pts:CC.pts,color:css("--c1")}],"discount rate %"),x=o.c.x,fr=o.fr;x.strokeStyle=css("--axis");x.lineWidth=1.5;x.beginPath();x.moveTo(fr.L,fr.Y(0));x.lineTo(o.c.w-fr.R,fr.Y(0));x.stroke();var nv=npv(parseFloat($("cf").value)?$("cf").value.replace(/−/g,"-").split(/[\s,;]+/).filter(Boolean).map(parseFloat):[0],CC.r);if(isFinite(nv))dot(x,fr.X(CC.r*100),fr.Y(nv),6,css("--c2"));if(!isNaN(CC.rate))dot(x,fr.X(CC.rate*100),fr.Y(0),6,css("--red"));}
+$("cgo").onclick=runC;enter(["cr"],runC);runC();redrawers.push(drawCC);
+/* ---------- Percent ---------- */
+$("pcw").innerHTML=[["a","What is X% of Y?","X (%)","Y",null],["b","X is what % of Y?","X","Y",null],["c","Percentage change from old to new","Old","New",null],["d","Increase / decrease a number by X%","Number","X (%) — negative to decrease",null],["e","Discount, then tax","Original price","Discount (%)","Tax (%)"],["f","Original price before a discount","Price after discount","Discount (%)",null],["g","Margin and markup","Cost","Selling price",null]].map(function(q){return '<div class="card" style="margin:0 0 10px;padding:10px"><b>'+q[1]+'</b><div class="grid"><div><label for="p'+q[0]+'1">'+q[2]+'</label><input id="p'+q[0]+'1" inputmode="decimal"></div><div><label for="p'+q[0]+'2">'+q[3]+'</label><input id="p'+q[0]+'2" inputmode="decimal"></div>'+(q[4]?'<div><label for="p'+q[0]+'3">'+q[4]+'</label><input id="p'+q[0]+'3" inputmode="decimal"></div>':"")+'</div><div class="res good" id="p'+q[0]+'o" style="margin-top:8px">Fill in the boxes</div></div>';}).join("");
+var PD={a:["15","80"],b:["30","120"],c:["80","100"],d:["200","15"],e:["120","25","10"],f:["75","25"],g:["60","90"]};
+function pv(k,j){var el=$("p"+k+j);if(!el)return null;var t=el.value.trim().replace(/−/g,"-");if(!/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(t))return null;return parseFloat(t);}
+function pcalc(k){var a=pv(k,1),b=pv(k,2),c=pv(k,3),o=$("p"+k+"o"),s;if(a===null||b===null||(k==="e"&&c===null)){o.textContent="Fill in the boxes";return;}
+ if(k==="a")s=dec(a,8)+"% of "+dec(b,8)+" = "+dec(a,8)+"/100 × "+dec(b,8)+" = <b>"+dec(a*b/100,10)+"</b>";
+ else if(k==="b")s=b===0?"Y cannot be 0":dec(a,8)+" is <b>"+dec(a/b*100,8)+"%</b> of "+dec(b,8)+" ("+dec(a,8)+" ÷ "+dec(b,8)+" × 100)";
+ else if(k==="c")s=a===0?"The old value cannot be 0":"Change = ("+dec(b,8)+" − "+dec(a,8)+") ÷ "+dec(a,8)+" × 100 = <b>"+dec((b-a)/a*100,8)+"%</b> "+(b>a?"increase":b<a?"decrease":"(no change)");
+ else if(k==="d")s=dec(a,8)+" × (1 + "+dec(b,8)+"/100) = <b>"+dec(a*(1+b/100),10)+"</b>";
+ else if(k==="e"){var d=a*(1-b/100);s="After "+dec(b,6)+"% off: "+money(d)+"; adding "+dec(c,6)+"% tax: <b>"+money(d*(1+c/100))+"</b> (you save "+money(a-d)+" before tax)";}
+ else if(k==="f")s=b>=100?"A discount of 100% or more is not possible":"Original = "+dec(a,8)+" ÷ (1 − "+dec(b,8)+"/100) = <b>"+money(a/(1-b/100))+"</b>";
+ else s=b===0?"Selling price cannot be 0":"Profit = "+money(b-a)+". Markup = profit ÷ cost = <b>"+dec((b-a)/a*100,6)+"%</b>; margin = profit ÷ selling price = <b>"+dec((b-a)/b*100,6)+"%</b>. They differ because they divide by different things.";
+ o.innerHTML=s;}
+Object.keys(PD).forEach(function(k){[1,2,3].forEach(function(j){var el=$("p"+k+j);if(el){el.value=PD[k][j-1];el.oninput=function(){pcalc(k);};}});pcalc(k);});
+})();
+</script></body></html>
