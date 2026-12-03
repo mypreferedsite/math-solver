@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Discrete Maths Lab</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5d6b78;--line:#d9e0e6;--c1:#0e7c86;--c2:#e67e22;--red:#d0392b;--blue:#2f7fc1;--grn:#1e8449;--grid:#e3e8ec;--axis:#8a96a2}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b232b;--ink:#e6ecf1;--mut:#9aa8b5;--line:#2f3b46;--c1:#3cc4cf;--c2:#f39c4a;--red:#ff7b6b;--blue:#6db3f2;--grn:#5dd39e;--grid:#2a343e;--axis:#7f8c99}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 16px 28px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{padding:0;height:34px;accent-color:var(--c1)}input[type=checkbox]{width:auto}
+input:focus,select:focus{outline:2px solid #4b8bbe;outline-offset:1px}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button.go{background:#14284b;color:#fff;border-color:transparent;font-weight:600}
+@media (prefers-color-scheme:dark){button.go{background:#3b6ea5}}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.seg button{padding:10px 4px;font-weight:600;font-size:.88rem}.seg button[aria-pressed=true]{background:#14284b;color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#3b6ea5}}
+.unit{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.9rem;color:var(--mut)}.unit button{padding:6px 12px}.unit button[aria-pressed=true]{background:var(--c1);color:#fff;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.grid label,.lab{font-size:.78rem;color:var(--mut);display:block;margin-bottom:2px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.chips button{padding:5px 9px;font-size:.84rem}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;cursor:pointer}.chk b{display:inline-block;width:12px;height:12px;border-radius:50%}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:none}canvas.noTouch{touch-action:pan-y}
+h2{font-size:1.02rem;margin:0 0 8px}h3{font-size:.95rem;margin:10px 0 4px;color:var(--mut)}
+.words{background:rgba(75,139,190,.12);border-radius:8px;padding:7px 10px;margin:8px 0 2px;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}th{background:var(--bg);color:var(--mut);font-weight:600}
+td.n{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.res{margin:8px 0;padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--c1);overflow-wrap:anywhere}.res.warn{border-left-color:var(--c2)}.res.good{border-left-color:var(--grn)}
+.steps{margin:0;padding-left:20px}.steps li{margin:6px 0;overflow-wrap:anywhere}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}.note{color:var(--mut);font-size:.85rem}
+.msg{color:var(--red);min-height:1.2em;margin:6px 0 0;font-size:.95rem}
+.hint{color:var(--mut);font-size:.82rem;margin:6px 0 0}
+.s{color:var(--red);font-weight:600}.c{color:var(--blue);font-weight:600}.t{color:var(--grn);font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.big div{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:.9rem}.big b{display:block;font-size:1.02rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+@media (min-width:760px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin-bottom:0}}
+</style></head>
+
+<style>.seg button{font-size:.76rem;padding:9px 2px}.sub2{display:grid;gap:6px;margin-bottom:10px}.sub2 button[aria-pressed=true]{background:var(--c1);color:#fff;border-color:transparent}.tw{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px}.tw th{position:sticky;top:0;z-index:1}.tw td,.tw th{white-space:nowrap;padding:4px 7px;font-size:.84rem}tr.hl td{background:rgba(14,124,134,.18)}.f{font-family:ui-monospace,Menlo,monospace}.ans{font-size:1.05rem}.big div b{font-size:.98rem}textarea{width:100%;min-height:104px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}.sym{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.sym button{padding:6px 11px;font-size:1rem}.T{color:var(--grn);font-weight:700}.Fa{color:var(--red);font-weight:700}td.c{text-align:center}th.fin,td.fin{background:rgba(75,139,190,.14)}.ro{font-family:ui-monospace,Menlo,monospace;font-size:.88rem;background:var(--bg);border-radius:8px;padding:6px 10px;margin-top:6px;overflow-wrap:anywhere}.list{max-height:200px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px 10px;font-family:ui-monospace,Menlo,monospace;font-size:.85rem;line-height:1.6;overflow-wrap:anywhere}</style>
+<body><main>
+<h1>Discrete Maths Lab</h1>
+<p class="sub">Counting, probability distributions, logic and sets, graph theory and sequences, with graphs, tables and step-by-step working.</p>
+<div class="card" style="padding-bottom:10px"><div class="seg"><button id="t1" aria-pressed="true">Counting</button><button id="t2" aria-pressed="false">Probability</button><button id="t3" aria-pressed="false">Logic, sets</button><button id="t4" aria-pressed="false">Graphs</button><button id="t5" aria-pressed="false">Sequences</button></div></div>
+
+<!-- ============ 1 COUNTING ============ -->
+<section id="p1">
+ <div class="card"><div class="sub2" style="grid-template-columns:1fr 1fr"><button id="cs1" aria-pressed="true">Counting</button><button id="cs2" aria-pressed="false">List arrangements</button><button id="cs3" aria-pressed="false">Binomial theorem</button><button id="cs4" aria-pressed="false">Pascal's triangle</button></div>
+  <div id="cb1"><div class="grid"><div><label for="cn">n (how many things)</label><input id="cn" value="10" inputmode="numeric"></div><div><label for="cr">r (how many you pick)</label><input id="cr" value="3" inputmode="numeric"></div></div>
+   <div class="row"><button class="go" id="cgo">Count</button></div><div class="msg" id="cm"></div><div id="cout"></div></div>
+  <div id="cb2" hidden><div class="grid"><div><label for="ai">Items (comma separated) or a word</label><input id="ai" value="A,B,C,D" autocapitalize="off"></div><div><label for="ar">r (how many to pick)</label><input id="ar" value="2" inputmode="numeric"></div></div>
+   <div class="grid"><div><label for="am">What to list</label><select id="am"><option value="perm">Permutations (order matters)</option><option value="comb">Combinations (order does not matter)</option><option value="word">All arrangements of a word with repeated letters</option></select></div><div></div></div>
+   <div class="row"><button class="go" id="ago">List them</button></div><div class="msg" id="am2"></div><div id="aout"></div></div>
+  <div id="cb3" hidden><p class="lab">Expand (a·x + b·y)ⁿ</p><div class="grid3"><div><label for="ba">a</label><input id="ba" value="2" inputmode="numeric"></div><div><label for="bb">b</label><input id="bb" value="-3" inputmode="numeric"></div><div><label for="bn2">n</label><input id="bn2" value="5" inputmode="numeric"></div></div>
+   <div class="grid"><div><label for="bm">Find the coefficient of x to the power</label><input id="bm" value="3" inputmode="numeric"></div><div></div></div>
+   <div class="row"><button class="go" id="bgo2">Expand</button></div><div class="msg" id="bm2"></div><div id="bout"></div></div>
+  <div id="cb4" hidden><div class="row" style="margin-top:0"><div style="flex:1;min-width:170px"><span class="lab">Rows: <b id="prl"></b></span><input type="range" id="prn" min="2" max="32" value="10" aria-label="Rows"></div><div style="width:150px"><span class="lab">Colour</span><select id="pcm"><option value="none">plain</option><option value="odd">odd / even (Sierpiński)</option><option value="mod">multiples of m</option></select></div><div style="width:70px" id="pmw" hidden><span class="lab">m</span><input id="pmm" value="3" inputmode="numeric"></div></div>
+   <canvas id="pcv" class="noTouch" style="margin-top:8px"></canvas><p class="hint">Tap a number to see how it is built from the two numbers above it.</p><div id="pout"></div></div>
+ </div>
+</section>
+
+<!-- ============ 2 PROBABILITY ============ -->
+<section id="p2" hidden>
+<div class="card" style="padding-bottom:10px"><div class="seg"><button id="pd_t1" aria-pressed="true">Binomial</button><button id="pd_t2" aria-pressed="false">Poisson</button><button id="pd_t3" aria-pressed="false">Normal</button><button id="pd_t4" aria-pressed="false">Z‑table</button></div></div>
+<section id="pd_p1">
+ <div class="card"><div class="grid"><div><label for="pd_bn">n (number of trials)</label><input id="pd_bn" value="10" inputmode="numeric"></div><div><label for="pd_bp">p (chance of success each time)</label><input id="pd_bp" value="0.5" inputmode="decimal"></div></div>
+ <div class="grid"><div><label for="pd_bq">Question</label><select id="pd_bq"></select></div><div class="row" style="margin:0;align-items:end"><div style="flex:1"><label for="pd_bk" id="pd_bkl">k</label><input id="pd_bk" value="3" inputmode="numeric"></div><div style="flex:1" id="pd_bk2w" hidden><label for="pd_bk2">to</label><input id="pd_bk2" value="6" inputmode="numeric"></div></div></div>
+ <div class="row"><button class="go" id="pd_bgo">Calculate</button><label class="chk"><input type="checkbox" id="pd_bov">normal approximation curve</label></div><div class="msg" id="pd_bm"></div></div>
+ <div id="pd_bout" hidden></div>
+</section>
+<section id="pd_p2" hidden>
+ <div class="card"><div class="grid"><div><label for="pd_pl">λ (average number of events)</label><input id="pd_pl" value="4" inputmode="decimal"></div><div><label for="pd_pq">Question</label><select id="pd_pq"></select></div></div>
+ <div class="grid"><div><label for="pd_pk" id="pd_pkl">k</label><input id="pd_pk" value="2" inputmode="numeric"></div><div id="pd_pk2w" hidden><label for="pd_pk2">to</label><input id="pd_pk2" value="6" inputmode="numeric"></div></div>
+ <div class="row"><button class="go" id="pd_pgo">Calculate</button><label class="chk"><input type="checkbox" id="pd_pov">normal approximation curve</label></div><div class="msg" id="pd_pm"></div></div>
+ <div id="pd_pout" hidden></div>
+</section>
+<section id="pd_p3" hidden>
+ <div class="card"><div class="grid"><div><label for="pd_nm">Mean μ</label><input id="pd_nm" value="100" inputmode="decimal"></div><div><label for="pd_ns">Standard deviation σ</label><input id="pd_ns" value="15" inputmode="decimal"></div></div>
+ <div class="grid"><div><label for="pd_nq">Question</label><select id="pd_nq"></select></div><div class="row" style="margin:0;align-items:end"><div style="flex:1"><label for="pd_na" id="pd_nal">x</label><input id="pd_na" value="115" inputmode="decimal"></div><div style="flex:1" id="pd_nb2w" hidden><label for="pd_nb2">to</label><input id="pd_nb2" value="130" inputmode="decimal"></div></div></div>
+ <div class="row"><button class="go" id="pd_ngo">Calculate</button></div><div class="msg" id="pd_nm2"></div></div>
+ <div id="pd_nout" hidden></div>
+</section>
+<section id="pd_p4" hidden>
+ <div class="card"><h2>Standard normal table: P(Z ≤ z)</h2><div class="row" style="margin:0 0 8px"><div style="width:140px"><label for="pd_zi">Look up z</label><input id="pd_zi" placeholder="e.g. 1.64" inputmode="decimal"></div><button class="go" id="pd_zgo" style="align-self:end">Find</button></div><div class="msg" id="pd_zm"></div><div id="pd_zres"></div>
+ <p class="hint">Row = z to one decimal, column = the second decimal. Tap any cell to see its meaning.</p><div class="tw" id="pd_zt"></div></div>
+</section>
+</section>
+
+<!-- ============ 3 LOGIC + SETS ============ -->
+<section id="p3" hidden>
+ <div class="card"><div class="sub2" style="grid-template-columns:1fr 1fr"><button id="ls1" aria-pressed="true">Truth tables</button><button id="ls2" aria-pressed="false">Venn diagrams</button></div>
+  <div id="lg1"><label for="lf1">Formula (use letters p, q, r … for statements)</label><input id="lf1" value="(p → q) ↔ (¬q → ¬p)" autocapitalize="off" autocomplete="off">
+   <div class="sym" id="lsym"><button data-s="∧">∧</button><button data-s="∨">∨</button><button data-s="¬">¬</button><button data-s="→">→</button><button data-s="↔">↔</button><button data-s="⊕">⊕</button><button data-s="(">(</button><button data-s=")">)</button></div>
+   <div class="grid" style="margin-top:8px"><div><label for="lf2">Compare with (optional second formula)</label><input id="lf2" placeholder="e.g. ¬p ∨ q" autocapitalize="off" autocomplete="off"></div><div><label for="lx1">Examples</label><select id="lx1"><option value="">Load an example...</option></select></div></div>
+   <div class="row"><button class="go" id="lgo">Make the truth table</button></div><p class="hint">Also accepted: and, or, not, xor, implies, iff, &amp;, |, !, ~, -&gt;, &lt;-&gt;.</p><div class="msg" id="lm"></div><div id="lout"></div></div>
+  <div id="lg2" hidden><div class="grid"><div><label for="vA">Set A</label><input id="vA" value="1,2,3,4,5" autocapitalize="off"></div><div><label for="vB">Set B</label><input id="vB" value="4,5,6,7" autocapitalize="off"></div><div><label for="vC">Set C (optional)</label><input id="vC" value="" autocapitalize="off"></div><div><label for="vU">Universe U (optional)</label><input id="vU" value="" placeholder="default: everything in A, B, C" autocapitalize="off"></div></div>
+   <div style="margin-top:8px"><label for="vE">Shade this set expression</label><input id="vE" value="A ∩ B" autocapitalize="off" autocomplete="off"></div>
+   <div class="sym" id="vsym"><button data-s="∪">∪</button><button data-s="∩">∩</button><button data-s="'">′ (complement)</button><button data-s="−">− (minus)</button><button data-s="△">△</button><button data-s="(">(</button><button data-s=")">)</button></div>
+   <div class="grid" style="margin-top:8px"><div><label for="vx">Examples</label><select id="vx"><option value="">Load an example...</option></select></div><div></div></div>
+   <div class="row"><button class="go" id="vgo">Draw the Venn diagram</button></div><p class="hint">Use A, B, C. Also accepted: u or | for union, n or &amp; for intersection, ' or ! for complement, \ for minus.</p><div class="msg" id="vm"></div><div id="vout"></div></div>
+ </div>
+</section>
+
+<!-- ============ 4 GRAPHS ============ -->
+<section id="p4" hidden>
+ <div class="card"><label for="ge">Edges: one per line as  A B 4  (two nodes and an optional weight)</label><textarea id="ge" spellcheck="false" autocapitalize="off">A B 4
+A C 2
+B C 1
+B D 5
+C D 8
+C E 10
+D E 2
+D F 6
+E F 3</textarea>
+  <div class="grid"><div><label for="gx">Examples</label><select id="gx"><option value="">Load an example...</option></select></div><div><label for="ga">What to do</label><select id="ga"><option value="dij">Shortest path (Dijkstra)</option><option value="kru">Minimum spanning tree (Kruskal)</option><option value="pri">Minimum spanning tree (Prim)</option><option value="bfs">Breadth-first search</option><option value="dfs">Depth-first search</option></select></div>
+   <div><label for="gs">Start node</label><input id="gs" value="A" autocapitalize="off"></div><div id="gew"><label for="gt">End node</label><input id="gt" value="F" autocapitalize="off"></div></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="gd">directed edges (arrows)</label><button class="go" id="ggo">Run</button><button id="glay">Re-arrange</button></div><div class="msg" id="gm"></div></div>
+ <div id="gout" hidden></div>
+</section>
+
+<!-- ============ 5 SEQUENCES ============ -->
+<section id="p5" hidden>
+ <div class="card"><div class="sub2" style="grid-template-columns:1fr 1fr 1fr"><button id="ss1" aria-pressed="true">Fibonacci</button><button id="ss2" aria-pressed="false">Recurrence</button><button id="ss3" aria-pressed="false">Iteration</button></div>
+  <div id="sq1"><div class="grid3"><div><label for="fa0">F₀ (first term)</label><input id="fa0" value="0" inputmode="numeric"></div><div><label for="fa1">F₁ (second term)</label><input id="fa1" value="1" inputmode="numeric"></div><div><label for="fan">terms to show</label><input id="fan" value="15" inputmode="numeric"></div></div>
+   <div class="grid"><div><label for="ffn">Find the exact value of F(n), n =</label><input id="ffn" value="100" inputmode="numeric"></div><div><label for="ffc">Is this number Fibonacci?</label><input id="ffc" value="144" inputmode="numeric"></div></div>
+   <div class="row"><button class="go" id="fgo">Show</button><button id="flu">Lucas numbers (2, 1)</button></div><div class="msg" id="fm"></div><div id="fout"></div></div>
+  <div id="sq2" hidden><div class="grid"><div><label for="rk">Order k (how many previous terms)</label><select id="rk"><option value="1">1: aₙ = c₁aₙ₋₁ + d</option><option value="2" selected>2: aₙ = c₁aₙ₋₁ + c₂aₙ₋₂ + d</option><option value="3">3: three previous terms</option></select></div><div><label for="rx">Examples</label><select id="rx"><option value="">Load an example...</option></select></div></div>
+   <div class="grid3"><div><label for="rc1">c₁</label><input id="rc1" value="1"></div><div id="rc2w"><label for="rc2">c₂</label><input id="rc2" value="1"></div><div id="rc3w" hidden><label for="rc3">c₃</label><input id="rc3" value="0"></div><div><label for="rd">d (constant)</label><input id="rd" value="0"></div></div>
+   <div class="grid3"><div><label for="ri0">a₀</label><input id="ri0" value="0"></div><div id="ri1w"><label for="ri1">a₁</label><input id="ri1" value="1"></div><div id="ri2w" hidden><label for="ri2">a₂</label><input id="ri2" value="1"></div><div><label for="rn">terms</label><input id="rn" value="15" inputmode="numeric"></div></div>
+   <div class="row"><button class="go" id="rgo">Solve the recurrence</button><label class="chk"><input type="checkbox" id="rlog">log scale</label></div><div class="msg" id="rm"></div><div id="rout"></div></div>
+  <div id="sq3" hidden><div class="grid"><div><label for="if">aₙ₊₁ = f(a) =</label><input id="if" value="3.2*a*(1-a)" autocapitalize="off" autocomplete="off"></div><div><label for="ix">Examples</label><select id="ix"><option value="">Load an example...</option></select></div><div><label for="ia0">start a₀</label><input id="ia0" value="0.2"></div><div><label for="in">terms</label><input id="in" value="40" inputmode="numeric"></div></div>
+   <div class="row"><button class="go" id="igo">Iterate</button></div><div class="msg" id="im"></div><div id="iout"></div></div>
+ </div>
+</section>
+</main>
+<script>
+var VARX="x",EXTRA={},ENV={};
+/* ===== expression trees ===== */
+function EqErr(m){this.message=m;}
+function Nn(v){return {t:"n",v:v};}
+var X={t:"x"};
+function Cn(n){return {t:"c",n:n};}
+function Ad(a){return {t:"+",a:a};}
+function Ml(a){return {t:"*",a:a};}
+function Pw(b,e){return {t:"^",b:b,e:e};}
+function Fn(n,a){return {t:"f",n:n,a:a};}
+function hasX(n){switch(n.t){case "x":return true;case "n":case "c":return false;case "f":return hasX(n.a);case "^":return hasX(n.b)||hasX(n.e);default:return n.a.some(hasX);}}
+function evalN(n,x){var i,s;
+  switch(n.t){
+    case "n":return n.v;case "x":return x;case "c":return n.n==="pi"?Math.PI:n.n==="e"?Math.E:ENV[n.n];
+    case "+":s=0;for(i=0;i<n.a.length;i++)s+=evalN(n.a[i],x);return s;
+    case "*":s=1;for(i=0;i<n.a.length;i++)s*=evalN(n.a[i],x);return s;
+    case "^":return Math.pow(evalN(n.b,x),evalN(n.e,x));
+    case "f":var u=evalN(n.a,x);
+      switch(n.n){case "sin":return Math.sin(u);case "cos":return Math.cos(u);case "tan":return Math.tan(u);case "asin":return Math.asin(u);case "acos":return Math.acos(u);case "atan":return Math.atan(u);
+        case "sinh":return Math.sinh(u);case "cosh":return Math.cosh(u);case "tanh":return Math.tanh(u);case "exp":return Math.exp(u);case "ln":return Math.log(u);case "lnabs":return Math.log(Math.abs(u));case "abs":return Math.abs(u);}
+  }
+  return NaN;}
+function ratOf(v){
+  if(!isFinite(v))return null;if(Number.isInteger(v))return [v,1];
+  var s=v<0?-1:1,a=Math.abs(v),h0=0,h1=1,k0=1,k1=0,b=a,i;
+  for(i=0;i<25;i++){var ai=Math.floor(b),h2=ai*h1+h0,k2=ai*k1+k0;if(k2>1000)return null;h0=h1;h1=h2;k0=k1;k1=k2;
+    if(Math.abs(a-h1/k1)<1e-12*Math.max(1,a))return [s*h1,k1];var fr=b-ai;if(fr<1e-13)break;b=1/fr;}
+  return null;}
+/* ===== reading text ===== */
+function tokenize(s){var t=[],i=0,m;
+  while(i<s.length){var c=s[i];
+    if(/\s/.test(c)){i++;continue;}
+    if((m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i)))){t.push({k:"num",v:parseFloat(m[0])});i+=m[0].length;continue;}
+    if((m=/^[a-z_][a-z0-9_]*/.exec(s.slice(i)))){t.push({k:"id",v:m[0]});i+=m[0].length;continue;}
+    if("+-*/^()".indexOf(c)>=0){t.push({k:c});i++;continue;}
+    throw new EqErr("The symbol '"+c+"' is not allowed here.");}
+  return t;}
+var FN1={sin:1,cos:1,tan:1,asin:1,acos:1,atan:1,sinh:1,cosh:1,tanh:1,exp:1,ln:1,abs:1};
+function parseExpr(text){
+  var s=String(text).trim().toLowerCase().replace(/\*\*/g,"^").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/π/g,"pi").replace(/,/g,".");
+  s=s.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/,"");
+  if(s.indexOf("=")>=0)throw new EqErr("Type only the expression, e.g.  x^2*sin(x)  (no '=' sign).");
+  if(!s)throw new EqErr("The function is empty.");
+  var tk=tokenize(s),p=0;
+  function peek(){return tk[p];}
+  function isStart(t){return t&&(t.k==="num"||t.k==="id"||t.k==="(");}
+  function expr(){var a=term();while(peek()&&(peek().k==="+"||peek().k==="-")){var op=tk[p++].k,b=term();a=Ad([a,op==="+"?b:Ml([Nn(-1),b])]);}return a;}
+  function term(){var a=unary();for(;;){var t=peek();if(!t)break;
+    if(t.k==="*"){p++;a=Ml([a,unary()]);}else if(t.k==="/"){p++;a=Ml([a,Pw(unary(),Nn(-1))]);}
+    else if(isStart(t)){a=Ml([a,unary()]);}else break;}return a;}
+  function unary(){var t=peek();if(t&&t.k==="-"){p++;return Ml([Nn(-1),unary()]);}if(t&&t.k==="+"){p++;return unary();}return power();}
+  function power(){var b=primary();if(peek()&&peek().k==="^"){p++;return Pw(b,unary());}return b;}
+  function primary(){var t=tk[p++];
+    if(!t)throw new EqErr("The expression ends too early. Check the operators and brackets.");
+    if(t.k==="num")return Nn(t.v);
+    if(t.k==="("){var a=expr();if(!peek()||peek().k!==")")throw new EqErr("A bracket is not closed.");p++;return a;}
+    if(t.k==="id"){var v=t.v;
+      if(v===VARX)return X;if(v==="pi"||v==="e")return Cn(v);if(EXTRA[v])return Cn(v);
+      var isF=FN1[v]||/^(sqrt|log|log10|log2|sec|csc|cot)$/.test(v);
+      if(isF){if(!peek()||peek().k!=="(")throw new EqErr("Write the function with brackets, e.g. "+v+"(x).");p++;var u=expr();if(!peek()||peek().k!==")")throw new EqErr("A bracket is not closed.");p++;
+        if(FN1[v])return Fn(v,u);
+        if(v==="sqrt")return Pw(u,Nn(0.5));
+        if(v==="log"||v==="log10")return Ml([Fn("ln",u),Pw(Fn("ln",Nn(10)),Nn(-1))]);
+        if(v==="log2")return Ml([Fn("ln",u),Pw(Fn("ln",Nn(2)),Nn(-1))]);
+        if(v==="sec")return Pw(Fn("cos",u),Nn(-1));if(v==="csc")return Pw(Fn("sin",u),Nn(-1));
+        return Ml([Fn("cos",u),Pw(Fn("sin",u),Nn(-1))]);}
+      throw new EqErr("Unknown name '"+v+"'. Use x, pi, e or a function such as sin(x).");}
+    throw new EqErr("Unexpected '"+t.k+"'. Check the operators.");}
+  var r=expr();
+  if(p<tk.length)throw new EqErr("Could not read the expression near '"+(tk[p].v!==undefined?tk[p].v:tk[p].k)+"'.");
+  return r;}
+/* ===== printing ===== */
+function numStr(v){if(Object.is(v,-0))v=0;if(Number.isInteger(v)&&Math.abs(v)<1e15)return String(v);var r=ratOf(v);if(r)return r[0]+"/"+r[1];return String(parseFloat(v.toPrecision(7)));}
+function prec(n){switch(n.t){case "n":return n.v<0?1:(Number.isInteger(n.v)||!ratOf(n.v)?4:2);case "+":return 1;case "*":return (n.a[0].t==="n"&&n.a[0].v<0)?1:2;case "^":return 3;default:return 4;}}
+function S(n,mp){var s=str(n);return prec(n)<mp?"("+s+")":s;}
+function splitSign(t){
+  if(t.t==="n"&&t.v<0)return [-1,Nn(-t.v)];
+  if(t.t==="*"&&t.a[0].t==="n"&&t.a[0].v<0){var c=-t.a[0].v,rest=t.a.slice(1);return [-1,c===1?(rest.length===1?rest[0]:Ml(rest)):Ml([Nn(c)].concat(rest))];}
+  return [1,t];}
+function joinF(list){var out="";list.forEach(function(f,i){var s=S(f,3);if(i>0){var pv=list[i-1];out+=(pv.t==="n"&&/^([a-df-z(]|e($|[^a-z]))/.test(s))?"":"*";}out+=s;});return out;}
+function strMul(n){
+  var sign=1,coef=1,fs=n.a.slice();
+  if(fs[0].t==="n"){coef=fs[0].v;fs=fs.slice(1);}
+  if(coef<0){sign=-1;coef=-coef;}
+  var num=[],den=[];
+  fs.forEach(function(f){if(f.t==="^"&&f.e.t==="n"&&f.e.v<0)den.push(f.e.v===-1?f.b:Pw(f.b,Nn(-f.e.v)));else num.push(f);});
+  var r=ratOf(coef),p=coef,q=1;if(r){p=r[0];q=r[1];}
+  var nl=[];if(p!==1||!num.length)nl.push(Nn(p));nl=nl.concat(num);
+  var numS=nl.length?joinF(nl):"1";
+  var dl=[];if(q!==1)dl.push(Nn(q));dl=dl.concat(den);
+  var res=numS;
+  if(dl.length){var ds=joinF(dl);res+="/"+(dl.length>1?"("+ds+")":ds);}
+  return (sign<0?"-":"")+res;}
+function strPow(n){
+  if(n.e.t==="n"){var v=n.e.v;
+    if(v===0.5)return "sqrt("+str(n.b)+")";
+    if(v<0)return strMul(Ml([n]));}
+  return S(n.b,4)+"^"+S(n.e,4);}
+function str(n){
+  switch(n.t){
+    case "n":return numStr(n.v);case "x":return VARX;case "c":return n.n;
+    case "f":return n.n==="lnabs"?"ln|"+str(n.a)+"|":n.n+"("+str(n.a)+")";
+    case "+":{var out="";n.a.forEach(function(t,i){var sp=splitSign(t),s=S(sp[1],2);if(i===0)out+=(sp[0]<0?"-":"")+s;else out+=(sp[0]<0?" - ":" + ")+s;});return out;}
+    case "*":return strMul(n);
+    case "^":return strPow(n);}
+  return "?";}
+/* ===== simplifying ===== */
+function containsFunc(t){if(t.t==="f")return true;if(t.t==="^")return hasX(t.e)||containsFunc(t.b);if(t.t==="+"||t.t==="*")return t.a.some(containsFunc);return false;}
+function degX(t){if(t.t==="x")return 1;if(t.t==="^"&&t.b.t==="x"&&t.e.t==="n")return t.e.v;if(t.t==="*"){var d=0;t.a.forEach(function(f){d+=degX(f);});return d;}return 0;}
+function sortKey(t){if(!hasX(t))return [2,0];if(!containsFunc(t))return [0,-degX(t)];return [1,0];}
+function cmpTerm(a,b){var ka=sortKey(a),kb=sortKey(b);if(ka[0]!==kb[0])return ka[0]-kb[0];if(ka[1]!==kb[1])return ka[1]-kb[1];var sa=str(a),sb=str(b);return sa<sb?-1:sa>sb?1:0;}
+function facRank(f){var b=f.t==="^"?f.b:f;if(b.t==="x")return 0;if(b.t==="n"||b.t==="c")return 1;if(b.t==="f")return 3;return 2;}
+function cmpFac(a,b){var ra=facRank(a),rb=facRank(b);if(ra!==rb)return ra-rb;var sa=str(a),sb=str(b);return sa<sb?-1:sa>sb?1:0;}
+function mkMul(c,rest){return rest.t==="*"?Ml([Nn(c)].concat(rest.a)):Ml([Nn(c),rest]);}
+function simp(n){
+  switch(n.t){
+    case "n":case "x":case "c":return n;
+    case "f":return simpF(n.n,simp(n.a));
+    case "^":return simpPow(simp(n.b),simp(n.e));
+    case "+":return simpAdd(n.a.map(simp));
+    case "*":return simpMul(n.a.map(simp));}}
+function simpAdd(ts){
+  var flat=[];(function f(list){list.forEach(function(t){if(t.t==="+")f(t.a);else flat.push(t);});})(ts);
+  var cst=0,map={},order=[];
+  flat.forEach(function(t){var c=1,rest=t;
+    if(t.t==="n"){cst+=t.v;return;}
+    if(t.t==="*"&&t.a[0].t==="n"){c=t.a[0].v;rest=t.a.length===2?t.a[1]:Ml(t.a.slice(1));}
+    var k=str(rest);if(!map[k]){map[k]={c:0,rest:rest};order.push(k);}map[k].c+=c;});
+  var out=[];order.forEach(function(k){var m=map[k];if(Math.abs(m.c)<1e-13)return;out.push(m.c===1?m.rest:mkMul(m.c,m.rest));});
+  out.sort(cmpTerm);if(Math.abs(cst)>1e-13)out.push(Nn(cst));
+  if(!out.length)return Nn(0);if(out.length===1)return out[0];return Ad(out);}
+function simpMul(fs){
+  var flat=[];(function f(list){list.forEach(function(t){if(t.t==="*")f(t.a);else flat.push(t);});})(fs);
+  var coef=1,groups={},order=[];
+  for(var i=0;i<flat.length;i++){var t=flat[i];
+    if(t.t==="n"){coef*=t.v;continue;}
+    var b=t,e=1;if(t.t==="^"&&t.e.t==="n"){b=t.b;e=t.e.v;}
+    var k=str(b);if(!groups[k]){groups[k]={b:b,e:0};order.push(k);}groups[k].e+=e;}
+  if(coef===0)return Nn(0);
+  var out=[];
+  order.forEach(function(k){var g=groups[k],r=Math.abs(g.e)<1e-13?Nn(1):simpPow(g.b,Nn(g.e));
+    (r.t==="*"?r.a:[r]).forEach(function(q){if(q.t==="n")coef*=q.v;else out.push(q);});});
+  if(coef===0)return Nn(0);
+  out.sort(cmpFac);
+  if(!out.length)return Nn(coef);
+  if(coef===1&&out.length===1)return out[0];
+  return Ml((coef!==1?[Nn(coef)]:[]).concat(out));}
+function simpPow(b,e){
+  if(e.t==="n"){var v=e.v;if(v===0)return Nn(1);if(v===1)return b;
+    if(b.t==="n"){var r=Math.pow(b.v,v);if(isFinite(r)&&ratOf(r)&&!(b.v===0&&v<0))return Nn(r);return Pw(b,e);}
+    if(b.t==="^"&&b.e.t==="n"&&Number.isInteger(v))return simpPow(b.b,Nn(b.e.v*v));
+    if(b.t==="f"&&b.n==="exp")return Fn("exp",simpMul([e,b.a]));
+    if(b.t==="*"&&Number.isInteger(v))return simpMul(b.a.map(function(f){return simpPow(f,e);}));}
+  if(b.t==="c"&&b.n==="e")return Fn("exp",e);
+  if(b.t==="f"&&b.n==="exp")return Fn("exp",simpMul([e,b.a]));
+  return Pw(b,e);}
+var ODD=["sin","tan","asin","atan","sinh","tanh"],EVEN=["cos","cosh","abs","lnabs"];
+function simpF(name,a){
+  if(a.t==="n"){var v=a.v;
+    if(v===0&&(name==="sin"||name==="tan"||name==="asin"||name==="atan"||name==="sinh"||name==="tanh"))return Nn(0);
+    if(v===0&&(name==="cos"||name==="cosh"||name==="exp"))return Nn(1);
+    if(v===1&&(name==="ln"||name==="lnabs"))return Nn(0);
+    if(name==="abs")return Nn(Math.abs(v));}
+  if(name==="ln"&&a.t==="c"&&a.n==="e")return Nn(1);
+  if(name==="ln"&&a.t==="f"&&a.n==="exp")return a.a;
+  if(name==="lnabs"&&a.t==="f"&&a.n==="exp")return a.a;
+  if(name==="exp"&&a.t==="f"&&a.n==="ln")return a.a;
+  if(name==="abs"&&a.t==="f"&&a.n==="abs")return a;
+  if(a.t==="*"&&a.a[0].t==="n"&&a.a[0].v<0){
+    var pos=simpMul([Nn(-a.a[0].v)].concat(a.a.slice(1)));
+    if(ODD.indexOf(name)>=0)return simpMul([Nn(-1),simpF(name,pos)]);
+    if(EVEN.indexOf(name)>=0)return simpF(name,pos);}
+  return Fn(name,a);}
+/* ===== derivative ===== */
+function D(n){
+  switch(n.t){
+    case "n":case "c":return Nn(0);case "x":return Nn(1);
+    case "+":return Ad(n.a.map(D));
+    case "*":return Ad(n.a.map(function(f,i){return Ml(n.a.map(function(g,j){return i===j?D(g):g;}));}));
+    case "^":{var b=n.b,e=n.e,hb=hasX(b),he=hasX(e);
+      if(!he)return Ml([e,Pw(b,Ad([e,Nn(-1)])),D(b)]);
+      if(!hb)return Ml([n,Fn("ln",b),D(e)]);
+      return Ml([n,Ad([Ml([D(e),Fn("ln",b)]),Ml([e,D(b),Pw(b,Nn(-1))])])]);}
+    case "f":{var u=n.a,du=D(u);
+      switch(n.n){
+        case "sin":return Ml([Fn("cos",u),du]);case "cos":return Ml([Nn(-1),Fn("sin",u),du]);
+        case "tan":return Ml([Pw(Fn("cos",u),Nn(-2)),du]);
+        case "asin":return Ml([Pw(Ad([Nn(1),Ml([Nn(-1),Pw(u,Nn(2))])]),Nn(-0.5)),du]);
+        case "acos":return Ml([Nn(-1),Pw(Ad([Nn(1),Ml([Nn(-1),Pw(u,Nn(2))])]),Nn(-0.5)),du]);
+        case "atan":return Ml([Pw(Ad([Nn(1),Pw(u,Nn(2))]),Nn(-1)),du]);
+        case "sinh":return Ml([Fn("cosh",u),du]);case "cosh":return Ml([Fn("sinh",u),du]);
+        case "tanh":return Ml([Pw(Fn("cosh",u),Nn(-2)),du]);
+        case "exp":return Ml([n,du]);
+        case "ln":case "lnabs":return Ml([Pw(u,Nn(-1)),du]);
+        case "abs":return Ml([u,Pw(n,Nn(-1)),du]);}}}
+  return Nn(NaN);}
+function derivative(n){return simp(D(n));}
+function subst(n,u){switch(n.t){case "x":return u;case "n":case "c":return n;case "f":return Fn(n.n,subst(n.a,u));case "^":return Pw(subst(n.b,u),subst(n.e,u));default:return {t:n.t,a:n.a.map(function(q){return subst(q,u);})};}}
+function expand(n){
+  function ex(m){switch(m.t){
+    case "+":return [].concat.apply([],m.a.map(ex));
+    case "*":{var acc=[Nn(1)];m.a.forEach(function(f){var l=ex(f),na=[];acc.forEach(function(a){l.forEach(function(b){na.push(Ml([a,b]));});});acc=na;if(acc.length>300)throw 1;});return acc;}
+    case "^":if(m.e.t==="n"&&Number.isInteger(m.e.v)&&m.e.v>=2&&m.e.v<=12){var bl=ex(m.b);if(bl.length>1){var acc2=[Nn(1)],k;for(k=0;k<m.e.v;k++){var na2=[];acc2.forEach(function(a){bl.forEach(function(b){na2.push(Ml([a,b]));});});acc2=na2;if(acc2.length>300)throw 1;}return acc2;}}
+      return [m];
+    default:return [m];}}
+  try{return simp(Ad(ex(simp(n))));}catch(e){return simp(n);}}
+/* ===== shared helpers ===== */
+var KNOWNF=/^(sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|exp|ln|abs|sqrt|log|log10|log2|sec|csc|cot|pi|e)$/;
+function prep(text){var s=String(text).trim().toLowerCase().replace(/−/g,"-").replace(/π/g,"pi");if(s.indexOf("=")>=0)s=s.slice(s.lastIndexOf("=")+1);
+  return s.replace(/[a-z]+/g,function(w){if(KNOWNF.test(w)||w.length===1)return w;if(/^[xyt]+$/.test(w))return w.split("").join("*");return w;});}
+function parseV(text,xv,others){VARX=xv;EXTRA={};others.forEach(function(o){EXTRA[o]=1;});var t=prep(text);if(!t)throw new EqErr("The expression is empty.");return parseExpr(t);}
+function strV(ast,xv){VARX=xv;return str(ast);}
+function setEnv(o){for(var k in o)ENV[k]=o[k];}
+function rat2(v,maxD){var h1=1,h0=0,k1=0,k0=1,b=v,i;for(i=0;i<40;i++){var a=Math.floor(b);var h2=a*h1+h0,k2=a*k1+k0;if(k2>maxD)break;h0=h1;h1=h2;k0=k1;k1=k2;if(Math.abs(b-a)<1e-14)break;b=1/(b-a);}return [h1,k1];}
+function fmtV(v){if(Math.abs(v-Math.E)<2e-6)return "e ≈ 2.71828";if(Math.abs(v-Math.PI)<2e-6)return "π ≈ 3.14159";if(Math.abs(v-1/Math.E)<2e-6)return "1/e ≈ 0.367879";if(Number.isNaN(v))return "undefined";if(v===Infinity)return "∞";if(v===-Infinity)return "−∞";if(Math.abs(v)<1e-12)return "0";if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v)).replace("-","−");
+  var r=ratOf(v);if(r&&Math.abs(v-r[0]/r[1])<1e-9&&r[1]<=1000)return (r[0]<0?"−":"")+Math.abs(r[0])+"/"+r[1]+" ≈ "+dec(v);return dec(v);}
+function dec(v,d){if(!isFinite(v))return fmtV(v);if(v===0)return "0";var a=Math.abs(v),s;if(a>=1e9||a<1e-5)s=v.toExponential(4);else{s=v.toPrecision(Math.min(15,d||7));if(s.indexOf("e")<0&&s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");}return s.replace("-","−");}
+var SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};function sup(k){return String(k).replace(/[0-9]/g,function(c){return SUP[c];});}
+function ev1(ast,x){return evalN(ast,x);}
+/* ================= shared helpers ================= */
+var $=function(i){return document.getElementById(i);},TAU=2*Math.PI;
+function UErr(m){this.message=m;}
+function errMsg(e){return (e instanceof UErr||e instanceof EqErr)?e.message:"Could not read the input. Please check what you typed.";}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function fitCv(cv,h){var dpr=Math.min(window.devicePixelRatio||1,3),w=cv.clientWidth||300;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function table(head,rows,cls){var h='<div class="tw"><table><tr>'+head.map(function(t){return "<th>"+t+"</th>";}).join("")+"</tr>";rows.forEach(function(r){h+="<tr"+(r.cls?' class="'+r.cls+'"':"")+">"+(r.cells||r).map(function(c){return '<td class="n">'+c+"</td>";}).join("")+"</tr>";});return h+"</table></div>";}
+function fillSel(id,list){$(id).innerHTML='<option value="">Load an example...</option>'+list.map(function(e,i){return '<option value="'+i+'">'+esc(e[0])+"</option>";}).join("");}
+function subNav(ids,show){ids.forEach(function(p,i){$(p).onclick=function(){ids.forEach(function(q,j){$(q).setAttribute("aria-pressed",i===j?"true":"false");});show(i);};});}
+/* BigInt helpers */
+function bigStr(b){var s=b.toString(),neg=s[0]==="-";if(neg)s=s.slice(1);var g=s.replace(/\B(?=(\d{3})+(?!\d))/g,",");if(s.length>40)g=s[0]+"."+s.slice(1,8)+" × 10^"+(s.length-1)+"  ("+s.length+" digits)";return (neg?"−":"")+g;}
+var FACT=[1n];function fact(n){for(var i=FACT.length;i<=n;i++)FACT[i]=FACT[i-1]*BigInt(i);return FACT[n];}
+function permB(n,r){var p=1n,i;for(i=0;i<r;i++)p*=BigInt(n-i);return p;}
+function combB(n,r){if(r<0||r>n)return 0n;r=Math.min(r,n-r);var c=1n,i;for(i=1;i<=r;i++)c=c*BigInt(n-r+i)/BigInt(i);return c;}
+function intIn(id,name,max,min){var t=$(id).value.trim();if(!/^-?\d+$/.test(t))throw new UErr(name+" must be a whole number.");var v=parseInt(t,10);if(min!==undefined&&v<min)throw new UErr(name+" must be at least "+min+".");if(v>max)throw new UErr(name+" is too large (maximum "+max+").");return v;}
+function numIn(id,name){var t=$(id).value.trim().replace(/−/g,"-");if(t==="")throw new UErr(name+" is empty.");var m=t.match(/^(-?[0-9.]+)\/([0-9.]+)$/),v=m?parseFloat(m[1])/parseFloat(m[2]):(/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(t)?parseFloat(t):NaN);if(!isFinite(v))throw new UErr(name+" must be a number (for example 2, -0.5 or 1/3).");return v;}
+function show(sel,on){$(sel).hidden=!on;}
+/* main tabs */
+var TAB=1,hooks={};
+function setTab(n){TAB=n;for(var i=1;i<=5;i++){$("p"+i).hidden=i!==n;$("t"+i).setAttribute("aria-pressed",i===n?"true":"false");}if(hooks.stop)hooks.stop();redraw();}
+[1,2,3,4,5].forEach(function(i){$("t"+i).onclick=function(){setTab(i);};});
+function redraw(){var f=hooks["r"+TAB];if(f)f();}
+window.addEventListener("resize",redraw);
+if(window.matchMedia)try{window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",redraw);}catch(e){}
+/* ================= 1. COUNTING ================= */
+(function(){
+subNav(["cs1","cs2","cs3","cs4"],function(i){["cb1","cb2","cb3","cb4"].forEach(function(id,j){show(id,i===j);});if(i===3)drawPas();});
+function prodTxt(n,r){if(r<=0)return "1";var a=[],i;for(i=0;i<Math.min(r,7);i++)a.push(n-i);return a.join(" × ")+(r>7?" × … × "+(n-r+1):"");}
+function run1(){var m=$("cm");m.textContent="";$("cout").innerHTML="";
+ try{var n=intIn("cn","n",2000,0),r=intIn("cr","r",2000,0),h="";
+  var P=r<=n?permB(n,r):0n,C=r<=n?combB(n,r):0n,Pr=BigInt(n)**BigInt(r),Cr=combB(n+r-1,r);
+  function card(t,f,w,v,extra){return '<div class="res good"><b>'+t+'</b><br><span class="f">'+f+'</span><br>'+(w?'<span class="note">'+w+"</span><br>":"")+'<span class="f ans"><b>= '+v+"</b></span>"+(extra?'<br><span class="note">'+extra+"</span>":"")+"</div>";}
+  h+="<h3>Pick r = "+r+" from n = "+n+"</h3>";
+  h+=card("Permutations (order matters, no repeats)","P(n, r) = n! / (n − r)!",r<=n?esc(prodTxt(n,r))+(r>7?" (r factors)":""):"r is larger than n, so it is impossible",bigStr(P),"Example: choosing a president, treasurer and secretary from "+n+" people.");
+  h+=card("Combinations (order does not matter, no repeats)","C(n, r) = n! / (r!(n − r)!) = P(n, r) / r!",r<=n?esc(bigStr(P))+" ÷ "+r+"! = "+esc(bigStr(P))+" ÷ "+esc(bigStr(fact(r))):"r is larger than n, so it is impossible",bigStr(C),"Example: choosing a committee of "+r+" from "+n+" people.");
+  h+=card("Arrangements with repetition (order matters, repeats allowed)","nʳ",n+"<sup>"+r+"</sup>",bigStr(Pr),"Example: a "+r+"-digit code using "+n+" symbols.");
+  h+=card("Combinations with repetition (order does not matter, repeats allowed)","C(n + r − 1, r)","C("+(n+r-1)+", "+r+")",bigStr(Cr),"Example: choosing "+r+" scoops from "+n+" flavours (flavours may repeat).");
+  h+='<div class="big"><div>n!<b>'+esc(bigStr(fact(n)))+"</b></div><div>Circular seating (n−1)!<b>"+(n>=1?esc(bigStr(fact(n-1))):"—")+"</b></div><div>Subsets of n things (2ⁿ)<b>"+esc(bigStr(2n**BigInt(n)))+"</b></div></div>";
+  h+='<h3>Which one do I use?</h3><table><tr><th></th><th>No repeats</th><th>Repeats allowed</th></tr><tr><td>Order matters</td><td class="c">P(n, r)</td><td class="c">nʳ</td></tr><tr><td>Order does not matter</td><td class="c">C(n, r)</td><td class="c">C(n+r−1, r)</td></tr></table>';
+  $("cout").innerHTML=h;}catch(e){m.textContent=errMsg(e);}}
+$("cgo").onclick=run1;["cn","cr"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")run1();};});
+/* ---- list arrangements ---- */
+function parseItems(t){t=t.trim();if(/[,;]/.test(t))return t.split(/[,;]+/).map(function(s){return s.trim();}).filter(Boolean);if(/\s/.test(t))return t.split(/\s+/);return t.split("");}
+function run2(){var m=$("am2");m.textContent="";$("aout").innerHTML="";
+ try{var it=parseItems($("ai").value),mode=$("am").value,r=intIn("ar","r",50,0),CAP=300,res=[],n=it.length,count,work;
+  if(n<1)throw new UErr("Type some items, for example A,B,C,D.");if(n>12)throw new UErr("Use at most 12 items.");
+  if(mode!=="word"&&new Set(it).size!==n)throw new UErr("The items must all be different for permutations and combinations. (To use repeated letters, choose 'arrangements of a word'.)");
+  if(mode==="perm"){if(r>n)throw new UErr("r cannot be larger than the number of items ("+n+").");count=permB(n,r);work="P("+n+", "+r+") = "+prodTxt(n,r);
+   (function rec(cur,used){if(res.length>=CAP)return;if(cur.length===r){res.push(cur.join(""+(it.some(function(s){return s.length>1;})?" ":"")));return;}for(var i=0;i<n;i++)if(!used[i]){used[i]=1;cur.push(it[i]);rec(cur,used);cur.pop();used[i]=0;}})([],[]);}
+  else if(mode==="comb"){if(r>n)throw new UErr("r cannot be larger than the number of items ("+n+").");count=combB(n,r);work="C("+n+", "+r+") = "+bigStr(permB(n,r))+" ÷ "+r+"! = "+bigStr(count);
+   (function rec(start,cur){if(res.length>=CAP)return;if(cur.length===r){res.push("{"+cur.join(", ")+"}");return;}for(var i=start;i<n;i++){cur.push(it[i]);rec(i+1,cur);cur.pop();}})(0,[]);}
+  else{var cnt={};it.forEach(function(s){cnt[s]=(cnt[s]||0)+1;});var den=1n,parts=[];for(var k0 in cnt){den*=fact(cnt[k0]);if(cnt[k0]>1)parts.push(cnt[k0]+"!");}count=fact(n)/den;work=n+"!"+(parts.length?" / ("+parts.join(" × ")+")":"")+" = "+bigStr(count);
+   (function rec(cur){if(res.length>=CAP)return;if(cur.length===n){res.push(cur.join(""));return;}Object.keys(cnt).forEach(function(kk){if(cnt[kk]>0){cnt[kk]--;cur.push(kk);rec(cur);cur.pop();cnt[kk]++;}});})([]);}
+  var h='<div class="res good"><b class="f ans">'+esc(bigStr(count))+" arrangements</b><br><span class=\"note f\">"+esc(work)+"</span></div>";
+  h+='<div class="list">'+res.map(esc).join("&nbsp;&nbsp; ")+"</div>"+(count>BigInt(CAP)?'<p class="note">Only the first '+CAP+" are listed.</p>":"");
+  if(mode==="word")h+='<p class="note">When letters repeat, swapping identical letters gives the same arrangement, so we divide n! by the factorial of each repeat count.</p>';
+  $("aout").innerHTML=h;}catch(e){m.textContent=errMsg(e);}}
+$("ago").onclick=run2;$("ai").onkeydown=function(e){if(e.key==="Enter")run2();};
+/* ---- binomial theorem ---- */
+function fmtC(v){if(typeof v==="bigint")return v.toString().replace("-","−");var s=Math.abs(v)<1e-9?"0":parseFloat(v.toPrecision(10)).toString();return s.replace("-","−");}
+function run3(){var m=$("bm2");m.textContent="";$("bout").innerHTML="";
+ try{var a=numIn("ba","a"),b=numIn("bb","b"),n=intIn("bn2","n",40,0),mm=intIn("bm","the power",40,0),exact=Number.isInteger(a)&&Number.isInteger(b),k,rows=[],terms=[];
+  var A=exact?BigInt(a):a,B=exact?BigInt(b):b;
+  function pw(x,e){return exact?x**BigInt(e):Math.pow(x,e);}
+  var sum=exact?0n:0;
+  for(k=0;k<=n;k++){var c=combB(n,k),coef=exact?c*pw(A,n-k)*pw(B,k):Number(c)*pw(A,n-k)*pw(B,k);sum+=coef;
+   var vp=(n-k>0?"x"+(n-k>1?sup(n-k):""):"")+(k>0?"y"+(k>1?sup(k):""):""),isNeg=exact?coef<0n:coef<0,absC=exact?(coef<0n?-coef:coef):Math.abs(coef),one=exact?absC===1n:Math.abs(absC-1)<1e-12;
+   if(!(exact?coef===0n:coef===0))terms.push((terms.length?(isNeg?" − ":" + "):(isNeg?"−":""))+((one&&vp)?"":fmtC(absC))+vp);
+   rows.push([k,c.toString(),fmtC(pw(A,n-k)),fmtC(pw(B,k)),fmtC(coef),(vp||"1")]);}
+  var kk=n-mm,h='<div class="res good"><b>Expansion of ('+esc(fmtC(A))+"x "+(b<0?"− ":"+ ")+esc(fmtC(exact?(B<0n?-B:B):Math.abs(B)))+"y)"+sup(n)+'</b><br><span class="f" style="overflow-wrap:anywhere">'+esc(terms.join("")||"0")+"</span></div>";
+  h+='<div class="words"><b>The binomial theorem:</b> (a + b)ⁿ = Σ C(n, k) · aⁿ⁻ᵏ · bᵏ, for k = 0 … n. Each term uses the Pascal-triangle number C(n, k), and there are n + 1 terms. Here the "a" is '+esc(fmtC(A))+"x and the \"b\" is "+esc(fmtC(B))+"y.</div>";
+  if(mm<=n){var cf=exact?combB(n,kk)*pw(A,n-kk)*pw(B,kk):Number(combB(n,kk))*pw(A,n-kk)*pw(B,kk);h+='<div class="res"><b>Coefficient of x'+sup(mm)+(kk>0?"y"+sup(kk):"")+':</b> k = n − '+mm+" = "+kk+", so the term is C("+n+", "+kk+") · ("+esc(fmtC(A))+")"+sup(mm)+" · ("+esc(fmtC(B))+")"+sup(kk)+" = "+combB(n,kk)+" × "+esc(fmtC(pw(A,mm)))+" × "+esc(fmtC(pw(B,kk)))+" = <b>"+esc(fmtC(cf))+"</b></div>";}
+  else h+='<div class="res warn">There is no x'+sup(mm)+" term: the highest power of x is x"+sup(n)+".</div>";
+  h+='<div class="tw" style="margin-top:8px"><table><tr><th>k</th><th>C(n,k)</th><th>aⁿ⁻ᵏ</th><th>bᵏ</th><th>coefficient</th><th>variables</th></tr>'+rows.map(function(r,i){return "<tr"+(i===kk?' class="hl"':"")+">"+r.map(function(c){return '<td class="n">'+esc(c)+"</td>";}).join("")+"</tr>";}).join("")+"</table></div>";
+  h+='<p class="note">Check: put x = y = 1. The coefficients add up to '+esc(fmtC(sum))+" = ("+esc(fmtC(A+B))+")"+sup(n)+" = "+esc(fmtC(pw(A+B,n)))+".</p>";
+  $("bout").innerHTML=h;}catch(e){m.textContent=errMsg(e);}}
+$("bgo2").onclick=run3;["ba","bb","bn2","bm"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")run3();};});
+/* ---- Pascal ---- */
+var SEL=null;
+function binomN(n,k){var c=1,i;k=Math.min(k,n-k);for(i=1;i<=k;i++)c=c*(n-k+i)/i;return Math.round(c);}
+$("pcm").onchange=function(){show("pmw",$("pcm").value==="mod");drawPas();};$("pmm").onchange=drawPas;
+$("prn").oninput=function(){SEL=null;drawPas();};
+function geom(){var n=+$("prn").value,cv=$("pcv"),W=cv.clientWidth||320,cw=(W-16)/n,rh=Math.min(cw*.9,36);return {n:n,cv:cv,W:W,cw:cw,rh:rh,H:Math.round(n*rh+16)};}
+function drawPas(){if($("cb4").hidden)return;var g=geom(),n=g.n,c=fitCv(g.cv,g.H),x=c.x,r=Math.min(g.cw,g.rh*1.15)/2*.92,mode=$("pcm").value,mm=Math.max(2,parseInt($("pmm").value,10)||3),i,j;$("prl").textContent=n;
+ var digs=String(binomN(n-1,Math.floor((n-1)/2))).length,fs=Math.min(13,(2*r*.92)/Math.max(1.6,digs*.62));
+ for(i=0;i<n;i++)for(j=0;j<=i;j++){var v=binomN(i,j),cx=g.W/2+(j-i/2)*g.cw,cy=8+g.rh*(i+.5),col;
+  if(mode==="odd")col=v%2?css("--c1"):css("--line");else if(mode==="mod")col=v%mm===0?css("--c1"):css("--line");else col=css("--line");
+  x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill();
+  if(SEL&&((SEL[0]===i&&SEL[1]===j))){x.strokeStyle=css("--c2");x.lineWidth=3;x.stroke();}
+  else if(SEL&&SEL[0]===i+1&&(SEL[1]===j||SEL[1]===j+1)){x.strokeStyle=css("--red");x.lineWidth=2.5;x.stroke();}
+  if(fs>=7.5){x.fillStyle=(mode!=="none"&&col===css("--c1"))?"#fff":css("--ink");x.font=(mode!=="none"&&col===css("--c1")?"bold ":"")+fs+"px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillText(v,cx,cy+.5);}}
+ info();}
+$("pcv").addEventListener("pointerdown",function(e){var g=geom(),rc=g.cv.getBoundingClientRect(),px=e.clientX-rc.left,py=e.clientY-rc.top,i=Math.round((py-8)/g.rh-.5);if(i<0||i>=g.n)return;var j=Math.round((px-g.W/2)/g.cw+i/2);if(j<0||j>i)return;SEL=[i,j];drawPas();});
+function info(){var n=+$("prn").value,i=SEL?SEL[0]:n-1,j=SEL?SEL[1]:null,row=[],k,h="";for(k=0;k<=i;k++)row.push(binomN(i,k));
+ h+='<div class="res good"><b>Row '+i+":</b> <span class=\"f\">"+row.join("  ")+"</span><br><span class=\"note\">Sum of the row = 2<sup>"+i+"</sup> = "+Math.pow(2,i)+". These are the coefficients of (a + b)<sup>"+i+"</sup>.</span></div>";
+ if(SEL){var v=binomN(i,j);h+='<div class="res"><b>C('+i+", "+j+") = "+v+"</b>"+(i>0&&j>0&&j<i?"<br>Pascal's rule: C("+i+", "+j+") = C("+(i-1)+", "+(j-1)+") + C("+(i-1)+", "+j+") = "+binomN(i-1,j-1)+" + "+binomN(i-1,j)+" = "+v:"<br>The edges of the triangle are always 1.")+"<br><span class=\"note\">It counts the ways to choose "+j+" things from "+i+" (and equals the coefficient of a<sup>"+(i-j)+"</sup>b<sup>"+j+"</sup> in (a + b)<sup>"+i+"</sup>).</span></div>";}
+ h+='<p class="note">Patterns to look for: each number is the sum of the two above it; the triangle is symmetric; row sums double each time; colouring the odd numbers draws the Sierpiński triangle.</p>';$("pout").innerHTML=h;}
+hooks.r1=drawPas;
+$("prl").textContent=$("prn").value;
+run1();run2();run3();
+})();
+var PD_redraw=function(){};
+(function(){
+var $=function(i){return document.getElementById("pd_"+i);};
+function PErr(m){this.message=m;}
+function parseNum(t){t=String(t).trim().replace(/,/g,".").replace(/−/g,"-");if(t==="")throw new PErr("A field is empty.");
+  var m=t.match(/^(-?[0-9.]+)\s*\/\s*([0-9.]+)$/),v;if(m){v=parseFloat(m[1])/parseFloat(m[2]);}else{if(!/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(t))throw new PErr("'"+t+"' is not a number. Use digits, a decimal point or a fraction like 1/6.");v=parseFloat(t);}
+  if(!isFinite(v))throw new PErr("'"+t+"' is not a usable number.");return v;}
+var LG=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+function lgamma(x){if(x<0.5)return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*x)))-lgamma(1-x);x-=1;var g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7],a=c[0],t=x+g+0.5,i;for(i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+function lchoose(n,k){return lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1);}
+function binPmf(n,k,p){if(k<0||k>n||k!==Math.floor(k))return 0;if(p<=0)return k===0?1:0;if(p>=1)return k===n?1:0;return Math.exp(lchoose(n,k)+k*Math.log(p)+(n-k)*Math.log(1-p));}
+function poiPmf(l,k){if(k<0||k!==Math.floor(k))return 0;if(l===0)return k===0?1:0;return Math.exp(-l+k*Math.log(l)-lgamma(k+1));}
+function Phi(x){var xa=Math.abs(x),c;if(xa>37)c=0;else{var e=Math.exp(-xa*xa/2),b;if(xa<7.07106781186547){b=3.52624965998911e-02*xa+0.700383064443688;b=b*xa+6.37396220353165;b=b*xa+33.912866078383;b=b*xa+112.079291497871;b=b*xa+221.213596169931;b=b*xa+220.206867912376;c=e*b;b=8.83883476483184e-02*xa+1.75566716318264;b=b*xa+16.064177579207;b=b*xa+86.7807322029461;b=b*xa+296.564248779674;b=b*xa+637.333633378831;b=b*xa+793.826512519948;b=b*xa+440.413735824752;c=c/b;}else{b=xa+0.65;b=xa+4/b;b=xa+3/b;b=xa+2/b;b=xa+1/b;c=e/b/2.506628274631;}}return x>0?1-c:c;}
+function phi(z){return Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);}
+function invPhi(p){if(!(p>0&&p<1))throw new PErr("The probability must be strictly between 0 and 1.");var lo=-40,hi=40,i,m;for(i=0;i<200;i++){m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+/* sum of pmf over integer range [a,b] */
+function sumRange(pmf,a,b){var s=0,k;for(k=a;k<=b;k++)s+=pmf(k);return Math.min(1,s);}
+
+var TAU=2*Math.PI;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function fn(v,d){d=d||6;if(!isFinite(v))return String(v);if(v===0)return "0";var a=Math.abs(v);if(a<1e-5)return v.toExponential(3).replace("e-","×10^−").replace("e+","×10^");var s=v.toFixed(d);if(s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace("-","−");}
+function pc(v){return fn(v*100,4)+"%";}
+function fitCv(cv,h){var dpr=Math.min(window.devicePixelRatio||1,3),w=cv.clientWidth||300;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function niceStep(span,n){var p=Math.pow(10,Math.floor(Math.log10(span/n))),m=span/n/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+var tab=1;
+function setTab(n){tab=n;for(var i=1;i<=4;i++){$("p"+i).hidden=i!==n;$("t"+i).setAttribute("aria-pressed",i===n?"true":"false");}redraw();}
+[1,2,3,4].forEach(function(i){$("t"+i).onclick=function(){setTab(i);};});
+var LAST={};
+function redraw(){if(tab===1&&LAST.b)drawDisc("b");if(tab===2&&LAST.p)drawDisc("p");if(tab===3&&LAST.n)drawNorm();if(tab===4)drawZ();}
+window.addEventListener("resize",redraw);
+if(window.matchMedia)try{window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",redraw);}catch(e){}
+
+/* ---------- discrete (binomial / Poisson) ---------- */
+var DQ=[["eq","P(X = k)"],["le","P(X ≤ k)"],["lt","P(X < k)"],["ge","P(X ≥ k)"],["gt","P(X > k)"],["bt","P(a ≤ X ≤ b)  (between)"]];
+["bq","pq"].forEach(function(id){$(id).innerHTML=DQ.map(function(q){return '<option value="'+q[0]+'">'+q[1]+"</option>";}).join("");});
+$("bq").value="le";$("pq").value="le";
+function qui(pre){var bt=$(pre+"q").value==="bt";$(pre+"k2w").hidden=!bt;$(pre+"kl").textContent=bt?"from  a =":"k";}
+$("bq").onchange=function(){qui("b");};$("pq").onchange=function(){qui("p");};
+function intIn(id,name){var v=parseNum($(id).value);if(v!==Math.floor(v)||v<0)throw new PErr(name+" must be a whole number 0 or more.");if(v>1e6)throw new PErr(name+" is too large (maximum 1,000,000).");return v;}
+function evRange(t,k,k2,max){var lo,hi;if(t==="eq"){lo=k;hi=k;}else if(t==="le"){lo=0;hi=k;}else if(t==="lt"){lo=0;hi=k-1;}else if(t==="ge"){lo=k;hi=max;}else if(t==="gt"){lo=k+1;hi=max;}else{lo=k;hi=k2;}return [lo,hi];}
+function runDisc(pre){var m=$(pre+"m");m.textContent="";$(pre+"out").hidden=true;LAST[pre]=null;
+ try{var D={pre:pre},t=$(pre+"q").value,k=intIn(pre+"k","k"),k2=t==="bt"?intIn(pre+"k2","b"):0;
+  if(pre==="b"){var n=intIn("bn","n"),p=parseNum($("bp").value);if(n<1)throw new PErr("n must be at least 1.");if(p<0||p>1)throw new PErr("p must be between 0 and 1 (a probability).");
+   D.n=n;D.p=p;D.max=n;D.mu=n*p;D.vr=n*p*(1-p);D.pmf=function(j){return binPmf(n,j,p);};D.name="Binomial";D.par="n = "+n+", p = "+fn(p,6);D.mode=Math.floor((n+1)*p);if(p===1)D.mode=n;if(Math.abs((n+1)*p-Math.round((n+1)*p))<1e-9&&p>0&&p<1)D.mode=[Math.round((n+1)*p)-1,Math.round((n+1)*p)].join(" and ");D.cap=n;}
+  else{var l=parseNum($("pl").value);if(!(l>0))throw new PErr("λ must be a positive number.");if(l>5000)throw new PErr("λ is too large (maximum 5000).");
+   D.l=l;D.max=Infinity;D.mu=l;D.vr=l;D.pmf=function(j){return poiPmf(l,j);};D.name="Poisson";D.par="λ = "+fn(l,6);D.mode=Number.isInteger(l)?(l-1)+" and "+l:Math.floor(l);D.cap=Math.ceil(l+12*Math.sqrt(l)+40);}
+  D.sd=Math.sqrt(D.vr);D.t=t;D.k=k;D.k2=k2;
+  var r=evRange(t,k,k2,D.max);if(t==="bt"&&k2<k)throw new PErr("In 'between', the first number must not be larger than the second.");
+  D.lo=Math.max(0,r[0]);D.hi=Math.min(r[1],D.cap);D.rawHi=r[1];D.empty=D.lo>D.hi;D.prob=D.empty?0:sumRange(D.pmf,D.lo,D.hi);
+  // window
+  var peak=0,j;for(j=0;j<=D.cap;j++){var q=D.pmf(j);if(q>peak)peak=q;}var a=-1,b=-1;for(j=0;j<=D.cap;j++){if(D.pmf(j)>peak*1e-4){if(a<0)a=j;b=j;}}
+  D.wlo=a;D.whi=Math.min(b,a+399);D.peak=peak;
+  LAST[pre]=D;showDisc(pre);}
+ catch(e){m.textContent=e instanceof PErr?e.message:"Could not read the values.";}}
+function evText(D){var X="X",t=D.t,k=D.k;return t==="eq"?"P(X = "+k+")":t==="le"?"P(X ≤ "+k+")":t==="lt"?"P(X < "+k+")":t==="ge"?"P(X ≥ "+k+")":t==="gt"?"P(X > "+k+")":"P("+k+" ≤ X ≤ "+D.k2+")";}
+function showDisc(pre){var D=LAST[pre],h="",nm=D.name,mu=D.mu,sd=D.sd;
+ h+='<div class="card"><div class="res good" style="font-size:1.05rem"><b class="f">'+esc(evText(D))+" = "+fn(D.prob)+'</b><br><span class="note">= '+pc(D.prob)+" ("+nm+", "+esc(D.par)+")</span></div>";
+ // steps
+ var st=[],cnt=D.hi-D.lo+1;
+ if(D.empty)st.push("No whole number satisfies this condition inside the possible values of X, so the probability is 0.");
+ else{
+  if(pre==="b")st.push("Each value has probability P(X = j) = C("+D.n+", j) · "+fn(D.p,6)+"^j · "+fn(1-D.p,6)+"^("+D.n+" − j).");else st.push("Each value has probability P(X = j) = e^(−"+fn(D.l,6)+") · "+fn(D.l,6)+"^j / j!.");
+  if(cnt<=8){var parts=[],j;for(j=D.lo;j<=D.hi;j++)parts.push("P(X = "+j+") = "+fn(D.pmf(j)));st.push("The event contains "+cnt+" value"+(cnt>1?"s":"")+": "+parts.join(";  ")+(cnt>1?". Add them: "+fn(D.prob)+".":"."));}
+  else st.push("The event contains "+(D.rawHi===Infinity?"all values from "+D.lo+" upwards":cnt+" values ("+D.lo+" to "+D.hi+")")+". Adding all their probabilities gives "+fn(D.prob)+".");
+  if(D.t==="ge"||D.t==="gt"){var ck=D.lo-1;if(ck>=0)st.push("Shortcut: P(X "+(D.t==="ge"?"≥ ":"> ")+D.k+") = 1 − P(X ≤ "+ck+") = 1 − "+fn(sumRange(D.pmf,0,ck))+" = "+fn(1-sumRange(D.pmf,0,ck))+".");}
+  if(D.t==="lt"||D.t==="le"){st.push("Complement: P(X > "+D.hi+") = 1 − "+fn(D.prob)+" = "+fn(1-D.prob)+".");}
+ }
+ h+='<h3>Working</h3><ol class="steps">';st.forEach(function(s){h+="<li>"+esc(s)+"</li>";});h+="</ol>";
+ // approx
+ var mc=D.mu,s2=D.sd,ok=pre==="b"?(D.n*D.p>=5&&D.n*(1-D.p)>=5):D.l>=10;
+ if(!D.empty&&s2>0){var hiE=D.rawHi===Infinity?1e9:D.hi+.5,ap=Phi((hiE-mc)/s2)-Phi((D.lo-.5-mc)/s2);
+  h+='<div class="res'+(ok?"":" warn")+'" style="margin-top:10px"><b>Normal approximation</b> (continuity correction): '+fn(ap,6)+(ok?". Good fit here"+(pre==="b"?" (np ≥ 5 and n(1−p) ≥ 5).":" (λ ≥ 10)."):". Not a reliable fit here"+(pre==="b"?": it needs np ≥ 5 and n(1−p) ≥ 5.":": it needs λ ≥ 10."))+"</div>";}
+ h+='<div class="big"><div>Mean<b>'+fn(D.mu,5)+"</b></div><div>Variance<b>"+fn(D.vr,5)+"</b></div><div>Std. dev.<b>"+fn(D.sd,5)+"</b></div><div>Mode<b>"+D.mode+"</b></div><div>"+(pre==="b"?"Formula":"Formula")+'<b style="font-size:.78rem">'+(pre==="b"?"μ = np,  σ² = npq":"μ = σ² = λ")+"</b></div></div></div>";
+ h+='<div class="card"><h2>Graph</h2><canvas id="pd_'+pre+'cv" class="noTouch"></canvas><p class="hint"><span style="color:var(--c1)">■</span> in the event (probability shown above) &nbsp;<span style="color:var(--axis)">■</span> other values.</p></div>';
+ h+='<div class="card"><h2>Table</h2><p class="note">Highlighted rows are in the event. '+(D.whi-D.wlo+1>=400?"Showing 400 values. ":"")+(D.wlo>0||D.whi<D.cap?"Values with tiny probability are left out.":"")+'</p><div class="tw"><table><tr><th>k</th><th>P(X = k)</th><th>P(X ≤ k)</th><th>P(X ≥ k)</th></tr>';
+ var cum=sumRange(D.pmf,0,D.wlo-1),k0;for(k0=D.wlo;k0<=D.whi;k0++){var pk=D.pmf(k0),prev=cum;cum+=pk;if(cum>1)cum=1;var on=!D.empty&&k0>=D.lo&&k0<=D.hi;h+='<tr'+(on?' class="hl"':"")+'><td class="n">'+k0+'</td><td class="n">'+fn(pk,6)+'</td><td class="n">'+fn(cum,6)+'</td><td class="n">'+fn(Math.max(0,1-prev),6)+"</td></tr>";}
+ h+="</table></div></div>";
+ $(pre+"out").innerHTML=h;$(pre+"out").hidden=false;$(pre+"ov").onchange=function(){drawDisc(pre);};drawDisc(pre);}
+function drawDisc(pre){var D=LAST[pre],cv=$(pre+"cv");if(!cv||!D)return;var c=fitCv(cv,270),x=c.x,W=c.w,H=c.h,L=44,R=10,T=10,B=28,ks=[],k;
+ for(k=D.wlo;k<=D.whi;k++)ks.push(k);var N=ks.length,ymax=D.peak*1.15,sd=D.sd,mu=D.mu,ov=$(pre+"ov").checked;if(ov&&sd>0)ymax=Math.max(ymax,phi(0)/sd*1.08);
+ var bw=(W-L-R)/N;function X(v){return L+(v-D.wlo+.5)*bw;}function Y(v){return T+(1-v/ymax)*(H-T-B);}
+ x.clearRect(0,0,W,H);x.font="10.5px system-ui";x.lineWidth=1;var ys=niceStep(ymax,5),v;x.textAlign="right";x.textBaseline="middle";
+ for(v=0;v<=ymax+1e-12;v+=ys){x.strokeStyle=css("--grid");x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-R,Y(v));x.stroke();x.fillStyle=css("--mut");x.fillText(fn(Math.round(v*1e8)/1e8,4),L-4,Y(v));}
+ var on=css("--c1"),off=css("--axis"),bar=Math.max(1,bw*(N>80?1:.78));
+ ks.forEach(function(kk){var p=D.pmf(kk),ino=!D.empty&&kk>=D.lo&&kk<=D.hi;x.fillStyle=ino?on:off;x.globalAlpha=ino?1:.55;x.fillRect(X(kk)-bar/2,Y(p),bar,H-B-Y(p));});x.globalAlpha=1;
+ var step=1;while(step*bw<30&&step<1e6)step=step<2?2:step<5?5:step<10?10:step*2;x.textAlign="center";x.textBaseline="top";x.fillStyle=css("--mut");
+ ks.forEach(function(kk){if(kk%step===0)x.fillText(kk,X(kk),H-B+5);});
+ x.strokeStyle=css("--axis");x.lineWidth=1.5;x.beginPath();x.moveTo(L,H-B);x.lineTo(W-R,H-B);x.stroke();
+ if(ov&&sd>0){x.strokeStyle=css("--c2");x.lineWidth=2.5;x.beginPath();var i,M=200,f=true;for(i=0;i<=M;i++){var xv=D.wlo-.5+(D.whi-D.wlo+1)*i/M,yv=phi((xv-mu)/sd)/sd,px=L+(xv-D.wlo+.5)*bw+bw*0,py=Y(yv);if(f){x.moveTo(px,py);f=false;}else x.lineTo(px,py);}x.stroke();}}
+/* ---------- normal ---------- */
+var NQ=[["lt","P(X < a)"],["gt","P(X > a)"],["bt","P(a < X < b)  (between)"],["inv","Find x with P(X < x) = p"],["invu","Find x with P(X > x) = p"]];
+$("nq").innerHTML=NQ.map(function(q){return '<option value="'+q[0]+'">'+q[1]+"</option>";}).join("");$("nq").value="lt";
+$("nq").onchange=function(){var t=$("nq").value;$("nb2w").hidden=t!=="bt";$("nal").textContent=t==="bt"?"from  a =":(t==="inv"||t==="invu")?"p (probability)":"a";if(t==="inv"||t==="invu")$("na").value="0.95";else if($("na").value==="0.95")$("na").value="115";};
+function runNorm(){var m=$("nm2");m.textContent="";$("nout").hidden=true;LAST.n=null;
+ try{var mu=parseNum($("nm").value),sg=parseNum($("ns").value),t=$("nq").value,a=parseNum($("na").value),b=t==="bt"?parseNum($("nb2").value):0;if(!(sg>0))throw new PErr("σ must be a positive number.");
+  var N={mu:mu,sg:sg,t:t,steps:[]},z=function(v){return (v-mu)/sg;};
+  if(t==="lt"){N.a=-Infinity;N.b=a;N.prob=Phi(z(a));N.steps=["Standardise: z = (a − μ)/σ = ("+fn(a)+" − "+fn(mu)+") / "+fn(sg)+" = "+fn(z(a),4),"Look up Φ("+fn(z(a),4)+") = P(Z ≤ "+fn(z(a),4)+") = "+fn(N.prob)];N.txt="P(X < "+fn(a)+")";}
+  else if(t==="gt"){N.a=a;N.b=Infinity;N.prob=1-Phi(z(a));N.steps=["Standardise: z = ("+fn(a)+" − "+fn(mu)+") / "+fn(sg)+" = "+fn(z(a),4),"The table gives the area to the LEFT: Φ("+fn(z(a),4)+") = "+fn(Phi(z(a))),"Area to the right = 1 − "+fn(Phi(z(a)))+" = "+fn(N.prob)];N.txt="P(X > "+fn(a)+")";}
+  else if(t==="bt"){if(!(b>a))throw new PErr("In 'between', a must be smaller than b.");N.a=a;N.b=b;N.prob=Phi(z(b))-Phi(z(a));N.steps=["Standardise both ends: z₁ = ("+fn(a)+" − "+fn(mu)+")/"+fn(sg)+" = "+fn(z(a),4)+",  z₂ = ("+fn(b)+" − "+fn(mu)+")/"+fn(sg)+" = "+fn(z(b),4),"Φ(z₂) = "+fn(Phi(z(b)))+"  and  Φ(z₁) = "+fn(Phi(z(a))),"Area between = Φ(z₂) − Φ(z₁) = "+fn(N.prob)];N.txt="P("+fn(a)+" < X < "+fn(b)+")";}
+  else{if(!(a>0&&a<1))throw new PErr("p must be strictly between 0 and 1, for example 0.95.");var zz=t==="inv"?invPhi(a):invPhi(1-a),xx=mu+zz*sg;N.x=xx;N.zq=zz;N.p=a;
+   if(t==="inv"){N.a=-Infinity;N.b=xx;N.txt="x such that P(X < x) = "+fn(a);N.steps=["Find the z whose left area is "+fn(a)+": z = Φ⁻¹("+fn(a)+") = "+fn(zz,5),"Convert back: x = μ + zσ = "+fn(mu)+" + "+fn(zz,5)+" × "+fn(sg)+" = "+fn(xx,6)];}
+   else{N.a=xx;N.b=Infinity;N.txt="x such that P(X > x) = "+fn(a);N.steps=["The right area is "+fn(a)+", so the left area is 1 − "+fn(a)+" = "+fn(1-a,8),"z = Φ⁻¹("+fn(1-a,8)+") = "+fn(zz,5),"Convert back: x = μ + zσ = "+fn(mu)+" + "+fn(zz,5)+" × "+fn(sg)+" = "+fn(xx,6)];}
+   N.prob=a;}
+  LAST.n=N;showNorm();}
+ catch(e){m.textContent=e instanceof PErr?e.message:"Could not read the values.";}}
+function showNorm(){var N=LAST.n,h='<div class="card"><div class="res good" style="font-size:1.05rem"><b class="f">';
+ if(N.x!==undefined)h+="x = "+fn(N.x,6)+"</b><br><span class=note>"+esc(N.txt)+"  (z = "+fn(N.zq,5)+")</span></div>";else h+=esc(N.txt)+" = "+fn(N.prob)+"</b><br><span class=note>= "+pc(N.prob)+"</span></div>";
+ h+='<h3>Working</h3><ol class="steps">';N.steps.forEach(function(s){h+="<li>"+esc(s)+"</li>";});h+="</ol>";
+ h+='<div class="words"><b>In words:</b> '+(N.x!==undefined?"A value of "+fn(N.x,5)+" has "+pc(N.t==="inv"?N.p:1-N.p)+" of the distribution below it.":"About "+pc(N.prob)+" of all values fall in the shaded region.")+"</div></div>";
+ h+='<div class="card"><h2>Graph</h2><canvas id="pd_ncv" class="noTouch"></canvas><p class="hint">Teal area = the probability. Under each tick: the z-score (how many σ from the mean).</p></div>';
+ h+='<div class="card"><h2>The 68–95–99.7 rule for this distribution</h2><table><tr><th>Range</th><th>From</th><th>To</th><th>Share</th></tr>';
+ [1,2,3].forEach(function(k){h+="<tr><td>μ ± "+k+"σ</td><td class=n>"+fn(N.mu-k*N.sg,5)+"</td><td class=n>"+fn(N.mu+k*N.sg,5)+"</td><td class=n>"+pc(Phi(k)-Phi(-k))+"</td></tr>";});h+="</table></div>";
+ $("nout").innerHTML=h;$("nout").hidden=false;drawNorm();}
+function drawNormCv(cv,mu,sg,a,b,H,zOnly){var c=fitCv(cv,H),x=c.x,W=c.w,L=14,R=14,T=12,B=zOnly?30:44,x0=mu-4*sg,x1=mu+4*sg,ymax=phi(0)/sg*1.1;
+ function X(v){return L+(v-x0)/(x1-x0)*(W-L-R);}function Y(v){return T+(1-v/ymax)*(H-T-B);}x.clearRect(0,0,W,H);
+ var i,M=300,aa=Math.max(a,x0),bb=Math.min(b,x1);
+ if(bb>aa){x.fillStyle="rgba(14,124,134,.35)";x.beginPath();x.moveTo(X(aa),H-B);for(i=0;i<=M;i++){var v=aa+(bb-aa)*i/M;x.lineTo(X(v),Y(phi((v-mu)/sg)/sg));}x.lineTo(X(bb),H-B);x.closePath();x.fill();
+  x.strokeStyle=css("--c1");x.lineWidth=1.5;[aa,bb].forEach(function(e,j){if((j===0&&a>x0)||(j===1&&b<x1)){x.beginPath();x.moveTo(X(e),H-B);x.lineTo(X(e),Y(phi((e-mu)/sg)/sg));x.stroke();}});}
+ x.strokeStyle=css("--ink");x.lineWidth=2.5;x.beginPath();for(i=0;i<=M;i++){var v2=x0+(x1-x0)*i/M,px=X(v2),py=Y(phi((v2-mu)/sg)/sg);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();
+ x.strokeStyle=css("--axis");x.lineWidth=1.5;x.beginPath();x.moveTo(L,H-B);x.lineTo(W-R,H-B);x.stroke();
+ x.setLineDash([3,4]);x.strokeStyle=css("--c2");x.beginPath();x.moveTo(X(mu),H-B);x.lineTo(X(mu),Y(phi(0)/sg));x.stroke();x.setLineDash([]);
+ x.font="10.5px system-ui";x.textAlign="center";x.textBaseline="top";var k;for(k=-3;k<=3;k++){var xv=mu+k*sg;x.strokeStyle=css("--axis");x.beginPath();x.moveTo(X(xv),H-B);x.lineTo(X(xv),H-B+4);x.stroke();if(!zOnly){x.fillStyle=css("--ink");x.fillText(fn(Math.round(xv*1e4)/1e4,4),X(xv),H-B+6);}x.fillStyle=css("--mut");x.fillText((zOnly?"":"z=")+k,X(xv),H-B+(zOnly?6:20));}}
+function drawNorm(){var N=LAST.n,cv=$("ncv");if(cv&&N)drawNormCv(cv,N.mu,N.sg,N.a,N.b,270,false);}
+/* ---------- z table ---------- */
+function buildZ(){var h="<table><tr><th>z</th>",c,t;for(c=0;c<10;c++)h+="<th>0.0"+c+"</th>";h+="</tr>";
+ function row(lab,neg,t){h+="<tr><th>"+lab+"</th>";for(var c=0;c<10;c++){var z=(neg?-1:1)*(t/10+c/100);h+='<td class="zc" data-z="'+(Math.round(z*100)/100)+'" id="pd_z'+(neg?"n":"p")+t+"_"+c+'">'+Phi(z).toFixed(4)+"</td>";}h+="</tr>";}
+ for(t=34;t>=0;t--)row("−"+(t/10).toFixed(1),true,t);for(t=0;t<=34;t++)row((t/10).toFixed(1),false,t);$("zt").innerHTML=h+"</table>";}
+var zSel=null;
+function zShow(z,cell){var v=Phi(z),h='<div class="res good"><b class="f">P(Z ≤ '+fn(z,4)+") = "+fn(v,6)+"</b><br><span class=note>= "+pc(v)+" of values lie below z = "+fn(z,4)+".  Right tail: P(Z > "+fn(z,4)+") = "+fn(1-v,6)+".  Between −|z| and |z|: "+fn(Phi(Math.abs(z))-Phi(-Math.abs(z)),6)+"</span></div><canvas id=\"pd_zc\" class=\"noTouch\"></canvas>";
+ $("zres").innerHTML=h;drawNormCv($("zc"),0,1,-Infinity,z,190,true);if(zSel)zSel.classList.remove("on");zSel=cell||null;if(cell)cell.classList.add("on");}
+$("zt").onclick=function(e){var c=e.target.closest("td.zc");if(c)zShow(+c.dataset.z,c);};
+function zFind(){var m=$("zm");m.textContent="";try{var z=parseNum($("zi").value);if(Math.abs(z)>8)throw new PErr("Use a z between −8 and 8.");var r=Math.round(z*100)/100,neg=r<0||(r===0&&1/r<0),ab=Math.abs(r),t=Math.floor(ab*10+1e-9),c=Math.round(ab*100)-t*10,cell=$("z"+(neg?"n":"p")+t+"_"+c);zShow(z,Math.abs(z)<=3.499?cell:null);if(cell&&Math.abs(z)<=3.499){var tw=$("zt");tw.scrollTop=cell.offsetTop-tw.clientHeight/2;}if(Math.abs(z-r)>1e-9)m.textContent="The table cell shows z = "+fn(r,2)+" (rounded); the exact value for your z is in the result above.";}catch(e){m.textContent=e instanceof PErr?e.message:"Enter a number.";}}
+$("zgo").onclick=zFind;$("zi").onkeydown=function(e){if(e.key==="Enter")zFind();};
+function drawZ(){var cv=$("zc");if(cv&&zSel)drawNormCv(cv,0,1,-Infinity,+zSel.dataset.z,190,true);}
+$("bgo").onclick=function(){runDisc("b");};$("pgo").onclick=function(){runDisc("p");};$("ngo").onclick=runNorm;
+["bn","bp","bk","bk2"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runDisc("b");};});["pl","pk","pk2"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runDisc("p");};});["nm","ns","na","nb2"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runNorm();};});
+buildZ();runDisc("b");runDisc("p");runNorm();zShow(1.96,$("zp19_6"));
+
+
+PD_redraw=function(){redraw();};
+})();
+hooks.r2=function(){PD_redraw();};
+/* ================= 3. LOGIC AND SETS ================= */
+(function(){
+subNav(["ls1","ls2"],function(i){show("lg1",i===0);show("lg2",i===1);if(i===1)drawVenn();});
+var WORDS={and:"and",or:"or",not:"not",xor:"xor",nand:"nand",nor:"nor",implies:"imp",iff:"iff",union:"or",intersect:"and",minus:"minus",diff:"minus","true":"T","false":"F"};
+var MULTI=[["<->","iff"],["<=>","iff"],["↔","iff"],["⇔","iff"],["->","imp"],["=>","imp"],["→","imp"],["⇒","imp"],["&&","and"],["||","or"],["∧","and"],["∩","and"],["∨","or"],["∪","or"],["⊕","xor"],["⊻","xor"],["△","xor"],["¬","not"],["−","minus"],["′","post"]];
+function lex(text,setMode){var s=String(text).toLowerCase().trim(),i=0,t=[];if(!s)throw new UErr("The formula is empty.");
+ while(i<s.length){var ch=s[i],m=null,j;if(/\s/.test(ch)){i++;continue;}
+  for(j=0;j<MULTI.length;j++)if(s.substr(i,MULTI[j][0].length)===MULTI[j][0]){m=MULTI[j];break;}
+  if(m){t.push({k:m[1]});i+=m[0].length;continue;}
+  if(ch==="&"||ch==="*"||ch==="·"){t.push({k:"and"});i++;continue;}
+  if(ch==="|"||ch==="+"){t.push({k:"or"});i++;continue;}
+  if(ch==="!"||ch==="~"){t.push({k:"not"});i++;continue;}
+  if(ch==="^"){t.push({k:"xor"});i++;continue;}
+  if(ch==="'"){t.push({k:"post"});i++;continue;}
+  if(ch==="\\"||ch==="-"){t.push({k:"minus"});i++;continue;}
+  if(ch==="("||ch===")"){t.push({k:ch});i++;continue;}
+  if(ch==="1"){t.push({k:"T"});i++;continue;}if(ch==="0"){t.push({k:"F"});i++;continue;}
+  if(/[a-z]/.test(ch)){var w=s.slice(i).match(/^[a-z]+/)[0];
+   if(WORDS[w]){t.push({k:WORDS[w]});i+=w.length;continue;}
+   if(setMode&&(w==="u")){t.push({k:"or"});i++;continue;}
+   if(setMode&&w==="n"){t.push({k:"and"});i++;continue;}
+   if(w.length===1){if(setMode&&!/[abc]/.test(w))throw new UErr("In set expressions use the sets A, B and C (and ∪ ∩ ′ − △). I did not understand '"+w+"'.");t.push({k:"var",v:w});i++;continue;}
+   if(!setMode)throw new UErr("I did not understand '"+w+"'. Use single letters p, q, r … for statements and put operators between them.");
+   throw new UErr("I did not understand '"+w+"'. Use A, B, C.");}
+  throw new UErr("I did not understand the symbol '"+ch+"'.");}
+ return t;}
+function parse(text,setMode){var t=lex(text,setMode),p=0;
+ function pk(){return t[p]?t[p].k:null;}
+ function bin(op,a,b){return {op:op,a:a,b:b};}
+ function atom(){var x=t[p++];if(!x)throw new UErr("The formula ends too early: something is missing after the last operator.");
+  if(x.k==="var")return {op:"var",n:x.v};if(x.k==="T")return {op:"const",v:true};if(x.k==="F")return {op:"const",v:false};
+  if(x.k==="("){var e=setMode?low():iff();if(pk()!==")")throw new UErr("A bracket is not closed.");p++;return e;}
+  throw new UErr("Unexpected symbol: an operator is in the wrong place.");}
+ function not(){if(pk()==="not"){p++;return {op:"not",a:not()};}var a=atom();if(setMode)while(pk()==="post"){p++;a={op:"not",a:a};}return a;}
+ function and(){var a=not();while(pk()==="and"||(!setMode&&pk()==="nand")){var k=t[p++].k;var b=not();a=k==="and"?bin("and",a,b):{op:"not",a:bin("and",a,b)};}return a;}
+ function xor(){var a=and();while(pk()==="xor"){p++;a=bin("xor",a,and());}return a;}
+ function or(){var a=xor();while(pk()==="or"||pk()==="nor"){var k=t[p++].k,b=xor();a=k==="or"?bin("or",a,b):{op:"not",a:bin("or",a,b)};}return a;}
+ function imp(){var a=or();if(pk()==="imp"){p++;return bin("imp",a,imp());}return a;}
+ function iff(){var a=imp();while(pk()==="iff"){p++;a=bin("iff",a,imp());}return a;}
+ function low(){var a=and();while(pk()==="or"||pk()==="minus"||pk()==="xor"){var k=t[p++].k,b=and();a=k==="or"?bin("or",a,b):k==="xor"?bin("xor",a,b):bin("and",a,{op:"not",a:b});}return a;}
+ var r=setMode?low():iff();if(p<t.length)throw new UErr("I could not read the formula near an unexpected "+(t[p].k==="var"?"letter '"+t[p].v+"'":"symbol")+". Check the brackets and operators.");return r;}
+function ev(n,env){switch(n.op){case "var":return !!env[n.n];case "const":return n.v;case "not":return !ev(n.a,env);case "and":return ev(n.a,env)&&ev(n.b,env);case "or":return ev(n.a,env)||ev(n.b,env);case "xor":return ev(n.a,env)!==ev(n.b,env);case "imp":return !ev(n.a,env)||ev(n.b,env);case "iff":return ev(n.a,env)===ev(n.b,env);}}
+var SYM={and:"∧",or:"∨",xor:"⊕",imp:"→",iff:"↔"};
+function str(n,top){switch(n.op){case "var":return n.n;case "const":return n.v?"T":"F";case "not":return "¬"+(n.a.op==="var"||n.a.op==="not"||n.a.op==="const"?str(n.a):"("+str(n.a,true)+")");default:var s=str(n.a)+" "+SYM[n.op]+" "+str(n.b);return top?s:"("+s+")";}}
+function varsOf(n,o){o=o||{};if(n.op==="var")o[n.n]=1;else{if(n.a)varsOf(n.a,o);if(n.b)varsOf(n.b,o);}return o;}
+function subs(n,list,seen){if(n.op==="var"||n.op==="const")return;if(n.a)subs(n.a,list,seen);if(n.b)subs(n.b,list,seen);var s=str(n,true);if(!seen[s]){seen[s]=1;list.push({s:s,n:n});}}
+/* ---- truth table ---- */
+var LX=[["Implication equals its contrapositive","(p → q) ↔ (¬q → ¬p)",""],["De Morgan's law","¬(p ∧ q)","¬p ∨ ¬q"],["Excluded middle (tautology)","p ∨ ¬p",""],["Contradiction","p ∧ ¬p",""],["Hypothetical syllogism","((p → q) ∧ (q → r)) → (p → r)",""],["Distributive law","p ∧ (q ∨ r)","(p ∧ q) ∨ (p ∧ r)"],["Exclusive or","p ⊕ q","(p ∨ q) ∧ ¬(p ∧ q)"],["Converse is NOT equivalent","p → q","q → p"],["Implication as 'not p or q'","p → q","¬p ∨ q"]];
+fillSel("lx1",LX);$("lx1").onchange=function(){var i=$("lx1").value;if(i==="")return;$("lf1").value=LX[+i][1];$("lf2").value=LX[+i][2];$("lx1").value="";run1();};
+var focusEl=$("lf1");$("lf1").onfocus=function(){focusEl=$("lf1");};$("lf2").onfocus=function(){focusEl=$("lf2");};
+function insertAt(el,sym){var s=el.selectionStart!==undefined?el.selectionStart:el.value.length,e=el.selectionEnd!==undefined?el.selectionEnd:s;el.value=el.value.slice(0,s)+sym+el.value.slice(e);el.focus();try{el.setSelectionRange(s+sym.length,s+sym.length);}catch(x){}}
+$("lsym").onclick=function(e){var b=e.target.closest("button");if(b)insertAt(focusEl,b.dataset.s);};$("vsym").onclick=function(e){var b=e.target.closest("button");if(b)insertAt($("vE"),b.dataset.s);};
+function TF(v){return v?'<span class="T">T</span>':'<span class="Fa">F</span>';}
+function run1(){var m=$("lm");m.textContent="";$("lout").innerHTML="";
+ try{var A=parse($("lf1").value,false),t2=$("lf2").value.trim(),B=t2?parse(t2,false):null,vo=varsOf(A);if(B)varsOf(B,vo);var vars=Object.keys(vo).sort(),k=vars.length,rows=1<<k,i,j;
+  if(k>5)throw new UErr("Use at most 5 different letters (that already means 32 rows).");
+  var sl=[],seen={};subs(A,sl,seen);var final=str(A,true);sl=sl.filter(function(c){return c.s!==final;});var more=sl.length>8;if(more)sl=sl.slice(sl.length-8);
+  var head=vars.map(esc).concat(sl.map(function(c){return esc(c.s);})).concat(['<span class="fin">'+esc(final)+"</span>"]);if(B)head.push(esc(str(B,true)));
+  var cnt=0,body="",first=-1,rowsA=[];
+  for(i=0;i<rows;i++){var env={};vars.forEach(function(v,idx){env[v]=!((i>>(k-1-idx))&1);});var rA=ev(A,env),rB=B?ev(B,env):null;if(rA)cnt++;rowsA.push({env:env,v:rA});if(B&&first<0&&rA!==rB)first=i;
+   body+="<tr>"+vars.map(function(v){return '<td class="c">'+TF(env[v])+"</td>";}).join("")+sl.map(function(c){return '<td class="c">'+TF(ev(c.n,env))+"</td>";}).join("")+'<td class="c fin">'+TF(rA)+"</td>"+(B?'<td class="c">'+TF(rB)+"</td>":"")+"</tr>";}
+  var h='<div class="res '+(cnt===rows?"good":cnt===0?"warn":"")+'"><b>'+esc(final)+"</b><br>"+(cnt===rows?"<b>Tautology</b>: true in every row (always true).":cnt===0?"<b>Contradiction</b>: false in every row (never true).":"<b>Contingent</b>: true in "+cnt+" of "+rows+" rows, false in the others.")+"</div>";
+  if(B)h+='<div class="res '+(first<0?"good":"warn")+'"><b>'+esc(final)+"  versus  "+esc(str(B,true))+"</b><br>"+(first<0?"<b>Logically equivalent</b>: both columns are identical.":"<b>Not equivalent</b>: they differ, for example when "+vars.map(function(v){return v+" = "+(rowsA[first].env[v]?"T":"F");}).join(", ")+".")+"</div>";
+  h+='<div class="tw" style="max-height:420px"><table><tr>'+head.map(function(t){return '<th class="c">'+t+"</th>";}).join("")+"</tr>"+body+"</table></div>"+(more?'<p class="note">Only the last 8 sub-formulas are shown as columns.</p>':"");
+  function lit(r,neg){return vars.map(function(v){return (r.env[v]!==neg?"":"¬")+v;});}
+  var tr=rowsA.filter(function(r){return r.v;}),fl=rowsA.filter(function(r){return !r.v;});
+  if(tr.length&&tr.length<rows)h+='<h3>Normal forms</h3><div class="res"><b>Disjunctive (OR of ANDs, one term per true row):</b><br><span class="f" style="overflow-wrap:anywhere">'+esc(tr.slice(0,16).map(function(r){return "("+lit(r,false).join(" ∧ ")+")";}).join(" ∨ ")+(tr.length>16?" ∨ …":""))+'</span></div><div class="res"><b>Conjunctive (AND of ORs, one clause per false row):</b><br><span class="f" style="overflow-wrap:anywhere">'+esc(fl.slice(0,16).map(function(r){return "("+vars.map(function(v){return (r.env[v]?"¬":"")+v;}).join(" ∨ ")+")";}).join(" ∧ ")+(fl.length>16?" ∧ …":""))+"</span></div>";
+  h+='<p class="note">Meaning: ∧ and, ∨ or, ¬ not, → if…then, ↔ if and only if, ⊕ exactly one (exclusive or).</p>';
+  $("lout").innerHTML=h;}catch(e){m.textContent=errMsg(e);}}
+$("lgo").onclick=run1;["lf1","lf2"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")run1();};});
+/* ---- Venn ---- */
+var VX=[["A ∩ B  (both)","A ∩ B"],["A ∪ B  (either)","A ∪ B"],["A − B  (A but not B)","A − B"],["A △ B  (exactly one)","A △ B"],["(A ∪ B)′  (neither)","(A ∪ B)′"],["A′ ∩ B′  (De Morgan twin of the line above)","A′ ∩ B′"],["(A ∩ B) ∪ C","(A ∩ B) ∪ C"],["A ∩ (B ∪ C)","A ∩ (B ∪ C)"],["(A ∩ B) − C","(A ∩ B) − C"],["(A ∪ B ∪ C)′","(A ∪ B ∪ C)′"]];
+fillSel("vx",VX);$("vx").onchange=function(){var i=$("vx").value;if(i==="")return;$("vE").value=VX[+i][1];if(/c/i.test(VX[+i][1])&&!$("vC").value.trim())$("vC").value="3,5,7,8";$("vx").value="";runV();};
+var V=null;
+function items(t){t=t.replace(/[{}]/g,"").trim();if(!t)return [];var a=/[,;]/.test(t)?t.split(/[,;]+/):t.split(/\s+/);var seen={},o=[];a.forEach(function(s){s=s.trim();if(s&&!seen[s]){seen[s]=1;o.push(s);}});if(o.length>300)throw new UErr("Use at most 300 elements per set.");return o;}
+function runV(){var m=$("vm");m.textContent="";$("vout").innerHTML="";V=null;
+ try{var S={a:items($("vA").value),b:items($("vB").value),c:items($("vC").value)},U=items($("vU").value),expr=parse($("vE").value,true),vu=varsOf(expr);
+  var all=U.slice(),seen={};U.forEach(function(x){seen[x]=1;});["a","b","c"].forEach(function(k){S[k].forEach(function(x){if(!seen[x]){seen[x]=1;all.push(x);}});});
+  var nset=S.c.length||vu.c?3:2,mask={};["a","b","c"].forEach(function(k,i){S[k].forEach(function(x){mask[x]=(mask[x]||0)|(1<<i);});});
+  var reg=[];for(var i=0;i<8;i++)reg.push([]);all.forEach(function(x){reg[mask[x]||0].push(x);});
+  function mEnv(mk){return {a:!!(mk&1),b:!!(mk&2),c:!!(mk&4)};}
+  var res=all.filter(function(x){return ev(expr,mEnv(mask[x]||0));});
+  V={S:S,all:all,reg:reg,expr:expr,nset:nset,res:res,text:$("vE").value.trim(),mEnv:mEnv,exprStr:str(expr,true)};showV();}catch(e){m.textContent=errMsg(e);}}
+function rname(mk,n){var nm=["A","B","C"].slice(0,n),on=nm.filter(function(_,i){return mk&(1<<i);});if(!on.length)return "outside all sets";if(on.length===1)return on[0]+" only";return on.join(" ∩ ")+(on.length<n?" only":"");}
+function showV(){var P=V,n=P.nset,h='<div class="res good"><b class="f ans">'+esc(P.text)+" = { "+esc(P.res.join(", "))+" }</b><br><span class=\"note\">"+P.res.length+" element"+(P.res.length===1?"":"s")+" (out of "+P.all.length+" in the universe)</span></div>";
+ h+='<div class="card" style="padding:8px"><canvas id="vcv" class="noTouch"></canvas></div><p class="hint">The orange shading is the set you asked for. Each region shows its elements.</p>';
+ var rows=[],mk;for(mk=0;mk<(1<<n);mk++){var inr=ev(P.expr,P.mEnv(mk));rows.push({cls:inr?"hl":"",cells:[esc(rname(mk,n)),esc(P.reg[mk].join(", ")||"∅"),P.reg[mk].length,inr?"✓":""]});}
+ h+="<h3>Region by region</h3>"+table(["region","elements","size","in result"],rows);
+ var sa=P.S.a.length,sb=P.S.b.length,ab=P.reg[3].length+P.reg[7].length,sc=P.S.c.length;
+ if(n===2)h+='<div class="res"><b>Inclusion–exclusion:</b> |A ∪ B| = |A| + |B| − |A ∩ B| = '+sa+" + "+sb+" − "+ab+" = <b>"+(sa+sb-ab)+"</b></div>";
+ else{var ac=P.reg[5].length+P.reg[7].length,bc=P.reg[6].length+P.reg[7].length,abc=P.reg[7].length;h+='<div class="res"><b>Inclusion–exclusion:</b> |A ∪ B ∪ C| = |A| + |B| + |C| − |A∩B| − |A∩C| − |B∩C| + |A∩B∩C| = '+sa+" + "+sb+" + "+sc+" − "+ab+" − "+ac+" − "+bc+" + "+abc+" = <b>"+(sa+sb+sc-ab-ac-bc+abc)+"</b></div>";}
+ var rel=[];function sub(x,y,nx,ny){if(x.length&&x.every(function(e){return y.indexOf(e)>=0;}))rel.push(nx+" ⊆ "+ny+(x.length===y.length?" (the sets are equal)":" (subset)"));}
+ sub(P.S.a,P.S.b,"A","B");sub(P.S.b,P.S.a,"B","A");if(n===3){sub(P.S.a,P.S.c,"A","C");sub(P.S.c,P.S.a,"C","A");sub(P.S.b,P.S.c,"B","C");sub(P.S.c,P.S.b,"C","B");}
+ if(!ab)rel.push("A and B are disjoint (no common elements)");h+='<p class="note">'+(rel.length?esc(rel.join(". "))+".":"No subset relations between the sets.")+"</p>";
+ $("vout").innerHTML=h;drawVenn();}
+function drawVenn(){var P=V,cv=$("vcv");if(!P||!cv||$("lg2").hidden)return;var W=cv.clientWidth||320,n=P.nset,H=Math.round(Math.min(n===3?340:260,W*(n===3?1:.8))),c=fitCv(cv,H),x=c.x,cx=W/2,cy=H/2,R=n===3?Math.min(W*.22,H*.27):Math.min(W*.27,H*.34),i,j;
+ var C=n===3?[[cx-R*.55,cy-R*.35],[cx+R*.55,cy-R*.35],[cx,cy+R*.6]]:[[cx-R*.55,cy],[cx+R*.55,cy]],cols=["#2f7fc1","#d0392b","#1e8449"];
+ x.clearRect(0,0,W,H);x.strokeStyle=css("--axis");x.lineWidth=1.5;x.strokeRect(6,6,W-12,H-12);x.fillStyle=css("--mut");x.font="12px system-ui";x.textAlign="left";x.textBaseline="top";x.fillText("U",12,10);
+ var step=3,acc={};
+ for(var py=8;py<H-8;py+=step)for(var px=8;px<W-8;px+=step){var mk=0;for(i=0;i<n;i++)if(Math.hypot(px-C[i][0],py-C[i][1])<=R)mk|=1<<i;var a=acc[mk]||(acc[mk]={sx:0,sy:0,n:0});a.sx+=px;a.sy+=py;a.n++;if(ev(P.expr,P.mEnv(mk))){x.fillStyle="rgba(230,126,34,.5)";x.fillRect(px-step/2,py-step/2,step,step);}}
+ for(i=0;i<n;i++){x.beginPath();x.arc(C[i][0],C[i][1],R,0,TAU);x.fillStyle=cols[i]+"22";x.fill();x.strokeStyle=cols[i];x.lineWidth=2.5;x.stroke();}
+ x.font="bold 15px system-ui";x.textAlign="center";x.textBaseline="middle";var lp=n===3?[[C[0][0]-R*.85,C[0][1]-R*.85],[C[1][0]+R*.85,C[1][1]-R*.85],[C[2][0],C[2][1]+R+14]]:[[C[0][0]-R*.8,C[0][1]-R-10],[C[1][0]+R*.8,C[1][1]-R-10]];
+ for(i=0;i<n;i++){x.fillStyle=cols[i];x.fillText("ABC"[i],lp[i][0],lp[i][1]);}
+ x.fillStyle=css("--ink");x.font="11.5px system-ui";
+ for(mk=0;mk<(1<<n);mk++){var els=P.reg[mk],ac=acc[mk];if(!els.length||!ac)continue;var tx=ac.sx/ac.n,ty=ac.sy/ac.n;if(mk===0){tx=W-40;ty=H-24;}
+  var lines=els.length<=3?els:[els.length+" items"];if(els.length<=3&&els.join(", ").length<=9)lines=[els.join(", ")];
+  lines.forEach(function(s,k){x.fillText(s,tx,ty+(k-(lines.length-1)/2)*14);});}}
+hooks.r3=drawVenn;
+$("vgo").onclick=runV;["vA","vB","vC","vU","vE"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runV();};});
+run1();runV();
+})();
+/* ================= 4. GRAPH THEORY ================= */
+(function(){
+var GX=[["Road map: shortest path A to F","A B 4\nA C 2\nB C 1\nB D 5\nC D 8\nC E 10\nD E 2\nD F 6\nE F 3",false,"dij","A","F"],["Same map: minimum spanning tree (Kruskal)","A B 4\nA C 2\nB C 1\nB D 5\nC D 8\nC E 10\nD E 2\nD F 6\nE F 3",false,"kru","A","F"],["Directed network (one-way roads)","S A 7\nS B 2\nB A 3\nA T 1\nB T 8\nT S 4",true,"dij","S","T"],["Negative weights (Bellman–Ford)","S A 4\nS B 5\nA B -3\nB T 2\nA T 6",true,"dij","S","T"],["Complete graph K5 (unweighted)","A B\nA C\nA D\nA E\nB C\nB D\nB E\nC D\nC E\nD E",false,"bfs","A","E"],["Binary tree, depth-first search","1 2\n1 3\n2 4\n2 5\n3 6\n3 7",false,"dfs","1","7"],["Cycle of 5 (Prim)","A B 3\nB C 1\nC D 4\nD E 2\nE A 5",false,"pri","A","C"],["Two separate pieces","A B 1\nB C 2\nD E 3",false,"bfs","A","E"]];
+fillSel("gx",GX);
+$("gx").onchange=function(){var i=$("gx").value;if(i==="")return;var e=GX[+i];$("ge").value=e[1];$("gd").checked=e[2];$("ga").value=e[3];$("gs").value=e[4];$("gt").value=e[5];$("gx").value="";algoUI();run();};
+function algoUI(){show("gew",$("ga").value==="dij");}$("ga").onchange=function(){algoUI();run();};algoUI();
+var G=null,POS={},STEPS=[],SI=0,SUM="",TABLE=null,drag=null,timer=null;
+function parseGraph(text,directed){var nodes=[],idx={},edges=[],weighted=false,lines=text.split(/[\n;]+/);
+ function node(nm){if(!(nm in idx)){idx[nm]=nodes.length;nodes.push(nm);}return idx[nm];}
+ lines.forEach(function(line){line=line.trim();if(!line||line[0]==="#")return;var m=line.match(/^(\w+)\s*(?:<->|->|--|-|,|\s)\s*(\w+)(?:\s*[,:\s]\s*(-?\d*\.?\d+))?$/);
+  if(m){var u=node(m[1]),v=node(m[2]),w=1;if(m[3]!==undefined){w=parseFloat(m[3]);weighted=true;}edges.push({u:u,v:v,w:w,i:edges.length});}
+  else if(/^\w+$/.test(line))node(line);else throw new UErr("I could not read the line '"+line+"'. Write each edge as two node names and an optional weight, for example  A B 4.");});
+ if(!nodes.length)throw new UErr("Type at least one edge, for example  A B 4.");if(nodes.length>40)throw new UErr("Use at most 40 nodes.");if(edges.length>200)throw new UErr("Use at most 200 edges.");
+ var adj=nodes.map(function(){return [];});edges.forEach(function(e){adj[e.u].push({to:e.v,w:e.w,e:e.i});if(!directed&&e.u!==e.v)adj[e.v].push({to:e.u,w:e.w,e:e.i});});
+ return {nodes:nodes,idx:idx,edges:edges,adj:adj,weighted:weighted,directed:directed};}
+function fw(w){return String(Math.round(w*1e6)/1e6).replace("-","−");}
+function lookup(nm,what){nm=nm.trim();if(!(nm in G.idx))throw new UErr("The "+what+" node '"+nm+"' is not in the graph. Nodes: "+G.nodes.join(", ")+".");return G.idx[nm];}
+/* ---- algorithms: each returns steps ---- */
+function snap(o){return o;}
+function dijkstra(s,t){var n=G.nodes.length,N=G.nodes,dist=[],prev=[],pe=[],done=[],i,steps=[];for(i=0;i<n;i++){dist.push(Infinity);prev.push(-1);pe.push(-1);done.push(false);}dist[s]=0;
+ function tree(){return pe.filter(function(e,k){return e>=0&&dist[k]<Infinity;});}
+ function push(text,cur,ex){steps.push({text:text,dist:dist.slice(),prev:prev.slice(),done:done.slice(),cur:cur,tree:tree(),path:ex||[],kind:"dij"});}
+ push("Start at "+N[s]+": its distance is 0; every other node is ∞ (unknown yet).",s);
+ for(;;){var u=-1,b=Infinity;for(i=0;i<n;i++)if(!done[i]&&dist[i]<b){b=dist[i];u=i;}if(u<0)break;done[u]=true;var ch=[];
+  G.adj[u].forEach(function(a){if(!done[a.to]&&dist[u]+a.w<dist[a.to]){ch.push(N[a.to]+": "+(dist[a.to]===Infinity?"∞":fw(dist[a.to]))+" → "+fw(dist[u]+a.w));dist[a.to]=dist[u]+a.w;prev[a.to]=u;pe[a.to]=a.e;}});
+  push("Visit "+N[u]+" (the closest unvisited node, distance "+fw(dist[u])+"). "+(ch.length?"Improved: "+ch.join(";  ")+".":"No neighbour gets a shorter route."),u);if(u===t)break;}
+ var path=[],pn=[];if(dist[t]<Infinity){var c=t;while(c!==s){path.push(pe[c]);pn.push(N[c]);c=prev[c];}pn.push(N[s]);pn.reverse();
+  push("Done. The shortest route from "+N[s]+" to "+N[t]+" is  "+pn.join(" → ")+"  with total length "+fw(dist[t])+".",t,path);SUM='<b class="f ans">'+esc(pn.join(" → "))+"</b><br>Shortest distance <b>"+fw(dist[t])+"</b> ("+(pn.length-1)+" edge"+(pn.length>2?"s":"")+")";}
+ else{push(N[t]+" cannot be reached from "+N[s]+" (no route exists).",t);SUM="<b>"+esc(N[t])+" is not reachable from "+esc(N[s])+".</b>";}
+ return steps;}
+function bellman(s,t){var n=G.nodes.length,N=G.nodes,dist=[],prev=[],pe=[],i,steps=[];for(i=0;i<n;i++){dist.push(Infinity);prev.push(-1);pe.push(-1);}dist[s]=0;
+ function push(text,ex){steps.push({text:text,dist:dist.slice(),prev:prev.slice(),done:dist.map(function(d){return d<Infinity;}),cur:-1,tree:pe.filter(function(e,k){return e>=0&&dist[k]<Infinity;}),path:ex||[],kind:"dij"});}
+ push("Negative weights are present, so Dijkstra's method is not safe. Using Bellman–Ford: relax every edge, repeat up to n − 1 = "+(n-1)+" times.");
+ for(var pass=1;pass<=n;pass++){var chg=[];G.edges.forEach(function(e){if(dist[e.u]<Infinity&&dist[e.u]+e.w<dist[e.v]){if(pass===n){chg.push("neg");}else{chg.push(N[e.v]+" → "+fw(dist[e.u]+e.w));}dist[e.v]=dist[e.u]+e.w;prev[e.v]=e.u;pe[e.v]=e.i;}});
+  if(pass===n&&chg.length){push("A negative cycle exists (distances can keep shrinking), so shortest paths are not defined.");SUM="<b>Negative cycle:</b> no shortest path exists.";return steps;}
+  push("Pass "+pass+": "+(chg.length?"improved "+chg.join(", ")+".":"nothing changed, so we can stop."));if(!chg.length)break;}
+ if(dist[t]<Infinity){var path=[],pn=[],c=t;while(c!==s){path.push(pe[c]);pn.push(N[c]);c=prev[c];}pn.push(N[s]);pn.reverse();push("Shortest route "+pn.join(" → ")+", total "+fw(dist[t])+".",path);SUM='<b class="f ans">'+esc(pn.join(" → "))+"</b><br>Shortest distance <b>"+fw(dist[t])+"</b>";}
+ else{push(N[t]+" cannot be reached.");SUM="<b>"+esc(N[t])+" is not reachable from "+esc(N[s])+".</b>";}return steps;}
+function kruskal(){var n=G.nodes.length,N=G.nodes,par=[],i,steps=[],acc=[],tot=0;for(i=0;i<n;i++)par.push(i);function f(x){while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;}
+ var order=G.edges.filter(function(e){return e.u!==e.v;}).sort(function(a,b){return a.w-b.w||a.i-b.i;});
+ steps.push({text:"Sort all edges from lightest to heaviest: "+order.map(function(e){return N[e.u]+N[e.v]+"("+fw(e.w)+")";}).join(", ")+". Then take each edge unless it makes a cycle.",tree:[],cur:-1,kind:"mst"});
+ order.forEach(function(e){if(acc.length>=n-1)return;var a=f(e.u),b=f(e.v);if(a!==b){par[a]=b;acc.push(e.i);tot+=e.w;steps.push({text:"Edge "+N[e.u]+"–"+N[e.v]+" (weight "+fw(e.w)+"): joins two separate groups, so ADD it. Total weight so far "+fw(tot)+".",tree:acc.slice(),cur:e.i,kind:"mst"});}
+  else steps.push({text:"Edge "+N[e.u]+"–"+N[e.v]+" (weight "+fw(e.w)+"): "+N[e.u]+" and "+N[e.v]+" are already connected, so adding it would make a cycle. SKIP.",tree:acc.slice(),cur:e.i,skip:true,kind:"mst"});});
+ var comps=acc.length===n-1;steps.push({text:comps?"Done: "+acc.length+" edges connect all "+n+" nodes. Minimum total weight = "+fw(tot)+".":"Done: the graph is not connected, so this is a spanning forest ("+acc.length+" edges, weight "+fw(tot)+").",tree:acc.slice(),cur:-1,kind:"mst"});
+ SUM='<b>Minimum spanning '+(comps?"tree":"forest")+"</b> with total weight <b>"+fw(tot)+"</b><br>Edges: "+esc(acc.map(function(i){var e=G.edges[i];return N[e.u]+"–"+N[e.v]+" ("+fw(e.w)+")";}).join(", "));return steps;}
+function prim(s){var n=G.nodes.length,N=G.nodes,inT=[],i,steps=[],acc=[],tot=0,cnt=1;for(i=0;i<n;i++)inT.push(false);inT[s]=true;
+ steps.push({text:"Start the tree at "+N[s]+". Repeatedly add the lightest edge that connects the tree to a new node.",tree:[],cur:-1,mark:inT.slice(),kind:"mst"});
+ while(cnt<n){var best=null;G.edges.forEach(function(e){if(e.u===e.v)return;if(inT[e.u]!==inT[e.v]&&(!best||e.w<best.w))best=e;});if(!best)break;var nw=inT[best.u]?best.v:best.u;inT[nw]=true;cnt++;acc.push(best.i);tot+=best.w;
+  steps.push({text:"Lightest edge leaving the tree: "+N[best.u]+"–"+N[best.v]+" (weight "+fw(best.w)+"). Add "+N[nw]+". Total weight "+fw(tot)+".",tree:acc.slice(),cur:best.i,mark:inT.slice(),kind:"mst"});}
+ var conn=cnt===n;steps.push({text:conn?"Done: all "+n+" nodes are in the tree. Minimum total weight = "+fw(tot)+".":"Done: the nodes reachable from "+N[s]+" are connected (weight "+fw(tot)+"); the graph has other separate pieces.",tree:acc.slice(),cur:-1,mark:inT.slice(),kind:"mst"});
+ SUM='<b>Minimum spanning '+(conn?"tree":"tree of "+N[s]+"'s piece")+"</b> (Prim, start "+esc(N[s])+") with total weight <b>"+fw(tot)+"</b><br>Edges: "+esc(acc.map(function(i){var e=G.edges[i];return N[e.u]+"–"+N[e.v]+" ("+fw(e.w)+")";}).join(", "));return steps;}
+function traverse(s,dfs){var n=G.nodes.length,N=G.nodes,seen=[],i,steps=[],order=[],tree=[],cont=[s];for(i=0;i<n;i++)seen.push(false);seen[s]=true;
+ steps.push({text:"Start at "+N[s]+".",order:[],tree:[],cur:-1,mark:seen.slice(),kind:"trav",open:cont.slice()});
+ var frontier=[{v:s,e:-1}];if(!dfs){seen[s]=true;}
+ if(dfs){var stack=[{v:s,e:-1}],vis=[];for(i=0;i<n;i++)vis.push(false);seen=vis;
+  while(stack.length){var it=stack.pop();if(seen[it.v])continue;seen[it.v]=true;order.push(N[it.v]);if(it.e>=0)tree.push(it.e);
+   var nb=G.adj[it.v].filter(function(a){return !seen[a.to];}).reverse();nb.forEach(function(a){stack.push({v:a.to,e:a.e});});
+   steps.push({text:"Visit "+N[it.v]+(it.e>=0?" (arrived along "+N[G.edges[it.e].u]+"–"+N[G.edges[it.e].v]+")":"")+". Go as deep as possible first; neighbours put on the stack: "+(nb.length?nb.slice().reverse().map(function(a){return N[a.to];}).join(", "):"none new")+".",order:order.slice(),tree:tree.slice(),cur:it.v,mark:seen.slice(),kind:"trav"});}}
+ else{var q=[s];seen=[];for(i=0;i<n;i++)seen.push(false);seen[s]=true;
+  while(q.length){var u=q.shift();order.push(N[u]);var found=[];G.adj[u].forEach(function(a){if(!seen[a.to]){seen[a.to]=true;q.push(a.to);tree.push(a.e);found.push(N[a.to]);}});
+   steps.push({text:"Visit "+N[u]+". Discover its new neighbours: "+(found.length?found.join(", "):"none")+". They join the end of the queue ("+(q.length?q.map(function(v){return N[v];}).join(", "):"empty")+").",order:order.slice(),tree:tree.slice(),cur:u,mark:seen.slice(),kind:"trav"});}}
+ var unreached=N.filter(function(_,k){return !seen[k];});steps.push({text:"Done. Visiting order: "+order.join(" → ")+(unreached.length?". Not reachable from the start: "+unreached.join(", ")+".":"."),order:order.slice(),tree:tree.slice(),cur:-1,mark:seen.slice(),kind:"trav"});
+ SUM="<b>"+(dfs?"Depth-first":"Breadth-first")+" order from "+esc(N[s])+":</b> <span class=\"f\">"+esc(order.join(" → "))+"</span>"+(unreached.length?"<br>Not reachable: "+esc(unreached.join(", ")):"");return steps;}
+/* ---- layout ---- */
+function layout(){var n=G.nodes.length,N=G.nodes,i,j,it,P=[];for(i=0;i<n;i++){var a=2*Math.PI*i/n-Math.PI/2;P.push([.5+.36*Math.cos(a)+((i%3)-1)*.004,.5+.36*Math.sin(a)+((i%2)-.5)*.004]);}
+ if(n>2){var k=Math.sqrt(1/n)*.75;for(it=0;it<260;it++){var t=.08*(1-it/260)+.002,D=P.map(function(){return [0,0];});
+  for(i=0;i<n;i++)for(j=i+1;j<n;j++){var dx=P[i][0]-P[j][0],dy=P[i][1]-P[j][1],d=Math.hypot(dx,dy)||1e-3,f=k*k/d;D[i][0]+=dx/d*f;D[i][1]+=dy/d*f;D[j][0]-=dx/d*f;D[j][1]-=dy/d*f;}
+  G.edges.forEach(function(e){if(e.u===e.v)return;var dx=P[e.u][0]-P[e.v][0],dy=P[e.u][1]-P[e.v][1],d=Math.hypot(dx,dy)||1e-3,f=d*d/k;D[e.u][0]-=dx/d*f;D[e.u][1]-=dy/d*f;D[e.v][0]+=dx/d*f;D[e.v][1]+=dy/d*f;});
+  for(i=0;i<n;i++){var l=Math.hypot(D[i][0],D[i][1])||1e-3,m=Math.min(l,t);P[i][0]+=D[i][0]/l*m;P[i][1]+=D[i][1]/l*m;}}
+  var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;P.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  P.forEach(function(p){p[0]=.1+.8*(p[0]-x0)/((x1-x0)||1);p[1]=.13+.74*(p[1]-y0)/((y1-y0)||1);});}
+ else if(n===2){P=[[.25,.5],[.75,.5]];}else P=[[.5,.5]];
+ POS={};N.forEach(function(nm,i){POS[nm]=P[i];});}
+/* ---- run ---- */
+function run(){stopPlay();var m=$("gm");m.textContent="";$("gout").hidden=true;
+ try{var oldNodes=G?G.nodes.join(","):"";G=parseGraph($("ge").value,$("gd").checked);var al=$("ga").value,s=lookup($("gs").value||G.nodes[0],"start"),t=al==="dij"?lookup($("gt").value,"end"):0;
+  if(G.nodes.join(",")!==oldNodes||!POS[G.nodes[0]])layout();else{G.nodes.forEach(function(nm){if(!POS[nm])POS[nm]=[.5,.5];});}
+  if(al==="dij"){var neg=G.edges.some(function(e){return e.w<0;});if(neg&&!G.directed)throw new UErr("A negative weight on an undirected edge makes a negative cycle. Tick 'directed edges' or use non-negative weights.");STEPS=neg?bellman(s,t):dijkstra(s,t);}
+  else if(al==="kru")STEPS=kruskal();else if(al==="pri")STEPS=prim(s);else STEPS=traverse(s,al==="dfs");
+  if((al==="kru"||al==="pri")&&G.directed)SUM+='<br><span class="note">Spanning trees ignore edge directions.</span>';
+  SI=STEPS.length-1;G.s=s;G.t=t;G.al=al;showG();}catch(e){m.textContent=errMsg(e);}}
+function props(){var n=G.nodes.length,m=G.edges.length,N=G.nodes,deg=N.map(function(){return 0;}),ind=N.map(function(){return 0;}),i;
+ G.edges.forEach(function(e){deg[e.u]++;if(e.u!==e.v)deg[e.v]++;else deg[e.u]++;ind[e.v]++;});
+ var comp=[],c=0;for(i=0;i<n;i++)comp.push(-1);var und=N.map(function(){return [];});G.edges.forEach(function(e){und[e.u].push(e.v);und[e.v].push(e.u);});
+ for(i=0;i<n;i++)if(comp[i]<0){var st=[i];comp[i]=c;while(st.length){var u=st.pop();und[u].forEach(function(v){if(comp[v]<0){comp[v]=c;st.push(v);}});}c++;}
+ var col=N.map(function(){return -1;}),bip=true;for(i=0;i<n;i++)if(col[i]<0){col[i]=0;var q=[i];while(q.length){var u=q.shift();und[u].forEach(function(v){if(col[v]<0){col[v]=1-col[u];q.push(v);}else if(col[v]===col[u])bip=false;});}}
+ var odd=deg.filter(function(d){return d%2;}).length,h='<div class="big"><div>Nodes<b>'+n+"</b></div><div>Edges<b>"+m+"</b></div><div>Pieces<b>"+c+"</b></div></div>";
+ h+='<table style="margin-top:8px"><tr><th>node</th>'+N.map(function(x){return '<th class="c">'+esc(x)+"</th>";}).join("")+"</tr><tr><td>"+(G.directed?"out-degree":"degree")+"</td>"+N.map(function(x,k){var d=G.directed?G.adj[k].length:deg[k];return '<td class="c">'+d+"</td>";}).join("")+"</tr>"+(G.directed?"<tr><td>in-degree</td>"+N.map(function(x,k){return '<td class="c">'+ind[k]+"</td>";}).join("")+"</tr>":"")+"</table>";
+ var f=[];f.push(c===1?"Connected: every node can be reached from every other (ignoring direction).":"Not connected: "+c+" separate pieces.");f.push(m>n-c?"Contains at least one cycle.":"No cycles: it is a "+(c===1?"tree":"forest")+".");f.push(bip?"Bipartite: the nodes can be split into two groups with every edge between the groups.":"Not bipartite (it has an odd cycle).");
+ if(!G.directed&&c===1)f.push(odd===0?"Euler circuit exists (every degree is even).":odd===2?"Euler path exists (exactly two odd-degree nodes).":"No Euler path ("+odd+" nodes have odd degree).");
+ f.push("Handshake check: the degrees add up to "+deg.reduce(function(a,b){return a+b;},0)+" = 2 × "+m+" edges.");
+ return h+'<ul style="margin:8px 0 0;padding-left:20px">'+f.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ul>";}
+function showG(){var h='<div class="card"><div class="res good">'+SUM+'</div></div><div class="card"><canvas id="gcv" style="touch-action:none"></canvas><p class="hint">Drag the circles to rearrange the picture.</p><div class="row"><button id="gprev" aria-label="Previous step">◀</button><input type="range" id="gsl" min="0" max="'+(STEPS.length-1)+'" value="'+SI+'" style="flex:1;min-width:100px" aria-label="Step"><button id="gnext" aria-label="Next step">▶</button><button class="go" id="gplay">▶ Play</button></div><div class="words" id="gtxt"></div><div id="gtab"></div></div><div class="card"><h2>About this graph</h2>'+props()+"</div>";
+ $("gout").innerHTML=h;$("gout").hidden=false;$("gsl").oninput=function(){stopPlay();SI=+this.value;drawG();};$("gprev").onclick=function(){stopPlay();SI=Math.max(0,SI-1);drawG();};$("gnext").onclick=function(){stopPlay();SI=Math.min(STEPS.length-1,SI+1);drawG();};
+ $("gplay").onclick=function(){if(timer){stopPlay();return;}SI=0;drawG();$("gplay").textContent="⏸ Pause";timer=setInterval(function(){if(SI>=STEPS.length-1){stopPlay();return;}SI++;drawG();},900);};
+ var cv=$("gcv");cv.addEventListener("pointerdown",function(e){var p=gpt(e),hit=hitNode(p);if(hit){drag=hit;try{cv.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();}});
+ cv.addEventListener("pointermove",function(e){if(!drag)return;var p=gpt(e),W=cv.clientWidth,H=parseFloat(cv.style.height);POS[drag]=[Math.max(.03,Math.min(.97,p[0]/W)),Math.max(.03,Math.min(.97,p[1]/H))];drawG();e.preventDefault();});
+ var up=function(){drag=null;};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);drawG();}
+function stopPlay(){if(timer){clearInterval(timer);timer=null;}var b=$("gplay");if(b)b.textContent="▶ Play";}
+function gpt(e){var r=$("gcv").getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+function hitNode(p){var cv=$("gcv"),W=cv.clientWidth,H=parseFloat(cv.style.height),best=null,bd=1e9;G.nodes.forEach(function(nm){var q=POS[nm],d=Math.hypot(q[0]*W-p[0],q[1]*H-p[1]);if(d<22&&d<bd){bd=d;best=nm;}});return best;}
+function drawG(){var cv=$("gcv");if(!cv||!G)return;var W=cv.clientWidth||320,H=Math.round(Math.min(440,Math.max(260,W*.95))),c=fitCv(cv,H),x=c.x,N=G.nodes,st=STEPS[SI],r=N.length>20?11:16,i;
+ $("gsl").value=SI;$("gtxt").innerHTML="<b>Step "+SI+" of "+(STEPS.length-1)+":</b> "+esc(st.text);
+ function P(k){var q=POS[N[k]];return [q[0]*W,q[1]*H];}
+ var pairs={};G.edges.forEach(function(e){var key=Math.min(e.u,e.v)+"_"+Math.max(e.u,e.v);(pairs[key]=pairs[key]||[]).push(e.i);});
+ var treeSet={},pathSet={};(st.tree||[]).forEach(function(k){treeSet[k]=1;});(st.path||[]).forEach(function(k){pathSet[k]=1;});
+ x.clearRect(0,0,W,H);x.lineCap="round";
+ G.edges.forEach(function(e){var a=P(e.u),b=P(e.v),lst=pairs[Math.min(e.u,e.v)+"_"+Math.max(e.u,e.v)],j=lst.indexOf(e.i),off=(j-(lst.length-1)/2)*34,col=css("--axis"),lw=2;
+  if(treeSet[e.i]){col=css("--c1");lw=4;}if(pathSet[e.i]){col=css("--red");lw=5;}if(st.cur===e.i&&st.kind==="mst"){col=st.skip?css("--red"):css("--c2");lw=4.5;}
+  x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;var cx,cy,mx,my;
+  if(e.u===e.v){x.beginPath();x.arc(a[0],a[1]-r-9,11,0,TAU);x.stroke();mx=a[0];my=a[1]-r-24;}
+  else{var dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,cc=Math.min(e.u,e.v)===e.u?1:-1,nx=-uy*cc,ny=ux*cc;cx=(a[0]+b[0])/2+nx*off;cy=(a[1]+b[1])/2+ny*off;
+   var sx=a[0]+ux*r,sy=a[1]+uy*r,ex=b[0]-ux*r,ey=b[1]-uy*r;if(off!==0){var t1=Math.atan2(cy-a[1],cx-a[0]),t2=Math.atan2(cy-b[1],cx-b[0]);sx=a[0]+Math.cos(t1)*r;sy=a[1]+Math.sin(t1)*r;ex=b[0]+Math.cos(t2)*r;ey=b[1]+Math.sin(t2)*r;}
+   x.beginPath();x.moveTo(sx,sy);if(off!==0)x.quadraticCurveTo(cx,cy,ex,ey);else x.lineTo(ex,ey);x.stroke();
+   if(G.directed){var ang=off!==0?Math.atan2(ey-cy,ex-cx):Math.atan2(ey-sy,ex-sx),hd=10;x.beginPath();x.moveTo(ex,ey);x.lineTo(ex-hd*Math.cos(ang-.4),ey-hd*Math.sin(ang-.4));x.lineTo(ex-hd*Math.cos(ang+.4),ey-hd*Math.sin(ang+.4));x.closePath();x.fill();}
+   mx=off!==0?(a[0]+2*cx+b[0])/4:(a[0]+b[0])/2;my=off!==0?(a[1]+2*cy+b[1])/4:(a[1]+b[1])/2;}
+  if(G.weighted){var tx=fw(e.w);x.font="bold 11.5px system-ui";var tw=x.measureText(tx).width;x.fillStyle=css("--card");x.globalAlpha=.9;x.fillRect(mx-tw/2-3,my-8,tw+6,16);x.globalAlpha=1;x.fillStyle=css("--ink");x.textAlign="center";x.textBaseline="middle";x.fillText(tx,mx,my);}});
+ N.forEach(function(nm,k){var p=P(k),fill=css("--card"),ring=css("--ink"),lw=2;
+  if(st.done&&st.done[k]){fill="rgba(30,132,73,.25)";}if(st.mark&&st.mark[k]){fill="rgba(30,132,73,.25)";}if(st.cur===k){fill="rgba(230,126,34,.55)";}
+  if(k===G.s&&(G.al==="dij"||G.al==="pri"||G.al==="bfs"||G.al==="dfs")){ring=css("--grn");lw=4;}if(G.al==="dij"&&k===G.t){ring=css("--red");lw=4;}
+  x.beginPath();x.arc(p[0],p[1],r,0,TAU);x.fillStyle=css("--card");x.fill();x.fillStyle=fill;x.fill();x.strokeStyle=ring;x.lineWidth=lw;x.stroke();
+  x.fillStyle=css("--ink");x.font="bold "+(r>12?13:10)+"px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillText(nm.length>3?nm.slice(0,3)+"…":nm,p[0],p[1]);
+  if(st.dist){var d=st.dist[k];x.font="bold 11px system-ui";x.fillStyle=css("--red");x.fillText(d===Infinity?"∞":fw(d),p[0],p[1]-r-9);}});
+ var tb="";if(st.dist){tb='<div class="tw" style="margin-top:8px"><table><tr><th>node</th><th>distance</th><th>came from</th><th>status</th></tr>'+N.map(function(nm,k){return "<tr"+(st.cur===k?' class="hl"':"")+"><td>"+esc(nm)+'</td><td class="n">'+(st.dist[k]===Infinity?"∞":fw(st.dist[k]))+'</td><td class="n">'+(st.prev[k]>=0?esc(N[st.prev[k]]):"—")+'</td><td class="n">'+(st.done[k]?(st.cur===k?"visiting":"final/visited"):"")+"</td></tr>";}).join("")+"</table></div>";}
+ else if(st.kind==="mst"){tb='<p class="note">Teal = edges chosen so far'+(st.skip?"; red = edge just rejected (would make a cycle)":"; orange = edge just considered")+".</p>";}
+ else if(st.order){tb='<p class="note"><b>Order so far:</b> '+esc(st.order.join(" → ")||"—")+". Teal edges form the search tree.</p>";}
+ $("gtab").innerHTML=tb;}
+$("ggo").onclick=run;$("glay").onclick=function(){if(!G)return;layout();drawG();};$("gd").onchange=run;
+hooks.r4=drawG;var prevStop=hooks.stop;hooks.stop=function(){if(prevStop)prevStop();stopPlay();};
+run();
+})();
+/* ================= 5. SEQUENCES ================= */
+(function(){
+subNav(["ss1","ss2","ss3"],function(i){["sq1","sq2","sq3"].forEach(function(id,j){show(id,i===j);});redr();});
+function redr(){drawFib();drawRec();drawIter();}
+function bigIn(id,name){var t=$(id).value.trim();if(!/^-?\d+$/.test(t))throw new UErr(name+" must be a whole number.");if(t.length>60)throw new UErr(name+" is too long.");return BigInt(t);}
+function isqrt(n){if(n<2n)return n;var x=BigInt(Math.floor(Math.sqrt(Number(n))));if(x<1n)x=1n;for(var i=0;i<200;i++){var y=(x+n/x)/2n;if(y===x||y===x+1n&&y*y>n)break;x=y;}while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x;}
+/* ---- Fibonacci ---- */
+var FIB=null,PHI=(1+Math.sqrt(5))/2;
+function run1(){var m=$("fm");m.textContent="";$("fout").innerHTML="";FIB=null;
+ try{var a0=bigIn("fa0","F₀"),a1=bigIn("fa1","F₁"),N=intIn("fan","terms",200,2),nn=intIn("ffn","n",20000,0),chk=$("ffc").value.trim();
+  var t=[a0,a1],i;for(i=2;i<=Math.max(N,nn)+2;i++)t.push(t[i-1]+t[i-2]);
+  var std=a0===0n&&a1===1n,h='<div class="res good"><b>Rule:</b> each term is the sum of the two before it:  F<sub>n</sub> = F<sub>n−1</sub> + F<sub>n−2</sub>,  starting F₀ = '+a0+", F₁ = "+a1+".<br><span class=\"f\">"+t.slice(0,Math.min(N,16)).map(String).join(", ")+(N>16?", …":"")+"</span></div>";
+  var rows=[];for(i=0;i<N;i++){rows.push([i,esc(bigStr(t[i])),i>0&&t[i-1]!==0n?(Number(t[i])/Number(t[i-1])).toFixed(8):"—"]);}
+  h+="<h3>Terms and the ratio Fₙ / Fₙ₋₁</h3>"+table(["n","Fₙ","Fₙ / Fₙ₋₁"],rows)+'<div class="words"><b>The golden ratio:</b> the ratio of neighbouring terms settles down to φ = (1 + √5)/2 ≈ 1.6180339887, whatever (positive) starting values you choose.</div>';
+  h+='<div class="card" style="padding:8px;margin-top:10px"><canvas id="fcv" class="noTouch"></canvas></div><p class="hint">The ratio Fₙ / Fₙ₋₁ (teal) closes in on φ (orange dashed line).</p>';
+  var psi=(1-Math.sqrt(5))/2,A=(Number(a1)-Number(a0)*psi)/(PHI-psi),B=Number(a0)-A;
+  h+='<div class="res"><b>Closed form (Binet):</b> F<sub>n</sub> = A·φⁿ + B·ψⁿ with φ = '+PHI.toFixed(6)+', ψ = '+psi.toFixed(6)+', A = '+A.toFixed(6)+", B = "+B.toFixed(6)+(std?"  (for the classic sequence, F<sub>n</sub> = (φⁿ − ψⁿ)/√5)":"")+".</div>";
+  h+='<div class="res good"><b>F('+nn+') = </b><span class="f" style="overflow-wrap:anywhere">'+esc(bigStr(t[nn]))+"</span>"+(nn>40?'<br><span class="note">Digits: '+t[nn].toString().length+"</span>":"")+"</div>";
+  if(std&&nn>=2){var s5=0n,k;for(k=0;k<=nn;k++)s5+=t[k];h+='<div class="res"><b>Identities for the classic sequence at n = '+nn+':</b><br>Sum F₀ + … + F<sub>n</sub> = F<sub>n+2</sub> − 1: '+(s5===t[nn+2]-1n?"✓":"✗")+"<br>Cassini: F<sub>n−1</sub>·F<sub>n+1</sub> − F<sub>n</sub>² = (−1)<sup>n</sup>: "+(t[nn-1]*t[nn+1]-t[nn]*t[nn]===(nn%2?-1n:1n)?"✓":"✗")+"</div>";}
+  if(/^\d+$/.test(chk)&&chk.length<=40){var X=BigInt(chk),a=5n*X*X+4n,b=5n*X*X-4n,ra=isqrt(a),rb=isqrt(b),isF=ra*ra===a||rb*rb===b;h+='<div class="res '+(isF?"good":"warn")+'"><b>'+esc(chk)+"</b> "+(isF?"<b>is</b> a Fibonacci number":"is <b>not</b> a Fibonacci number")+" (test: 5n² + 4 or 5n² − 4 is a perfect square, for the classic sequence).</div>";}
+  else if(chk)h+='<div class="res warn">Type a whole number (up to 40 digits) to test it.</div>';
+  FIB={t:t,N:N,std:std};$("fout").innerHTML=h;
+  if(std&&N>=3){$("fout").insertAdjacentHTML("beforeend",'<h3>Fibonacci squares</h3><div class="card" style="padding:8px"><canvas id="fsq" class="noTouch"></canvas></div><p class="hint">Squares with sides 1, 1, 2, 3, 5, 8, … fit together into a rectangle that gets closer and closer to the golden ratio.</p>');}
+  drawFib();}catch(e){m.textContent=errMsg(e);}}
+function drawFib(){if(!FIB)return;var cv=$("fcv");if(cv){var c=fitCv(cv,200),x=c.x,N=FIB.N,t=FIB.t,pts=[],i,L=40,R=10,T=12,B=24;for(i=1;i<N;i++)if(t[i-1]!==0n)pts.push([i,Number(t[i])/Number(t[i-1])]);
+  if(pts.length>1){var ys=pts.map(function(p){return p[1];}).concat([PHI]),lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys),sp=(hi-lo)||1,y0=lo-sp*.12,y1=hi+sp*.12;if(Math.max(Math.abs(y0),Math.abs(y1))>1e6){x.fillText("(values too large to draw)",20,50);return;}
+   var X=function(v){return L+(v-1)/(N-2||1)*(c.w-L-R);},Y=function(v){return T+(y1-v)/(y1-y0)*(c.h-T-B);};x.font="10.5px system-ui";x.textAlign="right";x.textBaseline="middle";x.fillStyle=css("--mut");
+   var ss=sp/4,k;for(k=Math.ceil(y0/ss);k*ss<=y1;k++){x.strokeStyle=css("--grid");x.beginPath();x.moveTo(L,Y(k*ss));x.lineTo(c.w-R,Y(k*ss));x.stroke();x.fillText((k*ss).toFixed(3),L-4,Y(k*ss));}
+   x.textAlign="center";x.textBaseline="top";for(i=1;i<N;i+=Math.max(1,Math.round(N/8)))x.fillText(i,X(i),c.h-B+5);
+   x.setLineDash([6,4]);x.strokeStyle=css("--c2");x.lineWidth=2;x.beginPath();x.moveTo(L,Y(PHI));x.lineTo(c.w-R,Y(PHI));x.stroke();x.setLineDash([]);
+   x.strokeStyle=css("--c1");x.lineWidth=2.5;x.beginPath();pts.forEach(function(p,j){if(j===0)x.moveTo(X(p[0]),Y(p[1]));else x.lineTo(X(p[0]),Y(p[1]));});x.stroke();pts.forEach(function(p){x.fillStyle=css("--c1");x.beginPath();x.arc(X(p[0]),Y(p[1]),3.5,0,TAU);x.fill();});}}
+ var sq=$("fsq");if(sq){var K=Math.min(11,FIB.N),s=[1,1],j;for(j=2;j<K;j++)s.push(s[j-1]+s[j-2]);var rects=[[0,0,1,1],[1,0,1,1]],bx0=0,bx1=2,by0=0,by1=1;
+  for(j=2;j<K;j++){var side=s[j],d=(j-2)%4,r;if(d===0){r=[bx0,by1,side,side];by1+=side;}else if(d===1){r=[bx0-side,by0,side,side];bx0-=side;}else if(d===2){r=[bx0,by0-side,side,side];by0-=side;}else{r=[bx1,by0,side,side];bx1+=side;}rects.push(r);}
+  var Wd=bx1-bx0,Ht=by1-by0,w=sq.clientWidth||300,h=Math.min(320,Math.max(160,w*Ht/Wd)),c2=fitCv(sq,h),x2=c2.x,sc=Math.min((w-16)/Wd,(h-16)/Ht),ox=(w-Wd*sc)/2-bx0*sc,oy=(h+Ht*sc)/2+by0*sc;
+  var pal=["#2f7fc1","#d0392b","#1e8449","#e67e22","#8e44ad","#16a085","#c0392b","#2980b9","#27ae60","#d35400","#7f8c8d"];
+  rects.forEach(function(r,k){var px=ox+r[0]*sc,py=oy-(r[1]+r[3])*sc,sz=r[2]*sc;x2.fillStyle=pal[k%pal.length]+"55";x2.fillRect(px,py,sz,sz);x2.strokeStyle=pal[k%pal.length];x2.lineWidth=2;x2.strokeRect(px,py,sz,sz);if(sz>14){x2.fillStyle=css("--ink");x2.font="bold "+Math.min(18,sz*.5)+"px system-ui";x2.textAlign="center";x2.textBaseline="middle";x2.fillText(s[k],px+sz/2,py+sz/2);}});}}
+$("fgo").onclick=run1;$("flu").onclick=function(){$("fa0").value="2";$("fa1").value="1";run1();};["fa0","fa1","fan","ffn","ffc"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")run1();};});
+/* ---- linear recurrences ---- */
+var RX=[["Fibonacci  aₙ = aₙ₋₁ + aₙ₋₂",[2,"1","1","0","0","0","1","","15"]],["Lucas numbers",[2,"1","1","0","2","1","","","15"]],["Pell numbers  aₙ = 2aₙ₋₁ + aₙ₋₂",[2,"2","1","0","0","1","","","15"]],["Jacobsthal  aₙ = aₙ₋₁ + 2aₙ₋₂",[2,"1","2","0","0","1","","","15"]],["Tower of Hanoi  aₙ = 2aₙ₋₁ + 1",[1,"2","","1","0","","","","12"]],["Geometric  aₙ = 3aₙ₋₁",[1,"3","","0","2","","","","10"]],["Savings  aₙ = 1.05aₙ₋₁ + 100",[1,"1.05","","100","1000","","","","20"]],["Repeated root  aₙ = 4aₙ₋₁ − 4aₙ₋₂",[2,"4","-4","0","1","3","","","12"]],["Oscillating  aₙ = aₙ₋₁ − aₙ₋₂",[2,"1","-1","0","1","2","","","15"]],["Tribonacci",[3,"1","1","1","0","0","1","","15"]],["aₙ = 3aₙ₋₁ − 2",[1,"3","","-2","2","","","","12"]]];
+fillSel("rx",RX);
+function recUI(){var k=+$("rk").value;show("rc2w",k>=2);show("rc3w",k>=3);show("ri1w",k>=2);show("ri2w",k>=3);}
+$("rk").onchange=function(){recUI();};recUI();
+$("rx").onchange=function(){var i=$("rx").value;if(i==="")return;var e=RX[+i][1];$("rk").value=e[0];recUI();$("rc1").value=e[1];$("rc2").value=e[2]||"0";$("rc3").value="0";if(e[0]===3){$("rc1").value="1";$("rc2").value="1";$("rc3").value="1";}$("rd").value=e[3];$("ri0").value=e[4];$("ri1").value=e[5]||"0";$("ri2").value=e[6]||"0";$("rn").value=e[8];$("rx").value="";run2();};
+var REC=null;
+function polyRootsS(co){/* co: highest degree first, monic */var n=co.length-1,i,j,r=[];for(i=0;i<n;i++){var ang=2*Math.PI*i/n+.4,rad=1+Math.max.apply(null,co.slice(1).map(Math.abs));r.push([rad*Math.cos(ang),rad*Math.sin(ang)]);}
+ function cm(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];}function cd(a,b){var d=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];}
+ for(var it=0;it<500;it++){var mx=0;for(i=0;i<n;i++){var z=r[i],pv=[co[0],0];for(j=1;j<=n;j++){pv=cm(pv,z);pv[0]+=co[j];}var den=[1,0];for(j=0;j<n;j++)if(j!==i)den=cm(den,[z[0]-r[j][0],z[1]-r[j][1]]);var dl=cd(pv,den);r[i]=[z[0]-dl[0],z[1]-dl[1]];mx=Math.max(mx,Math.hypot(dl[0],dl[1]));}if(mx<1e-14)break;}
+ return r.map(function(z){return [Math.abs(z[0])<1e-9?0:z[0],Math.abs(z[1])<1e-6?0:z[1]];});}
+function solveLin(M,b){var n=b.length,i,j,k;M=M.map(function(r,i){return r.concat([b[i]]);});for(i=0;i<n;i++){var p=i;for(j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;if(Math.abs(M[p][i])<1e-12)return null;var t=M[i];M[i]=M[p];M[p]=t;for(j=0;j<n;j++)if(j!==i){var f=M[j][i]/M[i][i];for(k=i;k<=n;k++)M[j][k]-=f*M[i][k];}}return M.map(function(r,i){return r[n]/r[i];});}
+function g6(v){if(Math.abs(v)<1e-10)return "0";return parseFloat(v.toPrecision(7)).toString().replace("-","−");}
+function run2(){var m=$("rm");m.textContent="";$("rout").innerHTML="";REC=null;
+ try{var k=+$("rk").value,c=[],a=[],d=numIn("rd","d"),N=intIn("rn","terms",60,2),i;for(i=1;i<=k;i++)c.push(numIn("rc"+i,"c"+i));for(i=0;i<k;i++)a.push(numIn("ri"+i,"a"+i));
+  if(Math.abs(c[k-1])<1e-15)throw new UErr("c"+(k>1?k:"")+" (the coefficient of the oldest term) must not be 0; otherwise the order is lower.");
+  var allInt=c.concat(a,[d]).every(Number.isInteger),t,j;
+  if(allInt){t=a.map(function(v){return BigInt(v);});for(i=k;i<N;i++){var s=BigInt(d);for(j=0;j<k;j++)s+=BigInt(c[j])*t[i-1-j];t.push(s);}}
+  else{t=a.slice();for(i=k;i<N;i++){var s2=d;for(j=0;j<k;j++)s2+=c[j]*t[i-1-j];t.push(s2);}}
+  var tn=t.map(Number),h="",rec="aₙ = "+c.map(function(v,j){return (j?(v<0?" − ":" + "):(v<0?"−":""))+(Math.abs(Math.abs(v)-1)<1e-12?"":g6(Math.abs(v))+"·")+"aₙ₋"+(j+1);}).join("")+(d!==0?(d<0?" − ":" + ")+g6(Math.abs(d)):"");
+  h+='<div class="res good"><b>'+rec+"</b>, with "+a.map(function(v,j){return "a"+j+" = "+g6(v);}).join(", ")+'<br><span class="f" style="overflow-wrap:anywhere">'+t.slice(0,12).map(function(v){return typeof v==="bigint"?bigStr(v):g6(v);}).join(", ")+(N>12?", …":"")+"</span></div>";
+  var ch="r"+sup(k)+c.map(function(v,j){return (-v<0?" − ":" + ")+(Math.abs(v)===1&&k-1-j>0?"":g6(Math.abs(v)))+(k-1-j>0?"r"+(k-1-j>1?sup(k-1-j):""):"");}).join("")+" = 0";
+  var co=[1].concat(c.map(function(v){return -v;})),roots=polyRootsS(co);
+  h+='<div class="res"><b>Characteristic equation</b> (try aₙ = rⁿ in the homogeneous part): <span class="f">'+esc(ch)+'</span><br>Roots: <span class="f">'+roots.map(function(z){return Math.abs(z[1])<1e-9?g6(z[0]):g6(z[0])+(z[1]<0?" − ":" + ")+g6(Math.abs(z[1]))+"i";}).join(",  ")+"</span></div>";
+  /* closed form */
+  var sumc=c.reduce(function(x,y){return x+y;},0),K=null,cf="",ok=false,steps=[];
+  if(d!==0){if(Math.abs(1-sumc)>1e-12){K=d/(1-sumc);steps.push("Constant part: try aₙ = K. Then K = "+g6(sumc)+"K + "+g6(d)+", so K = "+g6(d)+" / (1 − "+g6(sumc)+") = "+g6(K)+".");}else steps.push("Because r = 1 is a root, a constant particular solution does not exist; the solution contains an extra factor n (not shown in closed form here).");}
+  var real=roots.every(function(z){return Math.abs(z[1])<1e-6;}),rr=roots.map(function(z){return z[0];}).sort(function(x,y){return x-y;}),distinct=true;for(i=1;i<rr.length;i++)if(Math.abs(rr[i]-rr[i-1])<1e-5)distinct=false;
+  function pw(r,n){return Math.pow(r,n);}
+  var Kv=K===null?0:K,solvable=!(d!==0&&K===null),fn=null;
+  if(solvable&&real&&distinct){var M=[],bb=[];for(i=0;i<k;i++){M.push(rr.map(function(r){return pw(r,i);}));bb.push(a[i]-Kv);}var sol=solveLin(M,bb);if(sol){cf="aₙ = "+(K!==null?g6(K)+" + ":"")+sol.map(function(v,j){return g6(v)+"·("+g6(rr[j])+")ⁿ";}).join(" + ");fn=function(n){var s=Kv;for(var j=0;j<k;j++)s+=sol[j]*pw(rr[j],n);return s;};steps.push("Distinct real roots r₁ … r"+(k>1?k:"")+" give aₙ = K + A₁r₁ⁿ + … ; the constants come from the starting values.");}}
+  else if(solvable&&k===2&&real&&!distinct){var r0=(rr[0]+rr[1])/2,sol2=solveLin([[1,0],[r0,r0]],[a[0]-Kv,a[1]-Kv]);if(sol2){cf="aₙ = "+(K!==null?g6(K)+" + ":"")+"("+g6(sol2[0])+" + "+g6(sol2[1])+"n)·("+g6(r0)+")ⁿ";fn=function(n){return Kv+(sol2[0]+sol2[1]*n)*pw(r0,n);};steps.push("A repeated root r gives aₙ = K + (A + B·n)·rⁿ.");}}
+  else if(solvable&&k===2&&!real){var z=roots.filter(function(z){return z[1]>0;})[0],rho=Math.hypot(z[0],z[1]),th=Math.atan2(z[1],z[0]),sol3=solveLin([[1,0],[rho*Math.cos(th),rho*Math.sin(th)]],[a[0]-Kv,a[1]-Kv]);if(sol3){cf="aₙ = "+(K!==null?g6(K)+" + ":"")+g6(rho)+"ⁿ·("+g6(sol3[0])+"·cos("+g6(th*180/Math.PI)+"°·n) + "+g6(sol3[1])+"·sin("+g6(th*180/Math.PI)+"°·n))";fn=function(n){return Kv+pw(rho,n)*(sol3[0]*Math.cos(th*n)+sol3[1]*Math.sin(th*n));};steps.push("Complex roots ρ(cos θ ± i sin θ) give an oscillating solution: aₙ = K + ρⁿ(A cos nθ + B sin nθ). Here ρ = "+g6(rho)+" and θ = "+g6(th*180/Math.PI)+"°.");}}
+  if(k===1){var cc=c[0];if(Math.abs(cc-1)<1e-12){cf="aₙ = "+g6(a[0])+(d>=0?" + ":" − ")+g6(Math.abs(d))+"·n";fn=function(n){return a[0]+d*n;};steps.push("Here c₁ = 1: every step adds the constant d, so aₙ = a₀ + d·n (an arithmetic sequence).");}
+   else{var Kk=d/(1-cc);cf="aₙ = "+g6(Kk)+" + ("+g6(a[0]-Kk)+")·"+g6(cc)+"ⁿ";fn=function(n){return Kk+(a[0]-Kk)*pw(cc,n);};steps.push("Fixed point K = d/(1 − c₁) = "+g6(Kk)+". The distance from K gets multiplied by c₁ each step: aₙ − K = (a₀ − K)·c₁ⁿ.");}}
+  if(fn){var maxErr=0;for(i=0;i<Math.min(N,12);i++){var rel=Math.abs(fn(i)-tn[i])/(1+Math.abs(tn[i]));if(rel>maxErr)maxErr=rel;}
+   h+='<h3>Closed form</h3><ol class="steps">'+steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+'</ol><div class="res good"><span class="f ans" style="overflow-wrap:anywhere">'+esc(cf)+"</span><br><span class=\"note\">Check against the recursion for the first terms: "+(maxErr<1e-8?"✓ they agree.":"difference "+maxErr.toExponential(2)+".")+"</span></div>";}
+  else h+='<div class="words">No closed form is shown for this case (repeated or complex roots of higher order). The roots above still tell you how the sequence behaves.</div>';
+  var mr=Math.max.apply(null,roots.map(function(z){return Math.hypot(z[0],z[1]);}));
+  h+='<div class="words"><b>Long-run behaviour:</b> the largest root has size '+g6(mr)+(mr>1+1e-9?", so the terms grow without bound (about "+g6(mr)+" times bigger each step).":mr<1-1e-9?", so the terms shrink towards "+(K!==null?g6(K):"0")+".":", so the terms neither grow nor shrink in size"+(K!==null?"; they hover around the constant part":"")+".")+"</div>";
+  h+='<div class="card" style="padding:8px;margin-top:10px"><canvas id="rcv" class="noTouch"></canvas></div>';
+  var rows=t.map(function(v,i){return [i,esc(typeof v==="bigint"?bigStr(v):g6(v))];});h+="<h3>Terms</h3>"+table(["n","aₙ"],rows);
+  REC={tn:tn,N:N};$("rout").innerHTML=h;drawRec();}catch(e){m.textContent=errMsg(e);}}
+function drawRec(){var cv=$("rcv");if(!cv||!REC)return;var c=fitCv(cv,220),x=c.x,tn=REC.tn,N=REC.N,lg=$("rlog").checked,L=46,R=10,T=12,B=24,i,vals=tn.map(function(v){return lg?(Math.abs(v)>0?Math.log10(Math.abs(v)):NaN):v;}),fin=vals.filter(isFinite);
+ if(!fin.length)return;var lo=Math.min.apply(null,fin),hi=Math.max.apply(null,fin);if(lo>0&&!lg)lo=Math.min(lo,0);var sp=(hi-lo)||1,y0=lo-sp*.1,y1=hi+sp*.1;
+ function X(n){return L+n/(N-1)*(c.w-L-R);}function Y(v){return T+(y1-v)/(y1-y0)*(c.h-T-B);}
+ x.font="10.5px system-ui";x.textAlign="right";x.textBaseline="middle";var st=sp/4,k;for(k=Math.ceil(y0/st);k*st<=y1;k++){var yy=k*st;x.strokeStyle=css("--grid");x.beginPath();x.moveTo(L,Y(yy));x.lineTo(c.w-R,Y(yy));x.stroke();x.fillStyle=css("--mut");x.fillText(lg?"10^"+yy.toFixed(1):(Math.abs(yy)>=1e5?yy.toExponential(1):parseFloat(yy.toPrecision(4)).toString()),L-4,Y(yy));}
+ x.textAlign="center";x.textBaseline="top";for(i=0;i<N;i+=Math.max(1,Math.round(N/8)))x.fillText(i,X(i),c.h-B+5);if(!lg&&y0<0&&y1>0){x.strokeStyle=css("--axis");x.lineWidth=1.5;x.beginPath();x.moveTo(L,Y(0));x.lineTo(c.w-R,Y(0));x.stroke();}
+ x.strokeStyle=css("--c1");x.lineWidth=1.5;x.beginPath();var st2=false;vals.forEach(function(v,n){if(!isFinite(v)){st2=false;return;}if(!st2){x.moveTo(X(n),Y(v));st2=true;}else x.lineTo(X(n),Y(v));});x.stroke();
+ vals.forEach(function(v,n){if(isFinite(v)){x.fillStyle=css("--c1");x.beginPath();x.arc(X(n),Y(v),3.2,0,TAU);x.fill();}});}
+$("rgo").onclick=run2;$("rlog").onchange=drawRec;["rc1","rc2","rc3","rd","ri0","ri1","ri2","rn"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")run2();};});
+/* ---- iteration / cobweb ---- */
+var IX=[["Logistic r = 2.8 (settles)",["2.8*a*(1-a)","0.2","40"]],["Logistic r = 3.2 (2-cycle)",["3.2*a*(1-a)","0.2","40"]],["Logistic r = 3.5 (4-cycle)",["3.5*a*(1-a)","0.2","50"]],["Logistic r = 3.9 (chaos)",["3.9*a*(1-a)","0.2","60"]],["Newton's method for √2",["(a+2/a)/2","1","8"]],["cos(a): converges to 0.739…",["cos(a)","0.5","30"]],["Doubling plus one: aₙ₊₁ = 2a + 1",["2*a+1","0","10"]],["Halving plus one: aₙ₊₁ = a/2 + 1",["a/2+1","10","25"]],["Sine: aₙ₊₁ = sin(a)",["sin(a)","2","40"]]];
+fillSel("ix",IX);$("ix").onchange=function(){var i=$("ix").value;if(i==="")return;var e=IX[+i][1];$("if").value=e[0];$("ia0").value=e[1];$("in").value=e[2];$("ix").value="";run3();};
+var IT=null;
+function run3(){var m=$("im");m.textContent="";$("iout").innerHTML="";IT=null;
+ try{var ast=parseV($("if").value,"a",[]),f=function(a){return evalN(ast,a);},a0=numIn("ia0","a₀"),N=intIn("in","terms",300,2),t=[a0],i;VARX="a";var fs=str(simp(ast));VARX="x";
+  if(!isFinite(f(a0)))throw new UErr("f(a₀) is not defined for that starting value.");
+  for(i=1;i<N;i++){var v=f(t[i-1]);if(!isFinite(v)||Math.abs(v)>1e12){t.push(v);break;}t.push(v);}
+  var last=t.filter(isFinite).slice(-1)[0],h='<div class="res good"><b>aₙ₊₁ = '+esc($("if").value.replace(/\ba\b/g,"aₙ"))+"</b>, a₀ = "+dec(a0,6)+'<br><span class="f">'+t.slice(0,10).map(function(v){return dec(v,6);}).join(", ")+(t.length>10?", …":"")+"</span></div>";
+  var lo=Math.min.apply(null,t.filter(isFinite).concat([0])),hi=Math.max.apply(null,t.filter(isFinite).concat([0])),pad=((hi-lo)||1)*.1;lo-=pad;hi+=pad;if(hi-lo>1e6){lo=-10;hi=10;}
+  var fp=[],S=500,pv=null,k;for(k=0;k<=S;k++){var xx=lo+(hi-lo)*k/S,g=f(xx)-xx;if(pv!==null&&isFinite(g)&&isFinite(pv.g)&&pv.g*g<=0&&Math.abs(g-pv.g)<(hi-lo)){var l=pv.x,r=xx,j;for(j=0;j<60;j++){var md=(l+r)/2,gm=f(md)-md;if((f(l)-l)*gm<=0)r=md;else l=md;}var root=(l+r)/2;if(!fp.some(function(q){return Math.abs(q-root)<1e-6;})&&Math.abs(f(root)-root)<1e-6*(1+Math.abs(root)))fp.push(root);}pv={x:xx,g:g};}
+  h+='<h3>Fixed points</h3>';if(fp.length){h+='<table><tr><th>a*</th><th>|f′(a*)|</th><th>behaviour</th></tr>'+fp.slice(0,8).map(function(q){var e=1e-6,d=Math.abs((f(q+e)-f(q-e))/(2*e)),b=d<1-1e-6?"attracting (nearby values are pulled in)":d>1+1e-6?"repelling (nearby values move away)":"neutral (slope of size 1)";return '<tr><td class="n">'+dec(Math.abs(q)<1e-9?0:q,7)+'</td><td class="n">'+dec(d,5)+"</td><td>"+b+"</td></tr>";}).join("")+"</table><p class=\"note\">A fixed point is a value a* with f(a*) = a*: if you start there, you stay. It attracts when the slope of f there has size less than 1.</p>";}
+  else h+='<p class="note">No fixed point was found in the plotted range.</p>';
+  var tail=t.slice(-8).filter(isFinite),spread=tail.length?Math.max.apply(null,tail)-Math.min.apply(null,tail):NaN,verdict=!isFinite(last)||Math.abs(last)>1e11?"The terms blow up (diverge).":spread<1e-6*(1+Math.abs(last))?"The terms settle to the value "+dec(last,8)+" (converge).":"The terms keep moving: a cycle or chaotic behaviour.";
+  h+='<div class="words"><b>What happens:</b> '+verdict+'</div><div class="card" style="padding:8px;margin-top:10px"><canvas id="icv" class="noTouch"></canvas></div><p class="hint">Cobweb diagram: start on the horizontal axis at a₀, go up to the curve y = f(a), across to the line y = a, and repeat. Where the web spirals in, the sequence converges.</p><div class="card" style="padding:8px"><canvas id="itc" class="noTouch"></canvas></div><p class="hint">The same terms plotted against n.</p>';
+  h+="<h3>Terms</h3>"+table(["n","aₙ"],t.slice(0,40).map(function(v,i){return [i,dec(v,9)];}));
+  IT={f:f,t:t,lo:lo,hi:hi};$("iout").innerHTML=h;drawIter();}catch(e){m.textContent=errMsg(e);}}
+function drawIter(){var P=IT,cv=$("icv");if(!P||!cv)return;var c=fitCv(cv,Math.min(360,Math.max(240,(cv.clientWidth||300)*.9))),x=c.x,L=40,R=12,T=12,B=26,lo=P.lo,hi=P.hi,f=P.f,t=P.t.filter(isFinite);
+ function X(v){return L+(v-lo)/(hi-lo)*(c.w-L-R);}function Y(v){return T+(hi-v)/(hi-lo)*(c.h-T-B);}
+ var st=(hi-lo)/5,k;x.font="10.5px system-ui";for(k=Math.ceil(lo/st);k*st<=hi;k++){var v=k*st;x.strokeStyle=css("--grid");x.lineWidth=1;x.beginPath();x.moveTo(X(v),T);x.lineTo(X(v),c.h-B);x.moveTo(L,Y(v));x.lineTo(c.w-R,Y(v));x.stroke();x.fillStyle=css("--mut");x.textAlign="center";x.textBaseline="top";x.fillText(dec(v,3),X(v),c.h-B+5);x.textAlign="right";x.textBaseline="middle";x.fillText(dec(v,3),L-4,Y(v));}
+ x.save();x.beginPath();x.rect(L,T,c.w-L-R,c.h-T-B);x.clip();
+ x.strokeStyle=css("--axis");x.lineWidth=2;x.beginPath();x.moveTo(X(lo),Y(lo));x.lineTo(X(hi),Y(hi));x.stroke();
+ x.strokeStyle=css("--c1");x.lineWidth=3;x.beginPath();var s=false,N=300,i;for(i=0;i<=N;i++){var xx=lo+(hi-lo)*i/N,yy=f(xx);if(!isFinite(yy)){s=false;continue;}if(!s){x.moveTo(X(xx),Y(yy));s=true;}else x.lineTo(X(xx),Y(yy));}x.stroke();
+ x.strokeStyle=css("--c2");x.lineWidth=1.6;x.beginPath();var n=Math.min(t.length-1,60);x.moveTo(X(t[0]),Y(0));for(i=0;i<n;i++){x.lineTo(X(t[i]),Y(t[i+1]));x.lineTo(X(t[i+1]),Y(t[i+1]));}x.stroke();x.restore();
+ x.fillStyle=css("--red");x.beginPath();x.arc(X(t[0]),Y(Math.max(lo,Math.min(hi,0))),4,0,TAU);x.fill();
+ var c2=fitCv($("itc"),170),y2=c2.x,tn=P.t.filter(isFinite),l2=Math.min.apply(null,tn),h2=Math.max.apply(null,tn),sp=(h2-l2)||1,a0=l2-sp*.1,a1=h2+sp*.1,N2=tn.length;
+ function X2(q){return 40+q/(N2-1||1)*(c2.w-52);}function Y2(v){return 12+(a1-v)/(a1-a0)*(c2.h-38);}
+ y2.font="10.5px system-ui";y2.textAlign="right";y2.textBaseline="middle";for(k=0;k<=4;k++){var vv=a0+(a1-a0)*k/4;y2.strokeStyle=css("--grid");y2.beginPath();y2.moveTo(40,Y2(vv));y2.lineTo(c2.w-12,Y2(vv));y2.stroke();y2.fillStyle=css("--mut");y2.fillText(dec(vv,3),36,Y2(vv));}
+ y2.strokeStyle=css("--c1");y2.lineWidth=1.5;y2.beginPath();tn.forEach(function(v,q){if(q===0)y2.moveTo(X2(q),Y2(v));else y2.lineTo(X2(q),Y2(v));});y2.stroke();tn.forEach(function(v,q){y2.fillStyle=css("--c1");y2.beginPath();y2.arc(X2(q),Y2(v),3,0,TAU);y2.fill();});
+ y2.textAlign="center";y2.textBaseline="top";y2.fillStyle=css("--mut");for(q=0;q<N2;q+=Math.max(1,Math.round(N2/8)))y2.fillText(q,X2(q),c2.h-22);}
+$("igo").onclick=run3;["if","ia0","in"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")run3();};});
+hooks.r5=redr;run1();run2();run3();
+})();
+</script></body></html>
