@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Geometry Lab</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5d6b78;--line:#d9e0e6;--c1:#0e7c86;--c2:#e67e22;--red:#d0392b;--blue:#2f7fc1;--grn:#1e8449;--grid:#e3e8ec;--axis:#8a96a2}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b232b;--ink:#e6ecf1;--mut:#9aa8b5;--line:#2f3b46;--c1:#3cc4cf;--c2:#f39c4a;--red:#ff7b6b;--blue:#6db3f2;--grn:#5dd39e;--grid:#2a343e;--axis:#7f8c99}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 16px 28px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{padding:0;height:34px;accent-color:var(--c1)}input[type=checkbox]{width:auto}
+input:focus,select:focus{outline:2px solid #4b8bbe;outline-offset:1px}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button.go{background:#14284b;color:#fff;border-color:transparent;font-weight:600}
+@media (prefers-color-scheme:dark){button.go{background:#3b6ea5}}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{padding:10px 4px;font-weight:600;font-size:.88rem}.seg button[aria-pressed=true]{background:#14284b;color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#3b6ea5}}
+.unit{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.9rem;color:var(--mut)}.unit button{padding:6px 12px}.unit button[aria-pressed=true]{background:var(--c1);color:#fff;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.grid label,.lab{font-size:.78rem;color:var(--mut);display:block;margin-bottom:2px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.chips button{padding:5px 9px;font-size:.84rem}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;cursor:pointer}.chk b{display:inline-block;width:12px;height:12px;border-radius:50%}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:none}canvas.noTouch{touch-action:pan-y}
+h2{font-size:1.02rem;margin:0 0 8px}h3{font-size:.95rem;margin:10px 0 4px;color:var(--mut)}
+.words{background:rgba(75,139,190,.12);border-radius:8px;padding:7px 10px;margin:8px 0 2px;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}th{background:var(--bg);color:var(--mut);font-weight:600}
+td.n{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.res{margin:8px 0;padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--c1);overflow-wrap:anywhere}.res.warn{border-left-color:var(--c2)}.res.good{border-left-color:var(--grn)}
+.steps{margin:0;padding-left:20px}.steps li{margin:6px 0;overflow-wrap:anywhere}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}.note{color:var(--mut);font-size:.85rem}
+.msg{color:var(--red);min-height:1.2em;margin:6px 0 0;font-size:.95rem}
+.hint{color:var(--mut);font-size:.82rem;margin:6px 0 0}
+.s{color:var(--red);font-weight:600}.c{color:var(--blue);font-weight:600}.t{color:var(--grn);font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.big div{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:.9rem}.big b{display:block;font-size:1.02rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+@media (min-width:760px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin-bottom:0}}
+</style></head>
+<style>.seg button{font-size:.88rem}.tw{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px}.tw th{position:sticky;top:0;z-index:1}.tw td,.tw th{white-space:nowrap;padding:4px 7px;font-size:.84rem}.f{font-family:ui-monospace,Menlo,monospace}.ans{font-size:1.02rem}.ck{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.92rem}.ck input{width:auto}input[type=range]{width:100%}textarea{width:100%;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}.steps{margin:8px 0 0;padding:0;list-style:none}.steps li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-top:6px;font-size:.9rem}.steps li span{flex:1}.steps li button{padding:3px 9px}.mx{display:inline-block;vertical-align:middle;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;padding:2px 8px;margin:2px 6px}.mx td{padding:1px 8px;text-align:right;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}</style>
+<body><main>
+<h1>Geometry Lab</h1>
+<p class="sub">Plane shapes with formulas and drawings, analytic geometry (lines, circles and conics), and transformations drawn on a shape.</p>
+<div class="card" style="padding-bottom:10px"><div class="seg"><button id="t1" aria-pressed="true">Shapes</button><button id="t2" aria-pressed="false">Analytic</button><button id="t3" aria-pressed="false">Transform</button></div></div>
+<section id="p1">
+ <div class="card"><label for="smode">Shape</label><select id="smode"></select><div class="grid" id="sflds"></div><label class="ck"><input type="checkbox" id="sx" checked> Show extras in the drawing (circles, diagonals, heights)</label><div class="row"><button class="go" id="sgo">Calculate</button><select id="sex" style="max-width:190px"></select></div><div class="msg" id="sm"></div></div>
+ <div id="sout"></div>
+</section>
+<section id="p2" hidden>
+ <div class="card"><label for="amode">What do you want to work out?</label><select id="amode"></select><div class="grid" id="aflds"></div><div class="row"><button class="go" id="ago">Calculate</button><select id="aex" style="max-width:190px"></select></div><div class="msg" id="am"></div></div>
+ <div id="aout"></div>
+</section>
+<section id="p3" hidden>
+ <div class="card"><div class="grid"><div><label for="tshp">Start with a shape</label><select id="tshp"></select></div><div><label for="tex">Examples</label><select id="tex"></select></div></div>
+ <label for="tsh">Corners of the shape, one per line (x y), in order around the edge</label><textarea id="tsh" spellcheck="false"></textarea>
+ <h3 style="margin-top:12px">Add a transformation</h3>
+ <div class="grid"><div><label for="ttype">Type</label><select id="ttype"><option value="rot">Rotation</option><option value="refl">Reflection</option><option value="scale">Scaling (enlargement)</option><option value="trans">Translation</option></select></div><div id="tmrw" hidden><label for="tmr">Mirror line</label><select id="tmr"><option value="x">the x-axis</option><option value="y">the y-axis</option><option value="d1">the line y = x</option><option value="d2">the line y = −x</option><option value="vk">the vertical line x = k</option><option value="hk">the horizontal line y = k</option><option value="mc">the line y = mx + c</option></select></div>
+ <div id="tpa"><label for="ta" id="tla">Angle (degrees, + is anticlockwise)</label><input id="ta" value="90" autocomplete="off"></div><div id="tpb"><label for="tb" id="tlb">Centre x</label><input id="tb" value="0" autocomplete="off"></div><div id="tpc"><label for="tc" id="tlc">Centre y</label><input id="tc" value="0" autocomplete="off"></div><div id="tpd" hidden><label for="td" id="tld">Scale in y</label><input id="td" value="2" autocomplete="off"></div></div>
+ <div class="row"><button class="go" id="tadd">Add step</button><button id="tclear">Clear all steps</button></div><div class="msg" id="tm"></div><ul class="steps" id="tsteps"></ul></div>
+ <div id="tout"></div>
+</section>
+</main>
+<script>
+var VARX="x",EXTRA={},ENV={};
+/* ===== expression trees ===== */
+function EqErr(m){this.message=m;}
+function Nn(v){return {t:"n",v:v};}
+var X={t:"x"};
+function Cn(n){return {t:"c",n:n};}
+function Ad(a){return {t:"+",a:a};}
+function Ml(a){return {t:"*",a:a};}
+function Pw(b,e){return {t:"^",b:b,e:e};}
+function Fn(n,a){return {t:"f",n:n,a:a};}
+function hasX(n){switch(n.t){case "x":return true;case "n":case "c":return false;case "f":return hasX(n.a);case "^":return hasX(n.b)||hasX(n.e);default:return n.a.some(hasX);}}
+function evalN(n,x){var i,s;
+  switch(n.t){
+    case "n":return n.v;case "x":return x;case "c":return n.n==="pi"?Math.PI:n.n==="e"?Math.E:ENV[n.n];
+    case "+":s=0;for(i=0;i<n.a.length;i++)s+=evalN(n.a[i],x);return s;
+    case "*":s=1;for(i=0;i<n.a.length;i++)s*=evalN(n.a[i],x);return s;
+    case "^":return Math.pow(evalN(n.b,x),evalN(n.e,x));
+    case "f":var u=evalN(n.a,x);
+      switch(n.n){case "sin":return Math.sin(u);case "cos":return Math.cos(u);case "tan":return Math.tan(u);case "asin":return Math.asin(u);case "acos":return Math.acos(u);case "atan":return Math.atan(u);
+        case "sinh":return Math.sinh(u);case "cosh":return Math.cosh(u);case "tanh":return Math.tanh(u);case "exp":return Math.exp(u);case "ln":return Math.log(u);case "lnabs":return Math.log(Math.abs(u));case "abs":return Math.abs(u);}
+  }
+  return NaN;}
+function ratOf(v){
+  if(!isFinite(v))return null;if(Number.isInteger(v))return [v,1];
+  var s=v<0?-1:1,a=Math.abs(v),h0=0,h1=1,k0=1,k1=0,b=a,i;
+  for(i=0;i<25;i++){var ai=Math.floor(b),h2=ai*h1+h0,k2=ai*k1+k0;if(k2>1000)return null;h0=h1;h1=h2;k0=k1;k1=k2;
+    if(Math.abs(a-h1/k1)<1e-12*Math.max(1,a))return [s*h1,k1];var fr=b-ai;if(fr<1e-13)break;b=1/fr;}
+  return null;}
+/* ===== reading text ===== */
+function tokenize(s){var t=[],i=0,m;
+  while(i<s.length){var c=s[i];
+    if(/\s/.test(c)){i++;continue;}
+    if((m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i)))){t.push({k:"num",v:parseFloat(m[0])});i+=m[0].length;continue;}
+    if((m=/^[a-z_][a-z0-9_]*/.exec(s.slice(i)))){t.push({k:"id",v:m[0]});i+=m[0].length;continue;}
+    if("+-*/^()".indexOf(c)>=0){t.push({k:c});i++;continue;}
+    throw new EqErr("The symbol '"+c+"' is not allowed here.");}
+  return t;}
+var FN1={sin:1,cos:1,tan:1,asin:1,acos:1,atan:1,sinh:1,cosh:1,tanh:1,exp:1,ln:1,abs:1};
+function parseExpr(text){
+  var s=String(text).trim().toLowerCase().replace(/\*\*/g,"^").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/π/g,"pi").replace(/,/g,".");
+  s=s.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/,"");
+  if(s.indexOf("=")>=0)throw new EqErr("Type only the expression, e.g.  x^2*sin(x)  (no '=' sign).");
+  if(!s)throw new EqErr("The function is empty.");
+  var tk=tokenize(s),p=0;
+  function peek(){return tk[p];}
+  function isStart(t){return t&&(t.k==="num"||t.k==="id"||t.k==="(");}
+  function expr(){var a=term();while(peek()&&(peek().k==="+"||peek().k==="-")){var op=tk[p++].k,b=term();a=Ad([a,op==="+"?b:Ml([Nn(-1),b])]);}return a;}
+  function term(){var a=unary();for(;;){var t=peek();if(!t)break;
+    if(t.k==="*"){p++;a=Ml([a,unary()]);}else if(t.k==="/"){p++;a=Ml([a,Pw(unary(),Nn(-1))]);}
+    else if(isStart(t)){a=Ml([a,unary()]);}else break;}return a;}
+  function unary(){var t=peek();if(t&&t.k==="-"){p++;return Ml([Nn(-1),unary()]);}if(t&&t.k==="+"){p++;return unary();}return power();}
+  function power(){var b=primary();if(peek()&&peek().k==="^"){p++;return Pw(b,unary());}return b;}
+  function primary(){var t=tk[p++];
+    if(!t)throw new EqErr("The expression ends too early. Check the operators and brackets.");
+    if(t.k==="num")return Nn(t.v);
+    if(t.k==="("){var a=expr();if(!peek()||peek().k!==")")throw new EqErr("A bracket is not closed.");p++;return a;}
+    if(t.k==="id"){var v=t.v;
+      if(v===VARX)return X;if(v==="pi"||v==="e")return Cn(v);if(EXTRA[v])return Cn(v);
+      var isF=FN1[v]||/^(sqrt|log|log10|log2|sec|csc|cot)$/.test(v);
+      if(isF){if(!peek()||peek().k!=="(")throw new EqErr("Write the function with brackets, e.g. "+v+"(x).");p++;var u=expr();if(!peek()||peek().k!==")")throw new EqErr("A bracket is not closed.");p++;
+        if(FN1[v])return Fn(v,u);
+        if(v==="sqrt")return Pw(u,Nn(0.5));
+        if(v==="log"||v==="log10")return Ml([Fn("ln",u),Pw(Fn("ln",Nn(10)),Nn(-1))]);
+        if(v==="log2")return Ml([Fn("ln",u),Pw(Fn("ln",Nn(2)),Nn(-1))]);
+        if(v==="sec")return Pw(Fn("cos",u),Nn(-1));if(v==="csc")return Pw(Fn("sin",u),Nn(-1));
+        return Ml([Fn("cos",u),Pw(Fn("sin",u),Nn(-1))]);}
+      throw new EqErr("Unknown name '"+v+"'. Use x, pi, e or a function such as sin(x).");}
+    throw new EqErr("Unexpected '"+t.k+"'. Check the operators.");}
+  var r=expr();
+  if(p<tk.length)throw new EqErr("Could not read the expression near '"+(tk[p].v!==undefined?tk[p].v:tk[p].k)+"'.");
+  return r;}
+/* ===== printing ===== */
+function numStr(v){if(Object.is(v,-0))v=0;if(Number.isInteger(v)&&Math.abs(v)<1e15)return String(v);var r=ratOf(v);if(r)return r[0]+"/"+r[1];return String(parseFloat(v.toPrecision(7)));}
+function prec(n){switch(n.t){case "n":return n.v<0?1:(Number.isInteger(n.v)||!ratOf(n.v)?4:2);case "+":return 1;case "*":return (n.a[0].t==="n"&&n.a[0].v<0)?1:2;case "^":return 3;default:return 4;}}
+function S(n,mp){var s=str(n);return prec(n)<mp?"("+s+")":s;}
+function splitSign(t){
+  if(t.t==="n"&&t.v<0)return [-1,Nn(-t.v)];
+  if(t.t==="*"&&t.a[0].t==="n"&&t.a[0].v<0){var c=-t.a[0].v,rest=t.a.slice(1);return [-1,c===1?(rest.length===1?rest[0]:Ml(rest)):Ml([Nn(c)].concat(rest))];}
+  return [1,t];}
+function joinF(list){var out="";list.forEach(function(f,i){var s=S(f,3);if(i>0){var pv=list[i-1];out+=(pv.t==="n"&&/^([a-df-z(]|e($|[^a-z]))/.test(s))?"":"*";}out+=s;});return out;}
+function strMul(n){
+  var sign=1,coef=1,fs=n.a.slice();
+  if(fs[0].t==="n"){coef=fs[0].v;fs=fs.slice(1);}
+  if(coef<0){sign=-1;coef=-coef;}
+  var num=[],den=[];
+  fs.forEach(function(f){if(f.t==="^"&&f.e.t==="n"&&f.e.v<0)den.push(f.e.v===-1?f.b:Pw(f.b,Nn(-f.e.v)));else num.push(f);});
+  var r=ratOf(coef),p=coef,q=1;if(r){p=r[0];q=r[1];}
+  var nl=[];if(p!==1||!num.length)nl.push(Nn(p));nl=nl.concat(num);
+  var numS=nl.length?joinF(nl):"1";
+  var dl=[];if(q!==1)dl.push(Nn(q));dl=dl.concat(den);
+  var res=numS;
+  if(dl.length){var ds=joinF(dl);res+="/"+(dl.length>1?"("+ds+")":ds);}
+  return (sign<0?"-":"")+res;}
+function strPow(n){
+  if(n.e.t==="n"){var v=n.e.v;
+    if(v===0.5)return "sqrt("+str(n.b)+")";
+    if(v<0)return strMul(Ml([n]));}
+  return S(n.b,4)+"^"+S(n.e,4);}
+function str(n){
+  switch(n.t){
+    case "n":return numStr(n.v);case "x":return VARX;case "c":return n.n;
+    case "f":return n.n==="lnabs"?"ln|"+str(n.a)+"|":n.n+"("+str(n.a)+")";
+    case "+":{var out="";n.a.forEach(function(t,i){var sp=splitSign(t),s=S(sp[1],2);if(i===0)out+=(sp[0]<0?"-":"")+s;else out+=(sp[0]<0?" - ":" + ")+s;});return out;}
+    case "*":return strMul(n);
+    case "^":return strPow(n);}
+  return "?";}
+/* ===== simplifying ===== */
+function containsFunc(t){if(t.t==="f")return true;if(t.t==="^")return hasX(t.e)||containsFunc(t.b);if(t.t==="+"||t.t==="*")return t.a.some(containsFunc);return false;}
+function degX(t){if(t.t==="x")return 1;if(t.t==="^"&&t.b.t==="x"&&t.e.t==="n")return t.e.v;if(t.t==="*"){var d=0;t.a.forEach(function(f){d+=degX(f);});return d;}return 0;}
+function sortKey(t){if(!hasX(t))return [2,0];if(!containsFunc(t))return [0,-degX(t)];return [1,0];}
+function cmpTerm(a,b){var ka=sortKey(a),kb=sortKey(b);if(ka[0]!==kb[0])return ka[0]-kb[0];if(ka[1]!==kb[1])return ka[1]-kb[1];var sa=str(a),sb=str(b);return sa<sb?-1:sa>sb?1:0;}
+function facRank(f){var b=f.t==="^"?f.b:f;if(b.t==="x")return 0;if(b.t==="n"||b.t==="c")return 1;if(b.t==="f")return 3;return 2;}
+function cmpFac(a,b){var ra=facRank(a),rb=facRank(b);if(ra!==rb)return ra-rb;var sa=str(a),sb=str(b);return sa<sb?-1:sa>sb?1:0;}
+function mkMul(c,rest){return rest.t==="*"?Ml([Nn(c)].concat(rest.a)):Ml([Nn(c),rest]);}
+function simp(n){
+  switch(n.t){
+    case "n":case "x":case "c":return n;
+    case "f":return simpF(n.n,simp(n.a));
+    case "^":return simpPow(simp(n.b),simp(n.e));
+    case "+":return simpAdd(n.a.map(simp));
+    case "*":return simpMul(n.a.map(simp));}}
+function simpAdd(ts){
+  var flat=[];(function f(list){list.forEach(function(t){if(t.t==="+")f(t.a);else flat.push(t);});})(ts);
+  var cst=0,map={},order=[];
+  flat.forEach(function(t){var c=1,rest=t;
+    if(t.t==="n"){cst+=t.v;return;}
+    if(t.t==="*"&&t.a[0].t==="n"){c=t.a[0].v;rest=t.a.length===2?t.a[1]:Ml(t.a.slice(1));}
+    var k=str(rest);if(!map[k]){map[k]={c:0,rest:rest};order.push(k);}map[k].c+=c;});
+  var out=[];order.forEach(function(k){var m=map[k];if(Math.abs(m.c)<1e-13)return;out.push(m.c===1?m.rest:mkMul(m.c,m.rest));});
+  out.sort(cmpTerm);if(Math.abs(cst)>1e-13)out.push(Nn(cst));
+  if(!out.length)return Nn(0);if(out.length===1)return out[0];return Ad(out);}
+function simpMul(fs){
+  var flat=[];(function f(list){list.forEach(function(t){if(t.t==="*")f(t.a);else flat.push(t);});})(fs);
+  var coef=1,groups={},order=[];
+  for(var i=0;i<flat.length;i++){var t=flat[i];
+    if(t.t==="n"){coef*=t.v;continue;}
+    var b=t,e=1;if(t.t==="^"&&t.e.t==="n"){b=t.b;e=t.e.v;}
+    var k=str(b);if(!groups[k]){groups[k]={b:b,e:0};order.push(k);}groups[k].e+=e;}
+  if(coef===0)return Nn(0);
+  var out=[];
+  order.forEach(function(k){var g=groups[k],r=Math.abs(g.e)<1e-13?Nn(1):simpPow(g.b,Nn(g.e));
+    (r.t==="*"?r.a:[r]).forEach(function(q){if(q.t==="n")coef*=q.v;else out.push(q);});});
+  if(coef===0)return Nn(0);
+  out.sort(cmpFac);
+  if(!out.length)return Nn(coef);
+  if(coef===1&&out.length===1)return out[0];
+  return Ml((coef!==1?[Nn(coef)]:[]).concat(out));}
+function simpPow(b,e){
+  if(e.t==="n"){var v=e.v;if(v===0)return Nn(1);if(v===1)return b;
+    if(b.t==="n"){var r=Math.pow(b.v,v);if(isFinite(r)&&ratOf(r)&&!(b.v===0&&v<0))return Nn(r);return Pw(b,e);}
+    if(b.t==="^"&&b.e.t==="n"&&Number.isInteger(v))return simpPow(b.b,Nn(b.e.v*v));
+    if(b.t==="f"&&b.n==="exp")return Fn("exp",simpMul([e,b.a]));
+    if(b.t==="*"&&Number.isInteger(v))return simpMul(b.a.map(function(f){return simpPow(f,e);}));}
+  if(b.t==="c"&&b.n==="e")return Fn("exp",e);
+  if(b.t==="f"&&b.n==="exp")return Fn("exp",simpMul([e,b.a]));
+  return Pw(b,e);}
+var ODD=["sin","tan","asin","atan","sinh","tanh"],EVEN=["cos","cosh","abs","lnabs"];
+function simpF(name,a){
+  if(a.t==="n"){var v=a.v;
+    if(v===0&&(name==="sin"||name==="tan"||name==="asin"||name==="atan"||name==="sinh"||name==="tanh"))return Nn(0);
+    if(v===0&&(name==="cos"||name==="cosh"||name==="exp"))return Nn(1);
+    if(v===1&&(name==="ln"||name==="lnabs"))return Nn(0);
+    if(name==="abs")return Nn(Math.abs(v));}
+  if(name==="ln"&&a.t==="c"&&a.n==="e")return Nn(1);
+  if(name==="ln"&&a.t==="f"&&a.n==="exp")return a.a;
+  if(name==="lnabs"&&a.t==="f"&&a.n==="exp")return a.a;
+  if(name==="exp"&&a.t==="f"&&a.n==="ln")return a.a;
+  if(name==="abs"&&a.t==="f"&&a.n==="abs")return a;
+  if(a.t==="*"&&a.a[0].t==="n"&&a.a[0].v<0){
+    var pos=simpMul([Nn(-a.a[0].v)].concat(a.a.slice(1)));
+    if(ODD.indexOf(name)>=0)return simpMul([Nn(-1),simpF(name,pos)]);
+    if(EVEN.indexOf(name)>=0)return simpF(name,pos);}
+  return Fn(name,a);}
+/* ===== derivative ===== */
+function D(n){
+  switch(n.t){
+    case "n":case "c":return Nn(0);case "x":return Nn(1);
+    case "+":return Ad(n.a.map(D));
+    case "*":return Ad(n.a.map(function(f,i){return Ml(n.a.map(function(g,j){return i===j?D(g):g;}));}));
+    case "^":{var b=n.b,e=n.e,hb=hasX(b),he=hasX(e);
+      if(!he)return Ml([e,Pw(b,Ad([e,Nn(-1)])),D(b)]);
+      if(!hb)return Ml([n,Fn("ln",b),D(e)]);
+      return Ml([n,Ad([Ml([D(e),Fn("ln",b)]),Ml([e,D(b),Pw(b,Nn(-1))])])]);}
+    case "f":{var u=n.a,du=D(u);
+      switch(n.n){
+        case "sin":return Ml([Fn("cos",u),du]);case "cos":return Ml([Nn(-1),Fn("sin",u),du]);
+        case "tan":return Ml([Pw(Fn("cos",u),Nn(-2)),du]);
+        case "asin":return Ml([Pw(Ad([Nn(1),Ml([Nn(-1),Pw(u,Nn(2))])]),Nn(-0.5)),du]);
+        case "acos":return Ml([Nn(-1),Pw(Ad([Nn(1),Ml([Nn(-1),Pw(u,Nn(2))])]),Nn(-0.5)),du]);
+        case "atan":return Ml([Pw(Ad([Nn(1),Pw(u,Nn(2))]),Nn(-1)),du]);
+        case "sinh":return Ml([Fn("cosh",u),du]);case "cosh":return Ml([Fn("sinh",u),du]);
+        case "tanh":return Ml([Pw(Fn("cosh",u),Nn(-2)),du]);
+        case "exp":return Ml([n,du]);
+        case "ln":case "lnabs":return Ml([Pw(u,Nn(-1)),du]);
+        case "abs":return Ml([u,Pw(n,Nn(-1)),du]);}}}
+  return Nn(NaN);}
+function derivative(n){return simp(D(n));}
+function subst(n,u){switch(n.t){case "x":return u;case "n":case "c":return n;case "f":return Fn(n.n,subst(n.a,u));case "^":return Pw(subst(n.b,u),subst(n.e,u));default:return {t:n.t,a:n.a.map(function(q){return subst(q,u);})};}}
+function expand(n){
+  function ex(m){switch(m.t){
+    case "+":return [].concat.apply([],m.a.map(ex));
+    case "*":{var acc=[Nn(1)];m.a.forEach(function(f){var l=ex(f),na=[];acc.forEach(function(a){l.forEach(function(b){na.push(Ml([a,b]));});});acc=na;if(acc.length>300)throw 1;});return acc;}
+    case "^":if(m.e.t==="n"&&Number.isInteger(m.e.v)&&m.e.v>=2&&m.e.v<=12){var bl=ex(m.b);if(bl.length>1){var acc2=[Nn(1)],k;for(k=0;k<m.e.v;k++){var na2=[];acc2.forEach(function(a){bl.forEach(function(b){na2.push(Ml([a,b]));});});acc2=na2;if(acc2.length>300)throw 1;}return acc2;}}
+      return [m];
+    default:return [m];}}
+  try{return simp(Ad(ex(simp(n))));}catch(e){return simp(n);}}
+/* ===== shared helpers ===== */
+var KNOWNF=/^(sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|exp|ln|abs|sqrt|log|log10|log2|sec|csc|cot|pi|e)$/;
+function prep(text){var s=String(text).trim().toLowerCase().replace(/−/g,"-").replace(/π/g,"pi");if(s.indexOf("=")>=0)s=s.slice(s.lastIndexOf("=")+1);
+  return s.replace(/[a-z]+/g,function(w){if(KNOWNF.test(w)||w.length===1)return w;if(/^[xyt]+$/.test(w))return w.split("").join("*");return w;});}
+function parseV(text,xv,others){VARX=xv;EXTRA={};others.forEach(function(o){EXTRA[o]=1;});var t=prep(text);if(!t)throw new EqErr("The expression is empty.");return parseExpr(t);}
+function strV(ast,xv){VARX=xv;return str(ast);}
+function setEnv(o){for(var k in o)ENV[k]=o[k];}
+function rat2(v,maxD){var h1=1,h0=0,k1=0,k0=1,b=v,i;for(i=0;i<40;i++){var a=Math.floor(b);var h2=a*h1+h0,k2=a*k1+k0;if(k2>maxD)break;h0=h1;h1=h2;k0=k1;k1=k2;if(Math.abs(b-a)<1e-14)break;b=1/(b-a);}return [h1,k1];}
+function fmtV(v){if(Math.abs(v-Math.E)<2e-6)return "e ≈ 2.71828";if(Math.abs(v-Math.PI)<2e-6)return "π ≈ 3.14159";if(Math.abs(v-1/Math.E)<2e-6)return "1/e ≈ 0.367879";if(Number.isNaN(v))return "undefined";if(v===Infinity)return "∞";if(v===-Infinity)return "−∞";if(Math.abs(v)<1e-12)return "0";if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v)).replace("-","−");
+  var r=ratOf(v);if(r&&Math.abs(v-r[0]/r[1])<1e-9&&r[1]<=1000)return (r[0]<0?"−":"")+Math.abs(r[0])+"/"+r[1]+" ≈ "+dec(v);return dec(v);}
+function dec(v,d){if(!isFinite(v))return fmtV(v);if(v===0)return "0";var a=Math.abs(v),s;if(a>=1e9||a<1e-5)s=v.toExponential(4);else{s=v.toPrecision(Math.min(15,d||7));if(s.indexOf("e")<0&&s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");}return s.replace("-","−");}
+var SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};function sup(k){return String(k).replace(/[0-9]/g,function(c){return SUP[c];});}
+function ev1(ast,x){return evalN(ast,x);}
+function nstep(span,n){var p=Math.pow(10,Math.floor(Math.log10(span/n))),m=span/n/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function tk(v){return dec(Math.round(v*1e9)/1e9,5);}
+function val(id){return parseNumber($(id).value);}
+function parseNumber(t){t=String(t).trim();if(!t)throw new EqErr("A field is empty.");var v=ev1(parseV(t,"x",[]),0);if(!isFinite(v))throw new EqErr("'"+t+"' is not a usable number.");return v;}
+function errMsg(e){return e instanceof EqErr?e.message:"Could not read the input. Check the formula and the numbers.";}
+function view(c,x0,x1,y0,y1,xf){var w=c.w,h=c.h,x=c.x,L=46,R=12,T=12,B=26,gr=css("--grid"),ax=css("--axis"),mut=css("--mut"),k,v;
+  function X(u){return L+(u-x0)/(x1-x0)*(w-L-R);}function Y(u){return T+(y1-u)/(y1-y0)*(h-T-B);}
+  x.clearRect(0,0,w,h);x.font="10.5px system-ui,sans-serif";x.lineWidth=1;
+  var sx=xf&&xf.step?xf.step:nstep(x1-x0,Math.max(3,Math.floor(w/62))),sy=nstep(y1-y0,5);x.textAlign="center";x.textBaseline="top";
+  for(k=Math.ceil(x0/sx-1e-9);k*sx<=x1+1e-9;k++){v=k*sx;x.strokeStyle=gr;x.beginPath();x.moveTo(X(v),T);x.lineTo(X(v),h-B);x.stroke();x.fillStyle=mut;x.fillText(xf&&xf.fmt?xf.fmt(v):tk(v),X(v),h-B+5);}
+  x.textAlign="right";x.textBaseline="middle";
+  for(k=Math.ceil(y0/sy-1e-9);k*sy<=y1+1e-9;k++){v=k*sy;x.strokeStyle=gr;x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.fillStyle=mut;x.fillText(tk(v),L-4,Y(v));}
+  x.strokeStyle=ax;x.lineWidth=1.5;if(y0<0&&y1>0){x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-R,Y(0));x.stroke();}if(x0<0&&x1>0){x.beginPath();x.moveTo(X(0),T);x.lineTo(X(0),h-B);x.stroke();}x.lineWidth=1;
+  return {X:X,Y:Y,L:L,T:T,R:R,B:B,w:w,h:h,x0:x0,x1:x1,y0:y0,y1:y1,c:c};}
+function curve(fr,f,xa,xb,color,lw,dash){var c=fr.c,x=c.x,N=Math.max(500,Math.round(c.w*1.6)),i,py=null,st=false,yr=fr.y1-fr.y0;
+  x.save();x.beginPath();x.rect(fr.L,fr.T,c.w-fr.L-fr.R,c.h-fr.T-fr.B);x.clip();x.strokeStyle=color;x.lineWidth=lw;x.lineJoin="round";if(dash)x.setLineDash(dash);x.beginPath();
+  for(i=0;i<=N;i++){var u=xa+(xb-xa)*i/N,y=f(u);if(!isFinite(y)||Math.abs(y)>1e8||(py!==null&&Math.abs(y-py)>yr*3)){st=false;py=isFinite(y)?y:null;continue;}
+    if(!st){x.moveTo(fr.X(u),fr.Y(y));st=true;}else x.lineTo(fr.X(u),fr.Y(y));py=y;}
+  x.stroke();x.restore();}
+function dot(x,px,py,r,col,hollow){x.beginPath();x.arc(px,py,r,0,TAU);if(hollow){x.fillStyle=css("--card");x.fill();x.strokeStyle=col;x.lineWidth=2.5;x.stroke();}else{x.fillStyle=col;x.fill();x.strokeStyle=css("--card");x.lineWidth=2;x.stroke();}}
+function autoY(f,xa,xb,minSpan){var v=[],i,N=500;for(i=0;i<=N;i++){var y=f(xa+(xb-xa)*i/N);if(isFinite(y)&&Math.abs(y)<1e6)v.push(y);}
+  if(v.length<3)return [-1,1];v.sort(function(a,b){return a-b;});var lo=v[Math.floor(v.length*.03)],hi=v[Math.floor(v.length*.97)],sp=hi-lo;if(sp<(minSpan||1e-3)){var m=(hi+lo)/2;lo=m-(minSpan||1);hi=m+(minSpan||1);sp=hi-lo;}return [lo-sp*.15,hi+sp*.15];}
+/* ================= shared helpers ================= */
+var $=function(i){return document.getElementById(i);},TAU=2*Math.PI;
+function UErr(m){this.message=m;}
+function errMsg(e){return (e instanceof UErr||e instanceof EqErr)?e.message:"Could not read the input. Please check what you typed.";}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function fitCv(cv,h){var dpr=Math.min(window.devicePixelRatio||1,3),w=cv.clientWidth||300;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function table(head,rows,cls){var h='<div class="tw"><table><tr>'+head.map(function(t){return "<th>"+t+"</th>";}).join("")+"</tr>";rows.forEach(function(r){h+="<tr"+(r.cls?' class="'+r.cls+'"':"")+">"+(r.cells||r).map(function(c){return '<td class="n">'+c+"</td>";}).join("")+"</tr>";});return h+"</table></div>";}
+function fillSel(id,list){$(id).innerHTML='<option value="">Load an example...</option>'+list.map(function(e,i){return '<option value="'+i+'">'+esc(e[0])+"</option>";}).join("");}
+function subNav(ids,show){ids.forEach(function(p,i){$(p).onclick=function(){ids.forEach(function(q,j){$(q).setAttribute("aria-pressed",i===j?"true":"false");});show(i);};});}
+/* BigInt helpers */
+function bigStr(b){var s=b.toString(),neg=s[0]==="-";if(neg)s=s.slice(1);var g=s.replace(/\B(?=(\d{3})+(?!\d))/g,",");if(s.length>40)g=s[0]+"."+s.slice(1,8)+" × 10^"+(s.length-1)+"  ("+s.length+" digits)";return (neg?"−":"")+g;}
+var FACT=[1n];function fact(n){for(var i=FACT.length;i<=n;i++)FACT[i]=FACT[i-1]*BigInt(i);return FACT[n];}
+function permB(n,r){var p=1n,i;for(i=0;i<r;i++)p*=BigInt(n-i);return p;}
+function combB(n,r){if(r<0||r>n)return 0n;r=Math.min(r,n-r);var c=1n,i;for(i=1;i<=r;i++)c=c*BigInt(n-r+i)/BigInt(i);return c;}
+function intIn(id,name,max,min){var t=$(id).value.trim();if(!/^-?\d+$/.test(t))throw new UErr(name+" must be a whole number.");var v=parseInt(t,10);if(min!==undefined&&v<min)throw new UErr(name+" must be at least "+min+".");if(v>max)throw new UErr(name+" is too large (maximum "+max+").");return v;}
+function numIn(id,name){var t=$(id).value.trim().replace(/−/g,"-");if(t==="")throw new UErr(name+" is empty.");var m=t.match(/^(-?[0-9.]+)\/([0-9.]+)$/),v=m?parseFloat(m[1])/parseFloat(m[2]):(/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(t)?parseFloat(t):NaN);if(!isFinite(v))throw new UErr(name+" must be a number (for example 2, -0.5 or 1/3).");return v;}
+function show(sel,on){$(sel).hidden=!on;}
+/* main tabs */
+var TAB=1,hooks={};
+function setTab(n){TAB=n;for(var i=1;i<=3;i++){$("p"+i).hidden=i!==n;$("t"+i).setAttribute("aria-pressed",i===n?"true":"false");}if(hooks.stop)hooks.stop();redraw();}
+[1,2,3].forEach(function(i){$("t"+i).onclick=function(){setTab(i);};});
+function redraw(){var f=hooks["r"+TAB];if(f)f();}
+window.addEventListener("resize",redraw);
+if(window.matchMedia)try{window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",redraw);}catch(e){}
+/* ===== helpers ===== */
+function fn(v){if(Math.abs(v)<1e-10)v=0;return dec(v,8);}
+function fp(v){return v<0?"("+fn(v)+")":fn(v);}
+function P2(p){return "("+fn(p[0])+", "+fn(p[1])+")";}
+function hyp(a,b){return Math.sqrt(a*a+b*b);}
+function near(a,b,s){return Math.abs(a-b)<=1e-9*Math.max(1,s||0);}
+function R2(v){return Math.round(v*1e9)/1e9;}
+function sec(t,lines){return "<h3>"+t+"</h3><div class=\"words\">"+lines.join("<br>")+"</div>";}
+function polyS(cs,nm){var s="",i;for(i=0;i<cs.length;i++){var c=cs[i];if(Math.abs(c)<1e-12)continue;var ab=Math.abs(c),last=nm[i]==="",co=(!last&&near(ab,1))?"":fn(ab);s+=(s===""?(c<0?"−":""):(c<0?" − ":" + "))+co+nm[i];}return s||"0";}
+function lineEqG(A,B,C){return polyS([A,B,C],["x","y",""])+" = 0";}
+function lineEqY(A,B,C){if(Math.abs(B)<1e-12)return "x = "+fn(-C/A);var m=-A/B,b=-C/B;return "y = "+(Math.abs(m)<1e-12?"":(near(Math.abs(m),1)?(m<0?"−":""):fn(m))+"x")+(Math.abs(b)<1e-12?(Math.abs(m)<1e-12?"0":""):(Math.abs(m)<1e-12?fn(b):(b<0?" − ":" + ")+fn(Math.abs(b))));}
+function posN(v,name){if(!(v>0))throw new UErr(name+" must be greater than 0.");return v;}
+/* ===== 2D scene ===== */
+var SC2={};
+function draw2(N){var cv=$("cv"+N),sc=SC2[N];if(!cv||!sc)return;var w=cv.clientWidth||320,xs=[],ys=[],M=30;
+ function ap(p){if(p&&isFinite(p[0])&&isFinite(p[1])){xs.push(p[0]);ys.push(p[1]);}}
+ (sc.pts||[]).forEach(ap);sc.items.forEach(function(it){if(it.pts)it.pts.forEach(ap);if(it.k==="circ"){ap([it.c[0]-it.r,it.c[1]-it.r]);ap([it.c[0]+it.r,it.c[1]+it.r]);}if(it.k==="pt")ap(it.p);if(it.k==="line"){ap(it.a);ap(it.b);}if(it.k==="arc")ap(it.c);});
+ if(!xs.length){xs=[-1,1];ys=[-1,1];}
+ var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys),sx=x1-x0,sy=y1-y0,mn=sc.minSpan||2;if(sx<mn){x0-=(mn-sx)/2;x1+=(mn-sx)/2;sx=mn;}if(sy<mn){y0-=(mn-sy)/2;y1+=(mn-sy)/2;sy=mn;}
+ var s=(w-2*M)/sx,h=sy*s+2*M;if(h>400){s=(400-2*M)/sy;h=400;}if(h<210)h=210;var c=fitCv(cv,h),x=c.x,cx=(x0+x1)/2,cy=(y0+y1)/2;
+ var X=function(v){return w/2+(v-cx)*s;},Y=function(v){return h/2-(v-cy)*s;},vx0=cx-w/2/s,vx1=cx+w/2/s,vy0=cy-h/2/s,vy1=cy+h/2/s,ink=css("--ink"),mut=css("--mut");
+ x.lineJoin="round";x.lineCap="round";
+ if(sc.grid){var st=nstep(Math.max(vx1-vx0,vy1-vy0),8),k;x.strokeStyle=css("--grid");x.lineWidth=1;x.beginPath();for(k=Math.ceil(vx0/st);k*st<=vx1;k++){x.moveTo(X(k*st),0);x.lineTo(X(k*st),h);}for(k=Math.ceil(vy0/st);k*st<=vy1;k++){x.moveTo(0,Y(k*st));x.lineTo(w,Y(k*st));}x.stroke();
+  x.strokeStyle=css("--axis");x.lineWidth=1.6;x.beginPath();if(vy0<=0&&vy1>=0){x.moveTo(0,Y(0));x.lineTo(w,Y(0));}if(vx0<=0&&vx1>=0){x.moveTo(X(0),0);x.lineTo(X(0),h);}x.stroke();
+  x.fillStyle=mut;x.font="11px system-ui";x.textAlign="center";x.textBaseline="top";var ay=Math.min(Math.max(Y(0),0),h-14);for(k=Math.ceil(vx0/st);k*st<=vx1;k++)if(k!==0)x.fillText(tk(k*st),X(k*st),ay+3);x.textAlign="right";x.textBaseline="middle";var ax=Math.min(Math.max(X(0),30),w-2);for(k=Math.ceil(vy0/st);k*st<=vy1;k++)if(k!==0)x.fillText(tk(k*st),ax-4,Y(k*st));}
+ var labs=[];
+ function clipLine(p,d){var lo=-1e9,hi=1e9;[[0,vx0,vx1],[1,vy0,vy1]].forEach(function(q){var i=q[0];if(Math.abs(d[i])<1e-12){if(p[i]<q[1]||p[i]>q[2]){lo=1;hi=0;}return;}var t1=(q[1]-p[i])/d[i],t2=(q[2]-p[i])/d[i];if(t1>t2){var u=t1;t1=t2;t2=u;}lo=Math.max(lo,t1);hi=Math.min(hi,t2);});return lo<hi?[lo,hi]:null;}
+ sc.items.forEach(function(it){x.setLineDash(it.dash||[]);x.lineWidth=it.lw||2.4;x.strokeStyle=it.col||ink;x.fillStyle=it.col||ink;
+  if(it.k==="poly"||it.k==="path"){x.beginPath();it.pts.forEach(function(p,i){if(i)x.lineTo(X(p[0]),Y(p[1]));else x.moveTo(X(p[0]),Y(p[1]));});if(it.k==="poly")x.closePath();if(it.fill){x.globalAlpha=it.fa||.22;x.fill();x.globalAlpha=1;}if(!it.nostroke)x.stroke();}
+  else if(it.k==="circ"){x.beginPath();x.arc(X(it.c[0]),Y(it.c[1]),it.r*s,0,TAU);if(it.fill){x.globalAlpha=it.fa||.18;x.fill();x.globalAlpha=1;}x.stroke();}
+  else if(it.k==="line"){x.beginPath();x.moveTo(X(it.a[0]),Y(it.a[1]));x.lineTo(X(it.b[0]),Y(it.b[1]));x.stroke();}
+  else if(it.k==="xline"){var r=clipLine(it.p,it.d);if(r){var a=[it.p[0]+it.d[0]*r[0],it.p[1]+it.d[1]*r[0]],b=[it.p[0]+it.d[0]*r[1],it.p[1]+it.d[1]*r[1]];x.beginPath();x.moveTo(X(a[0]),Y(a[1]));x.lineTo(X(b[0]),Y(b[1]));x.stroke();if(it.lab)labs.push({px:X(b[0]),py:Y(b[1]),t:it.lab,col:it.col||ink,dx:-6,dy:-10,al:"right"});}}
+  else if(it.k==="arc"){x.beginPath();x.arc(X(it.c[0]),Y(it.c[1]),it.rp,-it.a1,-it.a0);x.stroke();}
+  else if(it.k==="impl"){var N2=Math.min(260,Math.round(w/1.4)),f=it.f,gx=[],i,j,fx=(vx1-vx0)/N2,fy=(vy1-vy0)/N2;for(j=0;j<=N2;j++){var row=[];for(i=0;i<=N2;i++)row.push(f(vx0+i*fx,vy0+j*fy));gx.push(row);}x.beginPath();
+   for(j=0;j<N2;j++)for(i=0;i<N2;i++){var v=[gx[j][i],gx[j][i+1],gx[j+1][i+1],gx[j+1][i]],pp=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],cr=[],e;if(v.some(function(q){return !isFinite(q);}))continue;for(e=0;e<4;e++){var a=v[e],b=v[(e+1)%4];if((a<0)!==(b<0)){var t=a/(a-b),p1=pp[e],p2=pp[(e+1)%4];cr.push([vx0+(p1[0]+(p2[0]-p1[0])*t)*fx,vy0+(p1[1]+(p2[1]-p1[1])*t)*fy]);}}
+    for(e=0;e+1<cr.length;e+=2){x.moveTo(X(cr[e][0]),Y(cr[e][1]));x.lineTo(X(cr[e+1][0]),Y(cr[e+1][1]));}}x.stroke();}
+  x.setLineDash([]);});
+ sc.items.forEach(function(it){if(it.k==="pt"){x.beginPath();x.arc(X(it.p[0]),Y(it.p[1]),it.r||5,0,TAU);x.fillStyle=it.col||ink;x.fill();x.strokeStyle=css("--card");x.lineWidth=2;x.stroke();if(it.lab){var dx=7,dy=-9;if(it.g){var vx=X(it.p[0])-X(it.g[0]),vy=Y(it.p[1])-Y(it.g[1]),l=Math.hypot(vx,vy)||1;dx=vx/l*13;dy=vy/l*13;}labs.push({px:X(it.p[0]),py:Y(it.p[1]),t:it.lab,col:it.col||ink,dx:dx,dy:dy,al:"center"});}}
+  else if(it.k==="sl"){var mx=(X(it.a[0])+X(it.b[0]))/2,my=(Y(it.a[1])+Y(it.b[1]))/2,vx2=mx-X(it.g[0]),vy2=my-Y(it.g[1]),l2=Math.hypot(vx2,vy2)||1;labs.push({px:mx,py:my,t:it.t,col:it.col||ink,dx:vx2/l2*(it.off||15),dy:vy2/l2*(it.off||15),al:"center"});}
+  else if(it.k==="txt")labs.push({px:X(it.p[0]),py:Y(it.p[1]),t:it.t,col:it.col||ink,dx:it.dx||0,dy:it.dy||0,al:it.al||"center"});});
+ x.font="600 12.5px system-ui";x.textBaseline="middle";labs.forEach(function(l){x.textAlign=l.al;x.lineWidth=4;x.strokeStyle=css("--card");x.strokeText(l.t,l.px+l.dx,l.py+l.dy);x.fillStyle=l.col;x.fillText(l.t,l.px+l.dx,l.py+l.dy);});}
+function angArc(V,P,Q,rp,col){var a=Math.atan2(P[1]-V[1],P[0]-V[0]),b=Math.atan2(Q[1]-V[1],Q[0]-V[0]),d=b-a;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;return d>0?{k:"arc",c:V,rp:rp,a0:a,a1:a+d,col:col,lw:1.8}:{k:"arc",c:V,rp:rp,a0:b,a1:b-d,col:col,lw:1.8};}
+function showFig2(N,out,pre,sc,legend,post){SC2[N]=sc;$(out).innerHTML=pre+'<div class="card" style="padding:8px"><canvas id="cv'+N+'" style="width:100%;display:block"></canvas></div>'+(legend&&legend.length?'<p class="hint">'+legend.map(function(l){return '<span style="color:'+l[0]+'">■</span> '+l[1];}).join(" &nbsp; ")+"</p>":"")+post;draw2(N);}
+hooks.r1=function(){draw2(1);};hooks.r2=function(){draw2(2);};hooks.r3=function(){if(window.drawT)drawT();};
+/* ===== form builder ===== */
+function makeForm(N,defs,I){var M=function(){return defs[+$(I.sel).value];},pf="f"+N+"_";
+ var html="",lastg=null;defs.forEach(function(d,i){if(d.g&&d.g!==lastg){if(lastg!==null)html+="</optgroup>";html+='<optgroup label="'+esc(d.g)+'">';lastg=d.g;}html+='<option value="'+i+'">'+esc(d.n)+"</option>";});if(lastg!==null)html+="</optgroup>";$(I.sel).innerHTML=html;
+ function build(){var m=M();$(I.fl).innerHTML=m.f.map(function(f,i){return f.o?'<div><label for="'+pf+i+'">'+esc(f.l)+'</label><select id="'+pf+i+'">'+f.o.map(function(o,k){return '<option value="'+k+'"'+(k===(f.d||0)?" selected":"")+">"+esc(o)+"</option>";}).join("")+"</select></div>":'<div><label for="'+pf+i+'">'+esc(f.l)+'</label><input id="'+pf+i+'" value="'+esc(f.d)+'" autocomplete="off"></div>';}).join("");
+  m.f.forEach(function(f,i){if(!f.o)$(pf+i).onkeydown=function(e){if(e.key==="Enter")run();};else $(pf+i).onchange=run;});
+  $(I.ex).innerHTML='<option value="">Load an example...</option>'+m.ex.map(function(e,i){return '<option value="'+i+'">'+esc(e[0])+"</option>";}).join("");}
+ function run(){var mm=$(I.msg);mm.textContent="";try{var m=M(),v=m.f.map(function(f,i){if(f.o)return +$(pf+i).value;try{return parseNumber($(pf+i).value);}catch(e){throw new UErr(f.l+" must be a number (fractions, sqrt(2) and pi are fine).");}}),r=m.run(v,{x:I.ck?$(I.ck).checked:true});showFig2(N,I.out,r.res,r.sc,r.leg,r.work);}catch(e){mm.textContent=errMsg(e);$(I.out).innerHTML="";SC2[N]=null;}}
+ $(I.sel).onchange=function(){build();run();};$(I.ex).onchange=function(){var i=$(I.ex).value;if(i==="")return;var m=M();m.ex[+i][1].forEach(function(val,k){$(pf+k).value=val;});$(I.ex).value="";run();};$(I.go).onclick=run;if(I.ck)$(I.ck).onchange=run;build();run();}
+/* ================= TAB 1: shapes ================= */
+(function(){
+function CL(){return {a:css("--c1"),b:css("--c2"),g:css("--grn"),r:css("--red"),k:css("--ink")};}
+function dist(p,q){return hyp(p[0]-q[0],p[1]-q[1]);}
+function rb(lines){return '<div class="res good">'+lines.map(function(l,i){return i===0?'<div class="f ans">'+l+"</div>":"<div>"+l+"</div>";}).join("")+"</div>";}
+function arcPts(c,r,a0,a1,n){var o=[],i;for(i=0;i<=n;i++){var a=a0+(a1-a0)*i/n;o.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);}return o;}
+function cen(pts){var x=0,y=0;pts.forEach(function(p){x+=p[0];y+=p[1];});return [x/pts.length,y/pts.length];}
+function tri(A,B,C,ex,tag){var a=dist(B,C),b=dist(C,A),c=dist(A,B),K=Math.abs((B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1]))/2,m=Math.max(a,b,c);if(K<=1e-9*m*m)throw new UErr("These sides or points do not make a triangle (they lie on one straight line, or the numbers are impossible).");
+ var cs=function(x,y,z){return Math.acos(Math.max(-1,Math.min(1,(y*y+z*z-x*x)/(2*y*z))));},aA=cs(a,b,c),aB=cs(b,c,a),aC=cs(c,a,b),D=function(r){return r*180/Math.PI;},s=(a+b+c)/2,per=2*s,r=K/s,Rc=a*b*c/(4*K),G=cen([A,B,C]),
+  I=[(a*A[0]+b*B[0]+c*C[0])/per,(a*A[1]+b*B[1]+c*C[1])/per],d=2*(A[0]*(B[1]-C[1])+B[0]*(C[1]-A[1])+C[0]*(A[1]-B[1])),
+  O=[((A[0]*A[0]+A[1]*A[1])*(B[1]-C[1])+(B[0]*B[0]+B[1]*B[1])*(C[1]-A[1])+(C[0]*C[0]+C[1]*C[1])*(A[1]-B[1]))/d,((A[0]*A[0]+A[1]*A[1])*(C[0]-B[0])+(B[0]*B[0]+B[1]*B[1])*(A[0]-C[0])+(C[0]*C[0]+C[1]*C[1])*(B[0]-A[0]))/d],
+  tol=1e-7,sideT=(near(a,b,m)&&near(b,c,m))?"equilateral (all sides equal)":(near(a,b,m)||near(b,c,m)||near(a,c,m))?"isosceles (two sides equal)":"scalene (all sides different)",mx=Math.max(aA,aB,aC),angT=Math.abs(D(mx)-90)<1e-7?"right-angled":D(mx)>90?"obtuse":"acute",
+  ha=2*K/a,hb=2*K/b,hc=2*K/c,ma=Math.sqrt(2*b*b+2*c*c-a*a)/2,mb=Math.sqrt(2*a*a+2*c*c-b*b)/2,mc=Math.sqrt(2*a*a+2*b*b-c*c)/2,CLr=CL();
+ var res=rb(["Area = "+fn(K)+"&nbsp; Perimeter = "+fn(per),"sides a = "+fn(a)+", b = "+fn(b)+", c = "+fn(c),"angles A = "+fn(D(aA))+"°, B = "+fn(D(aB))+"°, C = "+fn(D(aC))+"°","This is "+(angT==="acute"||angT==="obtuse"?(angT==="acute"?"an ":"an "):"a ")+angT+", "+sideT+" triangle."]);
+ var work=sec("Sides, angles and type",["Sides: a = BC = "+fn(a)+", b = CA = "+fn(b)+", c = AB = "+fn(c),"Angles (law of cosines, cos A = (b² + c² − a²) / 2bc, and so on): A = <b>"+fn(D(aA))+"°</b>, B = <b>"+fn(D(aB))+"°</b>, C = <b>"+fn(D(aC))+"°</b>; they add up to "+fn(D(aA+aB+aC))+"°.","Type: "+angT+" and "+sideT+"."])+
+  sec("Area (three ways)",["Heron: s = (a + b + c)/2 = "+fn(s)+", Area = √[s(s−a)(s−b)(s−c)] = √["+fn(s)+"×"+fn(s-a)+"×"+fn(s-b)+"×"+fn(s-c)+"] = <b>"+fn(K)+"</b>","Two sides and the angle between: ½ab sin C = ½ × "+fn(a)+" × "+fn(b)+" × sin("+fn(D(aC))+"°) = "+fn(a*b*Math.sin(aC)/2),"Base and height: ½ × a × h<sub>a</sub> = ½ × "+fn(a)+" × "+fn(ha)+" = "+fn(a*ha/2)])+
+  sec("Heights, medians and circles",["Heights: h<sub>a</sub> = 2K/a = "+fn(ha)+", h<sub>b</sub> = "+fn(hb)+", h<sub>c</sub> = "+fn(hc),"Medians (vertex to the middle of the opposite side): m<sub>a</sub> = ½√(2b² + 2c² − a²) = "+fn(ma)+", m<sub>b</sub> = "+fn(mb)+", m<sub>c</sub> = "+fn(mc),"Inradius (circle inside touching all sides) r = K/s = "+fn(K)+" / "+fn(s)+" = <b>"+fn(r)+"</b>, incentre "+P2(I),"Circumradius (circle through all corners) R = abc / 4K = <b>"+fn(Rc)+"</b>, circumcentre "+P2(O),"Centroid (where the medians cross) = "+P2(G),"Law of sines check: a/sin A = "+fn(a/Math.sin(aA))+" = 2R = "+fn(2*Rc)]);
+ var items=[{k:"poly",pts:[A,B,C],col:CLr.a,fill:1,lw:2.6},{k:"sl",a:B,b:C,g:G,t:"a = "+fn(a),col:CLr.k},{k:"sl",a:C,b:A,g:G,t:"b = "+fn(b),col:CLr.k},{k:"sl",a:A,b:B,g:G,t:"c = "+fn(c),col:CLr.k},angArc(A,B,C,16,CLr.b),angArc(B,C,A,16,CLr.b),angArc(C,A,B,16,CLr.b),{k:"pt",p:A,col:CLr.k,lab:"A",g:G},{k:"pt",p:B,col:CLr.k,lab:"B",g:G},{k:"pt",p:C,col:CLr.k,lab:"C",g:G}],leg=[[CLr.a,"triangle"]];
+ if(ex){items.unshift({k:"circ",c:O,r:Rc,col:CLr.b,dash:[6,4],lw:1.8},{k:"circ",c:I,r:r,col:CLr.g,dash:[5,4],lw:1.8});items.push({k:"pt",p:I,col:CLr.g,r:4,lab:"I"});items.push({k:"pt",p:O,col:CLr.b,r:4,lab:"O"});leg.push([CLr.g,"incircle (centre I)"],[CLr.b,"circumcircle (centre O)"]);}
+ return {res:res,work:work,sc:{pts:[A,B,C],items:items,minSpan:1},leg:leg};}
+function rad(d){return d*Math.PI/180;}
+function polyShape(pts,ex,extra){var C=CL(),g=cen(pts),items=[{k:"poly",pts:pts,col:C.a,fill:1,lw:2.6}];if(extra)extra(items,C,g);return items;}
+var S=[
+ {n:"Circle",f:[{l:"What you know",o:["radius r","diameter d","circumference C","area A"]},{l:"Its value",d:"5"}],ex:[["Radius 5",["0","5"]],["Circumference 31.4159",["2","31.4159"]],["Area 100",["3","100"]]],run:function(v,o){var k=posN(v[1],"The value"),r=v[0]===0?k:v[0]===1?k/2:v[0]===2?k/(2*Math.PI):Math.sqrt(k/Math.PI),C=CL(),how=["r = "+fn(k),"r = d/2 = "+fn(k)+" / 2 = "+fn(r),"r = C / 2π = "+fn(k)+" / 2π = "+fn(r),"r = √(A/π) = √("+fn(k)+" / π) = "+fn(r)][v[0]];
+  return {res:rb(["Area = πr² = "+fn(Math.PI*r*r),"Circumference = 2πr = "+fn(2*Math.PI*r),"radius "+fn(r)+", diameter "+fn(2*r)]),work:sec("Working",["Find the radius: "+how,"Diameter d = 2r = "+fn(2*r),"Circumference C = 2πr = 2 × π × "+fn(r)+" = <b>"+fn(2*Math.PI*r)+"</b> (also C = πd)","Area A = πr² = π × "+fn(r)+"² = <b>"+fn(Math.PI*r*r)+"</b>","Half-circle: area "+fn(Math.PI*r*r/2)+", perimeter "+fn(Math.PI*r+2*r)]),sc:{pts:[[0,0]],items:[{k:"circ",c:[0,0],r:r,col:C.a,fill:1,lw:2.6},{k:"line",a:[0,0],b:[r,0],col:C.r},o.x?{k:"line",a:[-r,0],b:[r,0],col:C.b,dash:[6,4],lw:1.8}:{k:"txt",p:[0,0],t:""},{k:"txt",p:[r/2,0],t:"r = "+fn(r),dy:-12,col:C.r},{k:"pt",p:[0,0],col:C.k,r:4}],minSpan:1},leg:[[C.a,"circle"],[C.r,"radius"]].concat(o.x?[[C.b,"diameter"]]:[])};}},
+ {n:"Circle sector, arc and segment",f:[{l:"Radius r",d:"6"},{l:"Angle at the centre (degrees)",d:"80"}],ex:[["r = 6, 80°",["6","80"]],["Quarter circle, r = 10",["10","90"]]],run:function(v,o){var r=posN(v[0],"The radius"),t=v[1];if(!(t>0&&t<=360))throw new UErr("The angle must be between 0 and 360 degrees.");var th=rad(t),arc=r*th,sa=r*r*th/2,ch=2*r*Math.sin(th/2),sg=r*r*(th-Math.sin(th))/2,C=CL(),a0=-th/2,pts=[[0,0]].concat(arcPts([0,0],r,a0,th/2,60));
+  return {res:rb(["Arc length = "+fn(arc)+"&nbsp; Sector area = "+fn(sa),"Chord = "+fn(ch)+"&nbsp; Segment area = "+fn(sg),"Sector perimeter = "+fn(2*r+arc)]),work:sec("Working",["θ in radians = "+fn(t)+" × π/180 = "+fn(th),"Arc length s = rθ = "+fn(r)+" × "+fn(th)+" = <b>"+fn(arc)+"</b> (a fraction "+fn(t/360)+" of the circumference)","Sector area = ½r²θ = ½ × "+fn(r)+"² × "+fn(th)+" = <b>"+fn(sa)+"</b>","Chord length = 2r sin(θ/2) = <b>"+fn(ch)+"</b>","Segment area (between chord and arc) = ½r²(θ − sin θ) = <b>"+fn(sg)+"</b>; the triangle part = ½r² sin θ = "+fn(r*r*Math.sin(th)/2),"Perimeter of the sector = 2r + arc = "+fn(2*r+arc)]),sc:{pts:pts,items:[{k:"circ",c:[0,0],r:r,col:C.k,dash:[4,5],lw:1,fill:0},{k:"poly",pts:pts,col:C.a,fill:1,lw:2.6},o.x?{k:"line",a:pts[1],b:pts[pts.length-1],col:C.b,dash:[6,4],lw:2}:{k:"txt",p:[0,0],t:""},{k:"txt",p:[r*.5*Math.cos(a0),r*.5*Math.sin(a0)],t:"r",dy:10,col:C.k},{k:"txt",p:[r*.35,0],t:fn(t)+"°",col:C.r}],minSpan:1},leg:[[C.a,"sector"]].concat(o.x?[[C.b,"chord"]]:[])};}},
+ {g:"Triangles",n:"Triangle: three sides",f:[{l:"Side a",d:"5"},{l:"Side b",d:"6"},{l:"Side c",d:"7"}],ex:[["5, 6, 7",["5","6","7"]],["3, 4, 5 (right angle)",["3","4","5"]],["Equilateral, side 4",["4","4","4"]],["Impossible: 1, 2, 5",["1","2","5"]]],run:function(v,o){var a=posN(v[0],"a"),b=posN(v[1],"b"),c=posN(v[2],"c");if(a+b<=c||a+c<=b||b+c<=a)throw new UErr("These cannot be the sides of a triangle: each side must be shorter than the other two added together.");var x=(c*c+b*b-a*a)/(2*c);return tri([0,0],[c,0],[x,Math.sqrt(Math.max(0,b*b-x*x))],o.x);}},
+ {g:"Triangles",n:"Triangle: two sides and the angle between (SAS)",f:[{l:"Side a",d:"7"},{l:"Side b",d:"5"},{l:"Angle C between them (degrees)",d:"60"}],ex:[["7, 5, 60°",["7","5","60"]],["Right angle: 3, 4, 90°",["3","4","90"]]],run:function(v,o){var a=posN(v[0],"a"),b=posN(v[1],"b"),C=v[2];if(!(C>0&&C<180))throw new UErr("The angle must be between 0 and 180 degrees.");return tri([b*Math.cos(rad(C)),b*Math.sin(rad(C))],[a,0],[0,0],o.x);}},
+ {g:"Triangles",n:"Triangle: two angles and the side between (ASA)",f:[{l:"Angle A (degrees)",d:"40"},{l:"Angle B (degrees)",d:"60"},{l:"Side c (between A and B)",d:"8"}],ex:[["40°, 60°, c = 8",["40","60","8"]]],run:function(v,o){var A=v[0],B=v[1],c=posN(v[2],"c");if(!(A>0&&B>0&&A+B<180))throw new UErr("Both angles must be positive and add up to less than 180 degrees.");var Cc=180-A-B,b=c*Math.sin(rad(B))/Math.sin(rad(Cc));return tri([0,0],[c,0],[b*Math.cos(rad(A)),b*Math.sin(rad(A))],o.x);}},
+ {g:"Triangles",n:"Triangle: two angles and a side not between them (AAS)",f:[{l:"Angle A (degrees)",d:"50"},{l:"Angle B (degrees)",d:"70"},{l:"Side a (opposite A)",d:"6"}],ex:[["50°, 70°, a = 6",["50","70","6"]]],run:function(v,o){var A=v[0],B=v[1],a=posN(v[2],"a");if(!(A>0&&B>0&&A+B<180))throw new UErr("Both angles must be positive and add up to less than 180 degrees.");var Cc=180-A-B,c=a*Math.sin(rad(Cc))/Math.sin(rad(A)),b=a*Math.sin(rad(B))/Math.sin(rad(A));return tri([0,0],[c,0],[b*Math.cos(rad(A)),b*Math.sin(rad(A))],o.x);}},
+ {g:"Triangles",n:"Triangle: from the coordinates of the corners",f:[{l:"A x",d:"0"},{l:"A y",d:"0"},{l:"B x",d:"6"},{l:"B y",d:"1"},{l:"C x",d:"2"},{l:"C y",d:"5"}],ex:[["(0,0), (6,1), (2,5)",["0","0","6","1","2","5"]],["(1,1), (4,1), (1,5): right-angled",["1","1","4","1","1","5"]]],run:function(v,o){return tri([v[0],v[1]],[v[2],v[3]],[v[4],v[5]],o.x);}},
+ {g:"Four-sided shapes",n:"Rectangle",f:[{l:"Width",d:"8"},{l:"Height",d:"5"}],ex:[["8 by 5",["8","5"]]],run:function(v,o){var w=posN(v[0],"The width"),h=posN(v[1],"The height"),C=CL(),pts=[[0,0],[w,0],[w,h],[0,h]],d=hyp(w,h);return {res:rb(["Area = w × h = "+fn(w*h),"Perimeter = 2(w + h) = "+fn(2*(w+h)),"Diagonal = "+fn(d)]),work:sec("Working",["Area = width × height = "+fn(w)+" × "+fn(h)+" = <b>"+fn(w*h)+"</b>","Perimeter = 2 × (width + height) = 2 × "+fn(w+h)+" = <b>"+fn(2*(w+h))+"</b>","Diagonal (Pythagoras) = √(w² + h²) = √("+fn(w*w)+" + "+fn(h*h)+") = <b>"+fn(d)+"</b>","The diagonal makes an angle of "+fn(Math.atan2(h,w)*180/Math.PI)+"° with the base."]),sc:{pts:pts,items:polyShape(pts,o.x,function(it,c,g){it.push({k:"sl",a:pts[0],b:pts[1],g:g,t:"w = "+fn(w)},{k:"sl",a:pts[1],b:pts[2],g:g,t:"h = "+fn(h)});if(o.x)it.push({k:"line",a:pts[0],b:pts[2],col:c.b,dash:[6,4],lw:1.8},{k:"line",a:pts[1],b:pts[3],col:c.b,dash:[6,4],lw:1.8});}),minSpan:1},leg:[[C.a,"rectangle"]].concat(o.x?[[C.b,"diagonals"]]:[])};}},
+ {g:"Four-sided shapes",n:"Square",f:[{l:"Side",d:"6"}],ex:[["Side 6",["6"]]],run:function(v,o){var s=posN(v[0],"The side"),C=CL(),pts=[[0,0],[s,0],[s,s],[0,s]];return {res:rb(["Area = s² = "+fn(s*s),"Perimeter = 4s = "+fn(4*s),"Diagonal = s√2 = "+fn(s*Math.SQRT2)]),work:sec("Working",["Area = s² = "+fn(s)+"² = <b>"+fn(s*s)+"</b>","Perimeter = 4s = <b>"+fn(4*s)+"</b>","Diagonal = s√2 = <b>"+fn(s*Math.SQRT2)+"</b>","Circle inside (touching the sides): radius "+fn(s/2)+"; circle through the corners: radius "+fn(s*Math.SQRT2/2)]),sc:{pts:pts,items:polyShape(pts,o.x,function(it,c,g){it.push({k:"sl",a:pts[0],b:pts[1],g:g,t:"s = "+fn(s)});if(o.x)it.push({k:"line",a:pts[0],b:pts[2],col:c.b,dash:[6,4],lw:1.8},{k:"line",a:pts[1],b:pts[3],col:c.b,dash:[6,4],lw:1.8});}),minSpan:1},leg:[[C.a,"square"]].concat(o.x?[[C.b,"diagonals"]]:[])};}},
+ {g:"Four-sided shapes",n:"Parallelogram",f:[{l:"Base b",d:"8"},{l:"Slanted side a",d:"5"},{l:"Angle between them (degrees)",d:"60"}],ex:[["8, 5, 60°",["8","5","60"]]],run:function(v,o){var b=posN(v[0],"The base"),a=posN(v[1],"The side"),t=v[2];if(!(t>0&&t<180))throw new UErr("The angle must be between 0 and 180 degrees.");var h=a*Math.sin(rad(t)),sh=a*Math.cos(rad(t)),C=CL(),pts=[[0,0],[b,0],[b+sh,h],[sh,h]],d1=dist(pts[0],pts[2]),d2=dist(pts[1],pts[3]);
+  return {res:rb(["Area = b × h = "+fn(b*h),"Perimeter = 2(a + b) = "+fn(2*(a+b)),"height "+fn(h)+"; diagonals "+fn(d1)+" and "+fn(d2)]),work:sec("Working",["Height h = a sin θ = "+fn(a)+" × sin("+fn(t)+"°) = "+fn(h),"Area = base × height = "+fn(b)+" × "+fn(h)+" = <b>"+fn(b*h)+"</b> (also ab sin θ)","Perimeter = 2(a + b) = <b>"+fn(2*(a+b))+"</b>","Diagonals (law of cosines): "+fn(d1)+" and "+fn(d2),"Check: p² + q² = 2(a² + b²): "+fn(d1*d1+d2*d2)+" = "+fn(2*(a*a+b*b))]),sc:{pts:pts,items:polyShape(pts,o.x,function(it,c,g){it.push({k:"sl",a:pts[0],b:pts[1],g:g,t:"b = "+fn(b)},{k:"sl",a:pts[1],b:pts[2],g:g,t:"a = "+fn(a)});if(o.x){it.push({k:"line",a:pts[3],b:[sh,0],col:c.r,dash:[5,4],lw:2},{k:"txt",p:[sh,h/2],t:"h = "+fn(h),dx:-8,al:"right",col:c.r});it.push({k:"line",a:pts[0],b:pts[2],col:c.b,dash:[6,4],lw:1.6},{k:"line",a:pts[1],b:pts[3],col:c.b,dash:[6,4],lw:1.6});}}),minSpan:1},leg:[[C.a,"parallelogram"]].concat(o.x?[[C.r,"height"],[C.b,"diagonals"]]:[])};}},
+ {g:"Four-sided shapes",n:"Rhombus (from its diagonals)",f:[{l:"Diagonal p",d:"10"},{l:"Diagonal q",d:"6"}],ex:[["10 and 6",["10","6"]]],run:function(v,o){var p=posN(v[0],"p"),q=posN(v[1],"q"),s=hyp(p/2,q/2),C=CL(),pts=[[p/2,0],[0,q/2],[-p/2,0],[0,-q/2]],t=2*Math.atan2(q/2,p/2)*180/Math.PI;
+  return {res:rb(["Area = pq/2 = "+fn(p*q/2),"Side = "+fn(s)+", perimeter = "+fn(4*s),"angles "+fn(t)+"° and "+fn(180-t)+"°"]),work:sec("Working",["Area = ½ × p × q = ½ × "+fn(p)+" × "+fn(q)+" = <b>"+fn(p*q/2)+"</b>","The diagonals cross at right angles and cut each other in half, so each side is √((p/2)² + (q/2)²) = √("+fn(p*p/4)+" + "+fn(q*q/4)+") = <b>"+fn(s)+"</b>","Perimeter = 4 × side = <b>"+fn(4*s)+"</b>","Corner angles: "+fn(t)+"° and "+fn(180-t)+"° (opposite corners are equal; neighbours add up to 180°)","Height = area / side = "+fn(p*q/2/s)]),sc:{pts:pts,items:polyShape(pts,o.x,function(it,c){it.push({k:"line",a:pts[0],b:pts[2],col:c.b,dash:[6,4],lw:1.8},{k:"line",a:pts[1],b:pts[3],col:c.b,dash:[6,4],lw:1.8},{k:"txt",p:[p/4,0],t:"p/2",dy:-10,col:c.b},{k:"txt",p:[0,q/4],t:"q/2",dx:6,al:"left",col:c.b});it.push({k:"sl",a:pts[0],b:pts[1],g:[0,0],t:"side "+fn(s)});}),minSpan:1},leg:[[C.a,"rhombus"],[C.b,"diagonals"]]};}},
+ {g:"Four-sided shapes",n:"Trapezium (trapezoid)",f:[{l:"Bottom side a (parallel)",d:"10"},{l:"Top side b (parallel)",d:"6"},{l:"Height h",d:"4"},{l:"Top side starts this far right of the bottom-left corner",d:"2"}],ex:[["10, 6, height 4, symmetric",["10","6","4","2"]],["Right-angled (slope on the right only)",["8","5","3","0"]]],run:function(v,o){var a=posN(v[0],"a"),b=posN(v[1],"b"),h=posN(v[2],"The height"),s=v[3],C=CL(),pts=[[0,0],[a,0],[s+b,h],[s,h]],l1=hyp(s,h),l2=hyp(a-b-s,h);
+  return {res:rb(["Area = ½(a + b) × h = "+fn((a+b)*h/2),"Perimeter = a + b + legs = "+fn(a+b+l1+l2),"legs "+fn(l1)+" and "+fn(l2)+"; mid-line "+fn((a+b)/2)]),work:sec("Working",["Area = ½ × (a + b) × h = ½ × ("+fn(a)+" + "+fn(b)+") × "+fn(h)+" = <b>"+fn((a+b)*h/2)+"</b>","Left leg = √("+fn(s)+"² + "+fn(h)+"²) = "+fn(l1)+"; right leg = √("+fn(a-b-s)+"² + "+fn(h)+"²) = "+fn(l2),"Perimeter = "+fn(a)+" + "+fn(b)+" + "+fn(l1)+" + "+fn(l2)+" = <b>"+fn(a+b+l1+l2)+"</b>","Mid-line (halfway between the parallel sides) = (a + b)/2 = "+fn((a+b)/2)]),sc:{pts:pts,items:polyShape(pts,o.x,function(it,c,g){it.push({k:"sl",a:pts[0],b:pts[1],g:g,t:"a = "+fn(a)},{k:"sl",a:pts[2],b:pts[3],g:g,t:"b = "+fn(b)});if(o.x)it.push({k:"line",a:pts[3],b:[s,0],col:c.r,dash:[5,4],lw:2},{k:"txt",p:[s,h/2],t:"h = "+fn(h),dx:-6,al:"right",col:c.r});}),minSpan:1},leg:[[C.a,"trapezium"]].concat(o.x?[[C.r,"height"]]:[])};}},
+ {n:"Regular polygon",f:[{l:"Number of sides n",d:"6"},{l:"Side length s",d:"4"}],ex:[["Hexagon, side 4",["6","4"]],["Pentagon, side 5",["5","5"]],["Octagon, side 3",["8","3"]]],run:function(v,o){var n=v[0],s=posN(v[1],"The side");if(n!==Math.floor(n)||n<3||n>60)throw new UErr("The number of sides must be a whole number from 3 to 60.");var ap=s/(2*Math.tan(Math.PI/n)),R=s/(2*Math.sin(Math.PI/n)),per=n*s,A=per*ap/2,C=CL(),pts=[],i;for(i=0;i<n;i++)pts.push([R*Math.cos(Math.PI/2+TAU*i/n),R*Math.sin(Math.PI/2+TAU*i/n)]);
+  return {res:rb(["Area = ½ × perimeter × apothem = "+fn(A),"Perimeter = ns = "+fn(per),"each interior angle = "+fn((n-2)*180/n)+"°"]),work:sec("Working",["Interior angle = (n − 2) × 180° / n = "+fn((n-2)*180/n)+"°; exterior angle = 360° / n = "+fn(360/n)+"°; angle sum = "+fn((n-2)*180)+"°","Apothem (centre to the middle of a side) = s / (2 tan(180°/n)) = <b>"+fn(ap)+"</b>","Circumradius (centre to a corner) = s / (2 sin(180°/n)) = <b>"+fn(R)+"</b>","Perimeter = n × s = "+fn(n)+" × "+fn(s)+" = <b>"+fn(per)+"</b>","Area = ½ × perimeter × apothem = ½ × "+fn(per)+" × "+fn(ap)+" = <b>"+fn(A)+"</b>","Diagonals: n(n − 3)/2 = "+fn(n*(n-3)/2)]),sc:{pts:pts,items:[{k:"poly",pts:pts,col:C.a,fill:1,lw:2.6}].concat(o.x?[{k:"circ",c:[0,0],r:R,col:C.b,dash:[6,4],lw:1.6},{k:"line",a:[0,0],b:[(pts[0][0]+pts[1%n][0])/2,(pts[0][1]+pts[1%n][1])/2],col:C.r,lw:2},{k:"line",a:[0,0],b:pts[0],col:C.b,lw:1.6}]:[]).concat([{k:"sl",a:pts[0],b:pts[1%n],g:[0,0],t:"s = "+fn(s)}]),minSpan:1},leg:[[C.a,n+"-gon"]].concat(o.x?[[C.b,"circumscribed circle (radius "+fn(R)+")"],[C.r,"apothem"]]:[])};}},
+ {n:"Ellipse",f:[{l:"Semi-axis a (horizontal)",d:"5"},{l:"Semi-axis b (vertical)",d:"3"}],ex:[["a = 5, b = 3",["5","3"]]],run:function(v,o){var a=posN(v[0],"a"),b=posN(v[1],"b"),C=CL(),per=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b))),mj=Math.max(a,b),mn=Math.min(a,b),c=Math.sqrt(mj*mj-mn*mn),pts=[],i;for(i=0;i<=120;i++)pts.push([a*Math.cos(TAU*i/120),b*Math.sin(TAU*i/120)]);
+  return {res:rb(["Area = πab = "+fn(Math.PI*a*b),"Perimeter ≈ "+fn(per)+" (Ramanujan's formula)","eccentricity "+fn(c/mj)]),work:sec("Working",["Area = π × a × b = π × "+fn(a)+" × "+fn(b)+" = <b>"+fn(Math.PI*a*b)+"</b>","Perimeter has no exact simple formula; Ramanujan's approximation π[3(a + b) − √((3a + b)(a + 3b))] = <b>"+fn(per)+"</b>","Distance from the centre to each focus: c = √(a² − b²) = "+fn(c),"Eccentricity e = c / "+(a>=b?"a":"b")+" = "+fn(c/mj)+" (0 would be a circle)"]),sc:{pts:pts,items:[{k:"poly",pts:pts,col:C.a,fill:1,lw:2.6},{k:"line",a:[0,0],b:[a,0],col:C.r},{k:"line",a:[0,0],b:[0,b],col:C.b},{k:"txt",p:[a/2,0],t:"a",dy:-10,col:C.r},{k:"txt",p:[0,b/2],t:"b",dx:8,al:"left",col:C.b}].concat(o.x&&c>1e-9?(a>=b?[{k:"pt",p:[c,0],col:C.g,r:4,lab:"F₁"},{k:"pt",p:[-c,0],col:C.g,r:4,lab:"F₂"}]:[{k:"pt",p:[0,c],col:C.g,r:4,lab:"F₁"},{k:"pt",p:[0,-c],col:C.g,r:4,lab:"F₂"}]):[]),minSpan:1},leg:[[C.a,"ellipse"]].concat(o.x?[[C.g,"foci"]]:[])};}}
+];
+makeForm(1,S,{sel:"smode",fl:"sflds",go:"sgo",ex:"sex",out:"sout",msg:"sm",ck:"sx"});
+})();
+/* ================= TAB 2: analytic geometry ================= */
+(function(){
+function CL(){return {a:css("--c1"),b:css("--c2"),g:css("--grn"),r:css("--red"),k:css("--ink")};}
+function rb(lines){return '<div class="res good">'+lines.map(function(l,i){return i===0?'<div class="f ans">'+l+"</div>":"<div>"+l+"</div>";}).join("")+"</div>";}
+function xm(n,h){return n+(Math.abs(h)<1e-12?"":(h<0?" + "+fn(-h):" − "+fn(h)));}
+function dist(p,q){return hyp(p[0]-q[0],p[1]-q[1]);}
+function lineItems(A,B,C,col,lab){var d=[-B,A];return {k:"xline",p:Math.abs(B)>Math.abs(A)?[0,-C/B]:[-C/A,0],d:d,col:col,lab:lab};}
+function chkLine(A,B){if(Math.abs(A)<1e-12&&Math.abs(B)<1e-12)throw new UErr("A and B cannot both be 0: that is not a line.");}
+function lineWork(A,B,C){var o=[];o.push("General form: <b>"+lineEqG(A,B,C)+"</b>");o.push("Slope-intercept form: <b>"+lineEqY(A,B,C)+"</b>"+(Math.abs(B)<1e-12?" (a vertical line has no slope)":""));if(Math.abs(B)>1e-12)o.push("Slope m = −A/B = "+fn(-A/B)+", y-intercept = −C/B = "+fn(-C/B));if(Math.abs(A)>1e-12)o.push("x-intercept = −C/A = "+fn(-C/A));o.push("Distance from the origin = |C| / √(A² + B²) = "+fn(Math.abs(C)/hyp(A,B)));o.push("Normal vector (A, B) = "+P2([A,B])+"; direction vector (−B, A) = "+P2([-B,A])+(Math.abs(B)>1e-12?"; angle with the x-axis = "+fn(Math.atan(-A/B)*180/Math.PI)+"°":"; angle with the x-axis = 90°"));return o;}
+function genLine(A,B,C,col,lab){return lineItems(A,B,C,col,lab);}
+function icp(A,B,C){var pts=[];if(Math.abs(A)>1e-12)pts.push([-C/A,0]);if(Math.abs(B)>1e-12)pts.push([0,-C/B]);return pts;}
+function Ell(a,b,h,k){return function(x,y){return ((x-h)/a)*((x-h)/a)+((y-k)/b)*((y-k)/b)-1;};}
+var AM=[
+ {g:"Lines",n:"Line through two points",f:[{l:"Point 1 x",d:"1"},{l:"Point 1 y",d:"2"},{l:"Point 2 x",d:"5"},{l:"Point 2 y",d:"4"}],ex:[["(1, 2) and (5, 4)",["1","2","5","4"]],["Vertical line",["3","-1","3","4"]],["Horizontal line",["-2","3","4","3"]]],run:function(v){var x1=v[0],y1=v[1],x2=v[2],y2=v[3],C=CL();if(x1===x2&&y1===y2)throw new UErr("The two points are the same, so they do not determine a line.");var A=y2-y1,B=x1-x2,Cc=-(A*x1+B*y1),d=dist([x1,y1],[x2,y2]),mid=[(x1+x2)/2,(y1+y2)/2],pb=[B,-A];
+  return {res:rb([lineEqY(A,B,Cc),lineEqG(A,B,Cc),"distance between the points = "+fn(d)+", midpoint "+P2(mid)]),work:sec("Working",["Slope m = (y₂ − y₁)/(x₂ − x₁) = ("+fn(y2)+" − "+fp(y1)+") / ("+fn(x2)+" − "+fp(x1)+")"+(x1===x2?" → vertical line":" = <b>"+fn((y2-y1)/(x2-x1))+"</b>"),"Distance = √((x₂ − x₁)² + (y₂ − y₁)²) = √("+fn((x2-x1)*(x2-x1))+" + "+fn((y2-y1)*(y2-y1))+") = <b>"+fn(d)+"</b>","Midpoint = ((x₁ + x₂)/2, (y₁ + y₂)/2) = <b>"+P2(mid)+"</b>"].concat(lineWork(A,B,Cc)).concat(["Perpendicular bisector (the line through the midpoint at right angles): <b>"+lineEqY(B,-A,-(B*mid[0]-A*mid[1]))+"</b>"])),sc:{grid:1,pts:[[x1,y1],[x2,y2],mid],items:[genLine(A,B,Cc,C.a,"line"),genLine(B,-A,-(B*mid[0]-A*mid[1]),C.b,""),{k:"pt",p:[x1,y1],col:C.k,lab:"P₁"},{k:"pt",p:[x2,y2],col:C.k,lab:"P₂"},{k:"pt",p:mid,col:C.g,lab:"M"}].map(function(i){if(i.k==="xline"&&i.col===C.b)i.dash=[6,4];return i;})},leg:[[C.a,"the line"],[C.b,"perpendicular bisector"],[C.g,"midpoint M"]]};}},
+ {g:"Lines",n:"Line from a point and a slope",f:[{l:"Point x",d:"2"},{l:"Point y",d:"1"},{l:"Slope m",d:"-1.5"}],ex:[["Through (2, 1) with slope −1.5",["2","1","-1.5"]],["Slope 0 (horizontal)",["0","4","0"]]],run:function(v){var x0=v[0],y0=v[1],m=v[2],C=CL(),A=-m,B=1,Cc=m*x0-y0;return {res:rb([lineEqY(A,B,Cc),lineEqG(A,B,Cc)]),work:sec("Working",["Point-slope form: y − "+fp(y0)+" = "+fp(m)+"("+xm("x",x0)+")","Multiply out: y = "+fn(m)+"x + "+fn(y0-m*x0),"Angle the line makes with the x-axis: arctan("+fn(m)+") = <b>"+fn(Math.atan(m)*180/Math.PI)+"°</b>","A line perpendicular to it has slope "+(m===0?"undefined (vertical)":fn(-1/m))+"; a parallel line has slope "+fn(m)+"."].concat(lineWork(A,B,Cc))),sc:{grid:1,pts:[[x0,y0]].concat(icp(A,B,Cc)),items:[genLine(A,B,Cc,C.a,"line"),{k:"pt",p:[x0,y0],col:C.k,lab:"P"}]},leg:[[C.a,"the line"]]};}},
+ {g:"Lines",n:"Line from the equation Ax + By + C = 0",f:[{l:"A",d:"3"},{l:"B",d:"-4"},{l:"C",d:"8"}],ex:[["3x − 4y + 8 = 0",["3","-4","8"]],["x − 2 = 0 (vertical)",["1","0","-2"]]],run:function(v){var A=v[0],B=v[1],Cc=v[2],C=CL();chkLine(A,B);return {res:rb([lineEqY(A,B,Cc),lineEqG(A,B,Cc)]),work:sec("Working",lineWork(A,B,Cc)),sc:{grid:1,pts:icp(A,B,Cc).concat([[0,0]]),items:[genLine(A,B,Cc,C.a,"line"),{k:"line",a:[0,0],b:[-A*Cc/(A*A+B*B),-B*Cc/(A*A+B*B)],col:C.r,dash:[5,4]},{k:"pt",p:[-A*Cc/(A*A+B*B),-B*Cc/(A*A+B*B)],col:C.r,lab:"closest to O"}]},leg:[[C.a,"the line"],[C.r,"shortest distance from the origin"]]};}},
+ {g:"Lines",n:"Two lines: intersection and angle",f:[{l:"Line 1: A₁",d:"1"},{l:"Line 1: B₁",d:"1"},{l:"Line 1: C₁",d:"-4"},{l:"Line 2: A₂",d:"2"},{l:"Line 2: B₂",d:"-1"},{l:"Line 2: C₂",d:"-2"}],ex:[["x + y = 4 and 2x − y = 2",["1","1","-4","2","-1","-2"]],["Parallel lines",["1","2","-3","2","4","5"]],["Perpendicular lines",["1","2","-3","2","-1","0"]]],run:function(v){var A1=v[0],B1=v[1],C1=v[2],A2=v[3],B2=v[4],C2=v[5],C=CL();chkLine(A1,B1);chkLine(A2,B2);var det=A1*B2-A2*B1,sc=hyp(A1,B1)*hyp(A2,B2),dt=A1*A2+B1*B2,ang=Math.atan2(Math.abs(det),dt)*180/Math.PI,w=["Line 1: "+lineEqG(A1,B1,C1)+" ("+lineEqY(A1,B1,C1)+")","Line 2: "+lineEqG(A2,B2,C2)+" ("+lineEqY(A2,B2,C2)+")"],items=[genLine(A1,B1,C1,C.a,"L₁"),genLine(A2,B2,C2,C.b,"L₂")],pts=icp(A1,B1,C1).concat(icp(A2,B2,C2)),res;
+  w.push("Angle between the lines: tan θ = |m₂ − m₁| / (1 + m₁m₂); using the normals, cos θ = |A₁A₂ + B₁B₂| / (√(A₁² + B₁²) √(A₂² + B₂²)) = "+fn(Math.abs(dt))+" / "+fn(sc)+", so θ = <b>"+fn(Math.min(ang,180-ang))+"°</b>");
+  if(Math.abs(det)<=1e-9*sc){var same=near(A1*C2-A2*C1,0,sc*Math.max(Math.abs(C1),Math.abs(C2)))&&near(B1*C2-B2*C1,0,sc*Math.max(Math.abs(C1),Math.abs(C2)));if(same){res=["The two equations describe the <b>same line</b>."];w.push("The coefficients are proportional (including C), so the lines coincide.");}else{var dd=Math.abs(C2-C1*(Math.abs(A1)>1e-12?A2/A1:B2/B1))/hyp(A2,B2);res=["The lines are <b>parallel</b>, "+fn(dd)+" apart."];w.push("The slopes are equal, so there is no intersection. Distance between them = "+fn(dd)+".");}}
+  else{var x=(B1*C2-B2*C1)/det,y=(C1*A2-C2*A1)/det;res=["The lines meet at <b>"+P2([x,y])+"</b>."];w.push("Solve the two equations together: x = (B₁C₂ − B₂C₁)/(A₁B₂ − A₂B₁) = "+fn(x)+", y = (C₁A₂ − C₂A₁)/(A₁B₂ − A₂B₁) = "+fn(y)+".","Check: line 1 gives "+fn(A1*x+B1*y+C1)+", line 2 gives "+fn(A2*x+B2*y+C2)+" (both 0).",Math.abs(dt)<=1e-9*sc?"The lines are <b>perpendicular</b> (A₁A₂ + B₁B₂ = 0).":"");items.push({k:"pt",p:[x,y],col:C.r,lab:"("+fn(x)+", "+fn(y)+")"});pts.push([x,y]);}
+  return {res:rb(res.concat(["angle between the lines: "+fn(Math.min(ang,180-ang))+"°"])),work:sec("Working",w),sc:{grid:1,pts:pts,items:items},leg:[[C.a,"line 1"],[C.b,"line 2"]]};}},
+ {g:"Lines",n:"Distance from a point to a line",f:[{l:"Point x",d:"3"},{l:"Point y",d:"4"},{l:"Line: A",d:"1"},{l:"Line: B",d:"-1"},{l:"Line: C",d:"-1"}],ex:[["(3, 4) and x − y − 1 = 0",["3","4","1","-1","-1"]],["(0, 0) and 3x + 4y − 10 = 0",["0","0","3","4","-10"]]],run:function(v){var x0=v[0],y0=v[1],A=v[2],B=v[3],Cc=v[4],C=CL();chkLine(A,B);var nn=A*A+B*B,t=(A*x0+B*y0+Cc)/nn,F=[x0-A*t,y0-B*t],d=Math.abs(A*x0+B*y0+Cc)/Math.sqrt(nn);return {res:rb(["distance = "+fn(d),"foot of the perpendicular "+P2(F)]),work:sec("Working",["Line: "+lineEqG(A,B,Cc),"Distance = |Ax₀ + By₀ + C| / √(A² + B²) = |"+fn(A)+"×"+fp(x0)+" + "+fp(B)+"×"+fp(y0)+" + "+fp(Cc)+"| / √"+fn(nn)+" = "+fn(Math.abs(A*x0+B*y0+Cc))+" / "+fn(Math.sqrt(nn))+" = <b>"+fn(d)+"</b>","Foot of the perpendicular = (x₀, y₀) − t(A, B) with t = (Ax₀ + By₀ + C)/(A² + B²) = "+fn(t)+" → <b>"+P2(F)+"</b>","Mirror image of the point in the line = "+P2([x0-2*A*t,y0-2*B*t])]),sc:{grid:1,pts:[[x0,y0],F],items:[genLine(A,B,Cc,C.a,"line"),{k:"line",a:[x0,y0],b:F,col:C.r},{k:"pt",p:[x0,y0],col:C.b,lab:"P"},{k:"pt",p:F,col:C.r,lab:"F"}]},leg:[[C.a,"the line"],[C.r,"shortest distance"]]};}},
+ {g:"Circles",n:"Circle from centre and radius",f:[{l:"Centre x (h)",d:"2"},{l:"Centre y (k)",d:"-1"},{l:"Radius r",d:"3"}],ex:[["Centre (2, −1), r = 3",["2","-1","3"]],["Unit circle",["0","0","1"]]],run:function(v){var h=v[0],k=v[1],r=posN(v[2],"The radius"),C=CL(),D=-2*h,E=-2*k,F=h*h+k*k-r*r;return {res:rb(["("+xm("x",h)+")² + ("+xm("y",k)+")² = "+fn(r*r),"x² + y² "+polyS([D,E,F],["x","y",""]).replace(/^/,"+ ").replace("+ −","− ")+" = 0","area "+fn(Math.PI*r*r)+", circumference "+fn(2*Math.PI*r)]),work:sec("Working",["Standard form (x − h)² + (y − k)² = r² with centre (h, k) = "+P2([h,k])+" and r² = "+fn(r*r),"Expand: x² + y² + Dx + Ey + F = 0 with D = −2h = "+fn(D)+", E = −2k = "+fn(E)+", F = h² + k² − r² = "+fn(F),"Area = πr² = "+fn(Math.PI*r*r)+", circumference = 2πr = "+fn(2*Math.PI*r),"Where it meets the axes: "+(r*r-k*k>=0?"x-axis at x = "+fn(h-Math.sqrt(r*r-k*k))+" and "+fn(h+Math.sqrt(r*r-k*k)):"it does not reach the x-axis")+"; "+(r*r-h*h>=0?"y-axis at y = "+fn(k-Math.sqrt(r*r-h*h))+" and "+fn(k+Math.sqrt(r*r-h*h)):"it does not reach the y-axis")+"."]),sc:{grid:1,pts:[[h,k]],items:[{k:"circ",c:[h,k],r:r,col:C.a,fill:1},{k:"line",a:[h,k],b:[h+r,k],col:C.r},{k:"pt",p:[h,k],col:C.k,lab:"("+fn(h)+", "+fn(k)+")"},{k:"txt",p:[h+r/2,k],t:"r",dy:-10,col:C.r}]},leg:[[C.a,"circle"],[C.r,"radius"]]};}},
+ {g:"Circles",n:"Circle from x² + y² + Dx + Ey + F = 0",f:[{l:"D",d:"-6"},{l:"E",d:"4"},{l:"F",d:"-12"}],ex:[["x² + y² − 6x + 4y − 12 = 0",["-6","4","-12"]],["Not a circle (r² < 0)",["0","0","5"]]],run:function(v){var D=v[0],E=v[1],F=v[2],C=CL(),h=-D/2,k=-E/2,r2=h*h+k*k-F;if(r2<=1e-12)throw new UErr(r2<-1e-12?"This is not a circle: r² = h² + k² − F = "+fn(r2)+" is negative, so there are no points.":"This is a single point ("+P2([h,k])+"): the radius is 0.");var r=Math.sqrt(r2);return {res:rb(["centre "+P2([h,k])+", radius "+fn(r),"("+xm("x",h)+")² + ("+xm("y",k)+")² = "+fn(r2)]),work:sec("Working: complete the square",["x² + "+fp(D)+"x + y² + "+fp(E)+"y = "+fn(-F),"Add (D/2)² = "+fn(h*h)+" and (E/2)² = "+fn(k*k)+" to both sides: ("+xm("x",-D/2)+")² + ("+xm("y",-E/2)+")² = "+fn(-F)+" + "+fn(h*h)+" + "+fn(k*k)+" = "+fn(r2),"Centre = (−D/2, −E/2) = <b>"+P2([h,k])+"</b>","Radius = √(h² + k² − F) = √"+fn(r2)+" = <b>"+fn(r)+"</b>"]),sc:{grid:1,pts:[[h,k]],items:[{k:"circ",c:[h,k],r:r,col:C.a,fill:1},{k:"pt",p:[h,k],col:C.k,lab:"centre"},{k:"line",a:[h,k],b:[h+r,k],col:C.r}]},leg:[[C.a,"circle"]]};}},
+ {g:"Circles",n:"Circle through three points",f:[{l:"Point 1 x",d:"0"},{l:"Point 1 y",d:"0"},{l:"Point 2 x",d:"4"},{l:"Point 2 y",d:"0"},{l:"Point 3 x",d:"0"},{l:"Point 3 y",d:"2"}],ex:[["(0,0), (4,0), (0,2)",["0","0","4","0","0","2"]],["Collinear points",["0","0","1","1","2","2"]]],run:function(v){var a=[v[0],v[1]],b=[v[2],v[3]],c=[v[4],v[5]],C=CL(),d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1]));if(Math.abs(d)<1e-9*Math.max(1,dist(a,b)*dist(a,c)))throw new UErr("The three points lie on one straight line, so no circle passes through all of them.");var s=function(p){return p[0]*p[0]+p[1]*p[1];},h=(s(a)*(b[1]-c[1])+s(b)*(c[1]-a[1])+s(c)*(a[1]-b[1]))/d,k=(s(a)*(c[0]-b[0])+s(b)*(a[0]-c[0])+s(c)*(b[0]-a[0]))/d,r=dist([h,k],a);return {res:rb(["centre "+P2([h,k])+", radius "+fn(r),"("+xm("x",h)+")² + ("+xm("y",k)+")² = "+fn(r*r)]),work:sec("Working",["The centre is equally far from all three points, so it lies on the perpendicular bisectors of the chords. Solving gives (h, k) = <b>"+P2([h,k])+"</b>","Radius = distance from the centre to any point = "+fn(dist([h,k],a))+" = "+fn(dist([h,k],b))+" = "+fn(dist([h,k],c)),"Equation: <b>("+xm("x",h)+")² + ("+xm("y",k)+")² = "+fn(r*r)+"</b>"]),sc:{grid:1,pts:[a,b,c,[h,k]],items:[{k:"circ",c:[h,k],r:r,col:C.a,fill:1},{k:"pt",p:a,col:C.k,lab:"P₁"},{k:"pt",p:b,col:C.k,lab:"P₂"},{k:"pt",p:c,col:C.k,lab:"P₃"},{k:"pt",p:[h,k],col:C.r,r:4,lab:"centre"}]},leg:[[C.a,"circle through the points"]]};}},
+ {g:"Circles",n:"Line and circle: meet, touch or miss?",f:[{l:"Circle centre x",d:"0"},{l:"Circle centre y",d:"0"},{l:"Radius r",d:"5"},{l:"Line: A",d:"1"},{l:"Line: B",d:"1"},{l:"Line: C",d:"-5"}],ex:[["x + y = 5 cuts the circle of radius 5",["0","0","5","1","1","-5"]],["Tangent: y = 5",["0","0","5","0","1","-5"]],["Misses: x + y = 10",["0","0","5","1","1","-10"]]],run:function(v){var h=v[0],k=v[1],r=posN(v[2],"The radius"),A=v[3],B=v[4],Cc=v[5],C=CL();chkLine(A,B);var nn=hyp(A,B),sg=(A*h+B*k+Cc)/nn,d=Math.abs(sg),F=[h-A*sg/nn,k-B*sg/nn],u=[-B/nn,A/nn],items=[{k:"circ",c:[h,k],r:r,col:C.a,fill:1},genLine(A,B,Cc,C.b,"line"),{k:"pt",p:[h,k],col:C.k,r:4}],pts=[[h-r,k-r],[h+r,k+r]],res,w=["Distance from the centre to the line = |Ah + Bk + C| / √(A² + B²) = |"+fn(A*h+B*k+Cc)+"| / "+fn(nn)+" = <b>"+fn(d)+"</b>","Compare with the radius r = "+fn(r)+"."];
+  if(near(d,r,r)){res=["The line is a <b>tangent</b>, touching at "+P2(F)];w.push("Distance = radius, so the line just touches the circle at the foot of the perpendicular: <b>"+P2(F)+"</b>.");items.push({k:"pt",p:F,col:C.r,lab:"touch"});}
+  else if(d>r){res=["The line <b>misses</b> the circle (distance "+fn(d)+" > radius "+fn(r)+")."];w.push("Distance is bigger than the radius, so there is no intersection. Gap between the line and the circle = "+fn(d-r)+".");}
+  else{var hl=Math.sqrt(r*r-d*d),P1=[F[0]+u[0]*hl,F[1]+u[1]*hl],P3=[F[0]-u[0]*hl,F[1]-u[1]*hl];res=["The line cuts the circle at <b>"+P2(P1)+"</b> and <b>"+P2(P3)+"</b>","chord length "+fn(2*hl)];w.push("Distance < radius, so the line is a secant. Half the chord = √(r² − d²) = √("+fn(r*r)+" − "+fn(d*d)+") = "+fn(hl),"Points = foot ± half-chord along the line: <b>"+P2(P1)+"</b> and <b>"+P2(P3)+"</b>; chord length "+fn(2*hl));items.push({k:"pt",p:P1,col:C.r},{k:"pt",p:P3,col:C.r});}
+  return {res:rb(res),work:sec("Working",w),sc:{grid:1,pts:pts,items:items},leg:[[C.a,"circle"],[C.b,"line"]]};}},
+ {g:"Circles",n:"Tangent to a circle at a point on it",f:[{l:"Centre x",d:"1"},{l:"Centre y",d:"2"},{l:"Radius r",d:"5"},{l:"Point x",d:"4"},{l:"Point y",d:"6"}],ex:[["Circle (1, 2), r = 5, point (4, 6)",["1","2","5","4","6"]],["Top of the unit circle",["0","0","1","0","1"]]],run:function(v){var h=v[0],k=v[1],r=posN(v[2],"The radius"),x0=v[3],y0=v[4],C=CL();if(Math.abs(dist([h,k],[x0,y0])-r)>1e-6*Math.max(1,r))throw new UErr("The point is not on the circle: its distance from the centre is "+fn(dist([h,k],[x0,y0]))+", not "+fn(r)+".");var A=x0-h,B=y0-k,Cc=-(A*h+B*k+r*r);return {res:rb(["tangent: "+lineEqG(A,B,Cc),lineEqY(A,B,Cc)]),work:sec("Working",["The radius to the point has direction ("+fn(A)+", "+fn(B)+"). The tangent is perpendicular to the radius, so it has normal vector ("+fn(A)+", "+fn(B)+").","Tangent equation: (x₀ − h)(x − h) + (y₀ − k)(y − k) = r² → "+fp(A)+"("+xm("x",h)+") + "+fp(B)+"("+xm("y",k)+") = "+fn(r*r),"So the tangent is <b>"+lineEqG(A,B,Cc)+"</b>, i.e. "+lineEqY(A,B,Cc)+(Math.abs(B)>1e-12?"; slope of the radius is "+(Math.abs(A)>1e-12?fn(B/A):"undefined")+" and the tangent slope is "+fn(-A/B)+" (product −1)":"")]),sc:{grid:1,pts:[[h-r,k-r],[h+r,k+r]],items:[{k:"circ",c:[h,k],r:r,col:C.a,fill:1},{k:"line",a:[h,k],b:[x0,y0],col:C.r},genLine(A,B,Cc,C.b,"tangent"),{k:"pt",p:[h,k],col:C.k,r:4},{k:"pt",p:[x0,y0],col:C.b,lab:"P"}]},leg:[[C.a,"circle"],[C.r,"radius to P"],[C.b,"tangent"]]};}},
+ {g:"Conics",n:"Parabola: (x − h)² = 4p(y − k) or (y − k)² = 4p(x − h)",f:[{l:"Opens",o:["up or down (x − h)² = 4p(y − k)","left or right (y − k)² = 4p(x − h)"]},{l:"Vertex x (h)",d:"1"},{l:"Vertex y (k)",d:"-2"},{l:"p (distance vertex to focus; negative = down or left)",d:"1.5"}],ex:[["Opens up, vertex (1, −2), p = 1.5",["0","1","-2","1.5"]],["Opens right, vertex (0, 0), p = 2",["1","0","0","2"]],["Opens down, p = −1",["0","0","3","-1"]]],run:function(v){var hz=v[0]===1,h=v[1],k=v[2],p=v[3],C=CL();if(Math.abs(p)<1e-12)throw new UErr("p cannot be 0.");var F=hz?[h+p,k]:[h,k+p],ax=hz?[1,0]:[0,1],lr=Math.abs(4*p),f=hz?function(x,y){return (y-k)*(y-k)-4*p*(x-h);}:function(x,y){return (x-h)*(x-h)-4*p*(y-k);},dirLine=hz?{k:"xline",p:[h-p,0],d:[0,1],col:C.b,dash:[6,4],lab:"directrix"}:{k:"xline",p:[0,k-p],d:[1,0],col:C.b,dash:[6,4],lab:"directrix"},dir=hz?(p>0?"right":"left"):(p>0?"up":"down");
+  var lrE=hz?[[F[0],F[1]+2*Math.abs(p)],[F[0],F[1]-2*Math.abs(p)]]:[[F[0]+2*Math.abs(p),F[1]],[F[0]-2*Math.abs(p),F[1]]];
+  return {res:rb([hz?"("+xm("y",k)+")² = "+fn(4*p)+"("+xm("x",h)+")":"("+xm("x",h)+")² = "+fn(4*p)+"("+xm("y",k)+")","vertex "+P2([h,k])+", focus "+P2(F),"directrix "+(hz?"x = "+fn(h-p):"y = "+fn(k-p))+", opens "+dir]),work:sec("Working",["Vertex = (h, k) = <b>"+P2([h,k])+"</b>; it opens <b>"+dir+"</b> because p "+(p>0?"> 0":"< 0")+".","Focus: "+(hz?"(h + p, k)":"(h, k + p)")+" = <b>"+P2(F)+"</b>","Directrix: "+(hz?"x = h − p":"y = k − p")+" = <b>"+(hz?"x = "+fn(h-p):"y = "+fn(k-p))+"</b>","Axis of symmetry: "+(hz?"y = "+fn(k):"x = "+fn(h)),"Every point is the same distance from the focus as from the directrix. The width across the focus (latus rectum) = |4p| = <b>"+fn(lr)+"</b>.","Eccentricity e = 1.",hz?"As y = : x = (y − k)²/(4p) + h = "+fn(1/(4*p))+"y² "+(-2*k/(4*p)<0?"− ":"+ ")+fn(Math.abs(2*k/(4*p)))+"y + "+fn(k*k/(4*p)+h):"Expanded: y = (x − h)²/(4p) + k = "+fn(1/(4*p))+"x² "+(-2*h/(4*p)<0?"− ":"+ ")+fn(Math.abs(2*h/(4*p)))+"x + "+fn(h*h/(4*p)+k)]),sc:{grid:1,pts:[[h,k],F,lrE[0],lrE[1],[h+(hz?4*p:0),k+(hz?0:4*p)]],items:[{k:"impl",f:f,col:C.a,lw:2.8},dirLine,{k:"xline",p:[h,k],d:ax,col:C.k,dash:[3,5],lw:1.2},{k:"line",a:lrE[0],b:lrE[1],col:C.g,lw:1.8},{k:"pt",p:[h,k],col:C.k,lab:"V"},{k:"pt",p:F,col:C.r,lab:"F"}]},leg:[[C.a,"parabola"],[C.b,"directrix"],[C.r,"focus F"],[C.g,"latus rectum"]]};}},
+ {g:"Conics",n:"Parabola from y = ax² + bx + c",f:[{l:"a",d:"1"},{l:"b",d:"-4"},{l:"c",d:"3"}],ex:[["y = x² − 4x + 3",["1","-4","3"]],["y = −2x² + 8",["-2","0","8"]],["No real roots: y = x² + 2x + 5",["1","2","5"]]],run:function(v){var a=v[0],b=v[1],c=v[2],C=CL();if(Math.abs(a)<1e-12)throw new UErr("a cannot be 0 (that would be a straight line, not a parabola).");var xv=-b/(2*a),yv=c-b*b/(4*a),p=1/(4*a),disc=b*b-4*a*c,F=[xv,yv+p],f=function(x,y){return a*x*x+b*x+c-y;},pts=[[xv,yv],F,[0,c]],items=[{k:"impl",f:f,col:C.a,lw:2.8},{k:"xline",p:[0,yv-p],d:[1,0],col:C.b,dash:[6,4],lab:"directrix"},{k:"xline",p:[xv,0],d:[0,1],col:C.k,dash:[3,5],lw:1.2},{k:"pt",p:[xv,yv],col:C.k,lab:"V"},{k:"pt",p:F,col:C.r,lab:"F"},{k:"pt",p:[0,c],col:C.g,lab:"y-int"}],w=[];
+  var roots="none (the discriminant is negative, the parabola never touches the x-axis)";if(disc>=0){var r1=(-b-Math.sqrt(disc))/(2*a),r2=(-b+Math.sqrt(disc))/(2*a);roots=disc===0?"one (touching): x = "+fn(r1):"x = "+fn(r1)+" and x = "+fn(r2);pts.push([r1,0],[r2,0]);items.push({k:"pt",p:[r1,0],col:C.g},{k:"pt",p:[r2,0],col:C.g});}
+  return {res:rb(["vertex "+P2([xv,yv]),"focus "+P2(F)+", directrix y = "+fn(yv-p),"opens "+(a>0?"up":"down")+"; x-intercepts: "+roots.split(" (")[0]]),work:sec("Working",["Vertex: x = −b/2a = "+fn(xv)+", y = c − b²/4a = "+fn(yv)+" → <b>"+P2([xv,yv])+"</b>","Vertex form: y = a(x − h)² + k = "+fn(a)+"("+xm("x",xv)+")² + "+fp(yv),"Opens "+(a>0?"upward (a > 0)":"downward (a < 0)")+"; axis of symmetry x = "+fn(xv),"Compare with (x − h)² = 4p(y − k): p = 1/(4a) = "+fn(p)+", so focus = (h, k + p) = <b>"+P2(F)+"</b> and directrix y = k − p = <b>"+fn(yv-p)+"</b>","Discriminant b² − 4ac = "+fn(disc)+" → x-intercepts: "+roots,"y-intercept: "+fn(c)]),sc:{grid:1,pts:pts.concat([[xv+3/Math.sqrt(Math.abs(a)),yv+(a>0?1:-1)*9/1],[xv-3/Math.sqrt(Math.abs(a)),yv]]),items:items},leg:[[C.a,"parabola"],[C.b,"directrix"],[C.r,"focus"],[C.g,"intercepts"]]};}},
+ {g:"Conics",n:"Ellipse: (x − h)²/a² + (y − k)²/b² = 1",f:[{l:"Centre x (h)",d:"1"},{l:"Centre y (k)",d:"0"},{l:"Semi-axis a (horizontal)",d:"5"},{l:"Semi-axis b (vertical)",d:"3"}],ex:[["Centre (1, 0), a = 5, b = 3",["1","0","5","3"]],["Tall ellipse a = 2, b = 4",["0","0","2","4"]],["A circle (a = b)",["0","0","3","3"]]],run:function(v){var h=v[0],k=v[1],a=posN(v[2],"a"),b=posN(v[3],"b"),C=CL(),hz=a>=b,mj=Math.max(a,b),mn=Math.min(a,b),c=Math.sqrt(mj*mj-mn*mn),e=c/mj,F1=hz?[h+c,k]:[h,k+c],F2=hz?[h-c,k]:[h,k-c],per=Math.PI*(3*(a+b)-Math.sqrt((3*a+b)*(a+3*b)));
+  return {res:rb(["("+xm("x",h)+")²/"+fn(a*a)+" + ("+xm("y",k)+")²/"+fn(b*b)+" = 1","centre "+P2([h,k])+(c>1e-9?", foci "+P2(F1)+" and "+P2(F2):" (a circle)"),"eccentricity "+fn(e)+", area "+fn(Math.PI*a*b)]),work:sec("Working",["Centre = (h, k) = <b>"+P2([h,k])+"</b>; the "+(a===b?"curve is a circle of radius "+fn(a):"major axis is "+(hz?"horizontal":"vertical")+" (length "+fn(2*mj)+") and the minor axis is "+(hz?"vertical":"horizontal")+" (length "+fn(2*mn)+")"),"Vertices (ends of the major axis): "+P2(hz?[h+a,k]:[h,k+b])+" and "+P2(hz?[h-a,k]:[h,k-b]),"Co-vertices (ends of the minor axis): "+P2(hz?[h,k+b]:[h+a,k])+" and "+P2(hz?[h,k-b]:[h-a,k]),"Distance to the foci: c = √(major² − minor²) = √("+fn(mj*mj)+" − "+fn(mn*mn)+") = <b>"+fn(c)+"</b> → foci <b>"+P2(F1)+"</b> and <b>"+P2(F2)+"</b>","Eccentricity e = c/major = <b>"+fn(e)+"</b> (between 0 and 1)","Sum of the distances from any point on the curve to the two foci = 2 × major semi-axis = "+fn(2*mj),"Area = πab = "+fn(Math.PI*a*b)+"; perimeter ≈ "+fn(per)+" (Ramanujan)","Width through a focus (latus rectum) = 2 minor²/major = "+fn(2*mn*mn/mj)+"; directrices are "+fn(mj/(e||1))+" from the centre"+(e<1e-9?" (a circle has none)":"")]),sc:{grid:1,pts:[[h-a,k-b],[h+a,k+b]],items:[{k:"impl",f:Ell(a,b,h,k),col:C.a,lw:2.8},{k:"line",a:[h-a,k],b:[h+a,k],col:C.k,dash:[3,5],lw:1.2},{k:"line",a:[h,k-b],b:[h,k+b],col:C.k,dash:[3,5],lw:1.2},{k:"pt",p:[h,k],col:C.k,r:4}].concat(c>1e-9?[{k:"pt",p:F1,col:C.r,lab:"F₁"},{k:"pt",p:F2,col:C.r,lab:"F₂"}]:[])},leg:[[C.a,"ellipse"],[C.r,"foci"]]};}},
+ {g:"Conics",n:"Hyperbola: (x − h)²/a² − (y − k)²/b² = 1",f:[{l:"Opens",o:["left and right","up and down"]},{l:"Centre x (h)",d:"0"},{l:"Centre y (k)",d:"0"},{l:"a (centre to vertex)",d:"3"},{l:"b",d:"2"}],ex:[["Opens left and right, a = 3, b = 2",["0","0","0","3","2"]],["Opens up and down, a = 2, b = 3",["1","1","-1","2","3"]],["Rectangular hyperbola a = b = 2",["0","0","0","2","2"]]],run:function(v){var vt=v[0]===1,h=v[1],k=v[2],a=posN(v[3],"a"),b=posN(v[4],"b"),C=CL(),c=hyp(a,b),e=c/a,V1=vt?[h,k+a]:[h+a,k],V2=vt?[h,k-a]:[h-a,k],F1=vt?[h,k+c]:[h+c,k],F2=vt?[h,k-c]:[h-c,k],sl=vt?a/b:b/a,
+  f=vt?function(x,y){return ((y-k)*(y-k))/(a*a)-((x-h)*(x-h))/(b*b)-1;}:function(x,y){return ((x-h)*(x-h))/(a*a)-((y-k)*(y-k))/(b*b)-1;};
+  return {res:rb([vt?"("+xm("y",k)+")²/"+fn(a*a)+" − ("+xm("x",h)+")²/"+fn(b*b)+" = 1":"("+xm("x",h)+")²/"+fn(a*a)+" − ("+xm("y",k)+")²/"+fn(b*b)+" = 1","vertices "+P2(V1)+" and "+P2(V2)+", foci "+P2(F1)+" and "+P2(F2),"asymptotes "+xm("y",k)+" = ±"+fn(sl)+"("+xm("x",h)+"), eccentricity "+fn(e)]),work:sec("Working",["Centre <b>"+P2([h,k])+"</b>; the transverse axis (joining the two branches) is "+(vt?"vertical":"horizontal")+".","Vertices = centre ± a along the transverse axis: <b>"+P2(V1)+"</b>, <b>"+P2(V2)+"</b>","c = √(a² + b²) = √("+fn(a*a)+" + "+fn(b*b)+") = <b>"+fn(c)+"</b>; foci <b>"+P2(F1)+"</b>, <b>"+P2(F2)+"</b>","Asymptotes (lines the curve approaches): "+xm("y",k)+" = ±("+(vt?"a/b":"b/a")+")(x − h) = ±"+fn(sl)+"("+xm("x",h)+")","Eccentricity e = c/a = <b>"+fn(e)+"</b> (greater than 1)"+(near(a,b,a)?"; a = b so this is a rectangular hyperbola with perpendicular asymptotes":""),"Every point has |distance to F₁ − distance to F₂| = 2a = "+fn(2*a),"Conjugate axis length = 2b = "+fn(2*b)]),sc:{grid:1,pts:[[h-2*Math.max(a,b),k-2*Math.max(a,b)],[h+2*Math.max(a,b),k+2*Math.max(a,b)],F1,F2],items:[{k:"impl",f:f,col:C.a,lw:2.8},{k:"xline",p:[h,k],d:[1,sl],col:C.b,dash:[6,4],lw:1.6},{k:"xline",p:[h,k],d:[1,-sl],col:C.b,dash:[6,4],lw:1.6},{k:"pt",p:[h,k],col:C.k,r:4},{k:"pt",p:V1,col:C.g,lab:"V₁"},{k:"pt",p:V2,col:C.g,lab:"V₂"},{k:"pt",p:F1,col:C.r,lab:"F₁"},{k:"pt",p:F2,col:C.r,lab:"F₂"}]},leg:[[C.a,"hyperbola"],[C.b,"asymptotes"],[C.r,"foci"],[C.g,"vertices"]]};}},
+ {g:"Conics",n:"Identify a conic: Ax² + Bxy + Cy² + Dx + Ey + F = 0",f:[{l:"A (x²)",d:"1"},{l:"B (xy)",d:"0"},{l:"C (y²)",d:"4"},{l:"D (x)",d:"-4"},{l:"E (y)",d:"8"},{l:"F",d:"-8"}],ex:[["Ellipse: x² + 4y² − 4x + 8y − 8 = 0",["1","0","4","-4","8","-8"]],["Circle: x² + y² − 4x + 2y − 4 = 0",["1","0","1","-4","2","-4"]],["Parabola: y² − 4x + 2y + 5 = 0",["0","0","1","-4","2","5"]],["Hyperbola: xy = 4",["0","1","0","0","0","-4"]],["Tilted ellipse: x² + xy + y² = 3",["1","1","1","0","0","-3"]],["Tilted parabola: x² − 2xy + y² − 8x − 8y = 0",["1","-2","1","-8","-8","0"]],["Degenerate: two lines x² − y² = 0",["1","0","-1","0","0","0"]]],run:function(v){var A=v[0],B=v[1],Cc=v[2],D=v[3],E=v[4],F=v[5],C=CL(),mx=Math.max(Math.abs(A),Math.abs(B),Math.abs(Cc),Math.abs(D),Math.abs(E),Math.abs(F));if(Math.max(Math.abs(A),Math.abs(B),Math.abs(Cc))<1e-12)throw new UErr("A, B and C cannot all be 0 (that would be a straight line, not a conic).");
+  var disc=B*B-4*A*Cc,Del=A*(Cc*F-E*E/4)-(B/2)*((B/2)*F-E*D/4)+(D/2)*((B/2)*E/2-Cc*D/2),tol=1e-9*mx*mx*mx,degen=Math.abs(Del)<=tol,dz=Math.abs(disc)<=1e-9*mx*mx,th=0.5*Math.atan2(B,A-Cc),cT=Math.cos(th),sT=Math.sin(th),mean=(A+Cc)/2,rd=Math.sqrt(Math.pow((A-Cc)/2,2)+B*B/4),l1=mean+rd,l2=mean-rd,type,w=[],pts=[],items=[],leg=[[C.a,"the curve"]];
+  var f=function(x,y){return A*x*x+B*x*y+Cc*y*y+D*x+E*y+F;};
+  w.push("Discriminant B² − 4AC = "+fn(B)+"² − 4×"+fp(A)+"×"+fp(Cc)+" = <b>"+fn(disc)+"</b>","Determinant of the 3×3 matrix of coefficients Δ = "+fn(Del)+(degen?", which is 0, so the conic is degenerate (it falls apart into points or lines).":", which is not 0, so the conic is a genuine curve."),"Rule: B² − 4AC &lt; 0 → ellipse (circle if B = 0 and A = C); = 0 → parabola; &gt; 0 → hyperbola.");
+  var R0=5,ctr=[0,0];var det2=4*A*Cc-B*B;
+  if(!dz||disc<0){if(Math.abs(det2)>1e-9*mx*mx){var x0=(B*E-2*Cc*D)/det2,y0=(B*D-2*A*E)/det2;ctr=[x0,y0];}}
+  if(degen){type=disc<0?"a single point (a degenerate ellipse)":dz?"a pair of parallel lines, one line, or nothing (a degenerate parabola)":"two intersecting lines (a degenerate hyperbola)";if(disc<0)pts.push(ctr);}
+  else if(disc<-1e-12*mx*mx&&true){var x0=ctr[0],y0=ctr[1],Fc=F+(D*x0+E*y0)/2,r1=-Fc/l1,r2=-Fc/l2;if(!(r1>0&&r2>0))type="an ellipse with no real points (it is imaginary)";else{var a1=Math.sqrt(r1),a2=Math.sqrt(r2),circ=Math.abs(B)<1e-12&&near(A,Cc,mx);type=circ?"a circle":"an ellipse";var mj=Math.max(a1,a2),mn=Math.min(a1,a2),cc=Math.sqrt(mj*mj-mn*mn);w.push("Centre: solve ∂/∂x = ∂/∂y = 0 → <b>"+P2(ctr)+"</b>");if(Math.abs(B)>1e-12)w.push("The cross term Bxy tilts the curve. Rotate the axes by θ = ½ arctan(B/(A − C)) = <b>"+fn(th*180/Math.PI)+"°</b> to remove it.");w.push("In the rotated axes: "+fn(l1)+"x′² + "+fn(l2)+"y′² = "+fn(-Fc)+", i.e. x′²/"+fn(r1)+" + y′²/"+fn(r2)+" = 1","Semi-axes: <b>"+fn(a1)+"</b> (along the x′ direction at "+fn(th*180/Math.PI)+"°) and <b>"+fn(a2)+"</b>; area = π × "+fn(a1)+" × "+fn(a2)+" = "+fn(Math.PI*a1*a2),circ?"Eccentricity 0.":"Eccentricity e = √(1 − minor²/major²) = "+fn(cc/mj));R0=mj*1.4;pts.push([ctr[0]-R0,ctr[1]-R0],[ctr[0]+R0,ctr[1]+R0]);items.push({k:"pt",p:ctr,col:C.k,r:4,lab:"centre"});}}
+  else if(!degen&&disc>1e-12*mx*mx){var x1=(B*E-2*Cc*D)/det2,y1=(B*D-2*A*E)/det2,Fc2=F+(D*x1+E*y1)/2,q1=-Fc2/l1,q2=-Fc2/l2;ctr=[x1,y1];type=Math.abs(A+Cc)<1e-9*mx?"a rectangular hyperbola (perpendicular asymptotes)":"a hyperbola";var aa=Math.sqrt(Math.abs(q1>0?q1:q2)),bb=Math.sqrt(Math.abs(q1>0?q2:q1)),pos=q1>0?"x′":"y′";w.push("Centre <b>"+P2(ctr)+"</b>");if(Math.abs(B)>1e-12)w.push("Rotate the axes by θ = ½ arctan(B/(A − C)) = <b>"+fn(th*180/Math.PI)+"°</b> to remove the cross term.");w.push("In the rotated axes: "+fn(l1)+"x′² + "+fn(l2)+"y′² = "+fn(-Fc2),"The curve opens along the "+pos+" axis (at "+fn((q1>0?th:th+Math.PI/2)*180/Math.PI)+"° to the x-axis). a = "+fn(aa)+", b = "+fn(bb)+", c = √(a² + b²) = "+fn(hyp(aa,bb))+", eccentricity "+fn(hyp(aa,bb)/aa));R0=Math.max(aa,bb)*2.2;pts.push([ctr[0]-R0,ctr[1]-R0],[ctr[0]+R0,ctr[1]+R0]);items.push({k:"pt",p:ctr,col:C.k,r:4,lab:"centre"});
+   var ang=q1>0?th:th+Math.PI/2,sl=Math.tan(ang+Math.atan(bb/aa)),sl2=Math.tan(ang-Math.atan(bb/aa));items.push({k:"xline",p:ctr,d:[Math.cos(ang+Math.atan(bb/aa)),Math.sin(ang+Math.atan(bb/aa))],col:C.b,dash:[6,4],lw:1.5},{k:"xline",p:ctr,d:[Math.cos(ang-Math.atan(bb/aa)),Math.sin(ang-Math.atan(bb/aa))],col:C.b,dash:[6,4],lw:1.5});leg.push([C.b,"asymptotes"]);}
+  else if(!degen){type="a parabola";var Ap=A*cT*cT+B*cT*sT+Cc*sT*sT,Cp=A*sT*sT-B*cT*sT+Cc*cT*cT,Dp=D*cT+E*sT,Ep=-D*sT+E*cT,vx,vy,p,axl;
+   if(Math.abs(Cp)<=Math.abs(Ap)){vx=-Dp/(2*Ap);vy=-(Ap*vx*vx+Dp*vx+F)/Ep;p=-Ep/(4*Ap);axl=[0,1];}else{vy=-Ep/(2*Cp);vx=-(Cp*vy*vy+Ep*vy+F)/Dp;p=-Dp/(4*Cp);axl=[1,0];}
+   var toW=function(q){return [q[0]*cT-q[1]*sT,q[0]*sT+q[1]*cT];},V=toW([vx,vy]),ad=toW(axl),Fo=[V[0]+p*ad[0],V[1]+p*ad[1]],dp=[V[0]-p*ad[0],V[1]-p*ad[1]];
+   w.push("Vertex <b>"+P2(V)+"</b>; its axis points along ("+fn(p>=0?ad[0]:-ad[0])+", "+fn(p>=0?ad[1]:-ad[1])+"), i.e. at "+fn(Math.atan2(p>=0?ad[1]:-ad[1],p>=0?ad[0]:-ad[0])*180/Math.PI)+"° to the x-axis, and the parabola opens that way.","Distance from vertex to focus p = "+fn(Math.abs(p))+" → focus <b>"+P2(Fo)+"</b>; the directrix is the line through "+P2(dp)+" perpendicular to the axis.");R0=Math.max(3,Math.abs(p)*6);pts.push([V[0]-R0,V[1]-R0],[V[0]+R0,V[1]+R0]);items.push({k:"pt",p:V,col:C.k,lab:"V"},{k:"pt",p:Fo,col:C.r,lab:"F"},{k:"xline",p:dp,d:[-ad[1],ad[0]],col:C.b,dash:[6,4],lw:1.6},{k:"xline",p:V,d:ad,col:C.k,dash:[3,5],lw:1.2});leg.push([C.r,"focus"],[C.b,"directrix"]);}
+  if(degen&&!(disc<0)){pts=[[-6,-6],[6,6]];}if(degen&&disc<0&&pts.length)pts.push([ctr[0]-3,ctr[1]-3],[ctr[0]+3,ctr[1]+3]);
+  items.unshift({k:"impl",f:f,col:C.a,lw:2.8});if(!pts.length)pts=[[-6,-6],[6,6]];
+  return {res:rb(["This is "+type+".","B² − 4AC = "+fn(disc)+(degen?", Δ = 0":"")]),work:sec("Working",w),sc:{grid:1,pts:pts,items:items},leg:leg};}},
+ {g:"Conics",n:"Conic from a focus, a directrix and the eccentricity e",f:[{l:"Focus x",d:"0"},{l:"Focus y",d:"0"},{l:"Directrix: A",d:"1"},{l:"Directrix: B",d:"0"},{l:"Directrix: C",d:"4"},{l:"Eccentricity e",d:"0.5"}],ex:[["e = 0.5 (ellipse)",["0","0","1","0","4","0.5"]],["e = 1 (parabola)",["0","0","0","1","2","1"]],["e = 2 (hyperbola)",["0","0","1","0","-3","2"]]],run:function(v){var fx=v[0],fy=v[1],A=v[2],B=v[3],Cc=v[4],e=posN(v[5],"e"),C=CL();chkLine(A,B);var nn=A*A+B*B,dd=Math.abs(A*fx+B*fy+Cc)/Math.sqrt(nn);if(dd<1e-9)throw new UErr("The focus lies on the directrix, which gives a degenerate shape. Move the focus off the line.");var f=function(x,y){var t=(A*x+B*y+Cc);return (x-fx)*(x-fx)+(y-fy)*(y-fy)-e*e*t*t/nn;},type=near(e,1,1)?"a parabola":e<1?"an ellipse":"a hyperbola",w=["Rule: every point P on the curve satisfies (distance to the focus) = e × (distance to the directrix).","Distance from the focus to the directrix d = |A·"+fp(fx)+" + B·"+fp(fy)+" + C| / √(A² + B²) = <b>"+fn(dd)+"</b>","e = "+fn(e)+": "+(near(e,1,1)?"e = 1 gives a parabola":e<1?"e &lt; 1 gives an ellipse":"e &gt; 1 gives a hyperbola")],R0=Math.max(6,dd*4);
+  if(near(e,1,1)){w.push("Distance from the focus to the vertex = d/2 = "+fn(dd/2),"Latus rectum (width at the focus) = 2d = "+fn(2*dd));R0=Math.max(4,dd*5);}
+  else if(e<1){var a=e*dd/(1-e*e),b=a*Math.sqrt(1-e*e),cc=a*e;w.push("Semi-major axis a = e·d/(1 − e²) = "+fn(a)+", c = ae = "+fn(cc)+", semi-minor b = a√(1 − e²) = "+fn(b),"Latus rectum = 2b²/a = "+fn(2*b*b/a));R0=a*2.6+dd;}
+  else{var a2=e*dd/(e*e-1),b2=a2*Math.sqrt(e*e-1);w.push("Transverse semi-axis a = e·d/(e² − 1) = "+fn(a2)+", c = ae = "+fn(a2*e)+", conjugate b = a√(e² − 1) = "+fn(b2));R0=Math.max(a2,b2)*2.4+dd;}
+  var foot=[fx-A*(A*fx+B*fy+Cc)/nn,fy-B*(A*fx+B*fy+Cc)/nn];
+  return {res:rb(["The curve is "+type+" (e = "+fn(e)+").","distance focus to directrix = "+fn(dd)]),work:sec("Working",w),sc:{grid:1,pts:[[fx-R0,fy-R0],[fx+R0,fy+R0],foot],items:[{k:"impl",f:f,col:C.a,lw:2.8},genLine(A,B,Cc,C.b,"directrix"),{k:"pt",p:[fx,fy],col:C.r,lab:"F"}]},leg:[[C.a,"the conic"],[C.b,"directrix"],[C.r,"focus"]]};}}
+];
+makeForm(2,AM,{sel:"amode",fl:"aflds",go:"ago",ex:"aex",out:"aout",msg:"am"});
+})();
+/* ================= TAB 3: transformations ================= */
+(function(){
+function CL(){return {a:css("--c1"),b:css("--c2"),g:css("--grn"),r:css("--red"),k:css("--ink"),m:css("--mut")};}
+var SHP=[["Triangle","1 1\n4 1\n2 3"],["Square","1 1\n3 1\n3 3\n1 3"],["Rectangle","1 1\n5 1\n5 3\n1 3"],["Letter L","0 0\n3 0\n3 1\n1 1\n1 3\n0 3"],["House","0 0\n3 0\n3 2\n1.5 3.5\n0 2"],["Parallelogram","0 0\n4 0\n5 2\n1 2"]];
+$("tshp").innerHTML=SHP.map(function(s,i){return '<option value="'+i+'">'+s[0]+"</option>";}).join("")+'<option value="c">Your own (edit the corners)</option>';
+$("tshp").onchange=function(){if($("tshp").value==="c")return;$("tsh").value=SHP[+$("tshp").value][1];run();};$("tsh").value=SHP[0][1];
+var steps=[{t:"rot",a:90,b:0,c:0,d:0}],pos=0,ST=null,timer=null;
+var EX=[["Rotate 90° about the origin",0,[{t:"rot",a:90,b:0,c:0,d:0}]],["Reflect in the line y = x",0,[{t:"refl",m:"d1",a:0,b:0,c:0,d:0}]],["Enlarge ×2 from the origin",1,[{t:"scale",a:2,b:2,c:0,d:0}]],["Rotate 60° about the square's corner (1, 1)",1,[{t:"rot",a:60,b:1,c:1,d:0}]],["Reflect in the y-axis, then rotate 90°",3,[{t:"refl",m:"y",a:0,b:0,c:0,d:0},{t:"rot",a:90,b:0,c:0,d:0}]],["Two reflections in a row = a rotation",0,[{t:"refl",m:"x",a:0,b:0,c:0,d:0},{t:"refl",m:"d1",a:0,b:0,c:0,d:0}]],["Stretch: ×2 in x, ×0.5 in y",2,[{t:"scale",a:2,b:.5,c:0,d:0}]],["Reflect, shrink and slide",4,[{t:"refl",m:"vk",a:4,b:0,c:0,d:0},{t:"scale",a:.5,b:.5,c:4,d:0},{t:"trans",a:0,b:3,c:0,d:0}]],["Enlarge by −1 (a half-turn) about (2, 2)",0,[{t:"scale",a:-1,b:-1,c:2,d:2}]]];
+$("tex").innerHTML='<option value="">Load an example...</option>'+EX.map(function(e,i){return '<option value="'+i+'">'+e[0]+"</option>";}).join("");
+$("tex").onchange=function(){var i=$("tex").value;if(i==="")return;var e=EX[+i];$("tshp").value=String(e[1]);$("tsh").value=SHP[e[1]][1];steps=JSON.parse(JSON.stringify(e[2]));$("tex").value="";pos=-1;run();};
+/* matrices */
+function mm(A,B){var R=[[0,0,0],[0,0,0],[0,0,0]],i,j,k;for(i=0;i<3;i++)for(j=0;j<3;j++)for(k=0;k<3;k++)R[i][j]+=A[i][k]*B[k][j];return R;}
+function Tm(x,y){return [[1,0,x],[0,1,y],[0,0,1]];}
+function ap(M,p){return [M[0][0]*p[0]+M[0][1]*p[1]+M[0][2],M[1][0]*p[0]+M[1][1]*p[1]+M[1][2]];}
+function mirror(s){var u,p0=[0,0];switch(s.m){case"x":u=[1,0];break;case"y":u=[0,1];break;case"d1":u=[1,1];break;case"d2":u=[1,-1];break;case"vk":u=[0,1];p0=[s.a,0];break;case"hk":u=[1,0];p0=[0,s.a];break;default:u=[1,s.a];p0=[0,s.b];}var l=Math.hypot(u[0],u[1]);return {u:[u[0]/l,u[1]/l],p:p0};}
+function stepMat(s,f){var c,M;if(s.t==="rot"){var th=s.a*Math.PI/180*f,co=Math.cos(th),si=Math.sin(th);return mm(Tm(s.b,s.c),mm([[co,-si,0],[si,co,0],[0,0,1]],Tm(-s.b,-s.c)));}
+ if(s.t==="scale"){return mm(Tm(s.c,s.d),mm([[1+(s.a-1)*f,0,0],[0,1+(s.b-1)*f,0],[0,0,1]],Tm(-s.c,-s.d)));}
+ if(s.t==="trans")return Tm(s.a*f,s.b*f);
+ var m=mirror(s),u=m.u,q=1-2*f;M=[[u[0]*u[0]+q*(1-u[0]*u[0]),u[0]*u[1]*(1-q),0],[u[0]*u[1]*(1-q),u[1]*u[1]+q*(1-u[1]*u[1]),0],[0,0,1]];return mm(Tm(m.p[0],m.p[1]),mm(M,Tm(-m.p[0],-m.p[1])));}
+var MR={x:"the x-axis",y:"the y-axis",d1:"the line y = x",d2:"the line y = −x"};
+function desc(s){if(s.t==="rot")return "Rotate "+fn(Math.abs(s.a))+"° "+(s.a>=0?"anticlockwise":"clockwise")+" about "+P2([s.b,s.c]);if(s.t==="scale")return near(s.a,s.b,1)?"Scale by "+fn(s.a)+" from "+P2([s.c,s.d]):"Scale by "+fn(s.a)+" (x) and "+fn(s.b)+" (y) from "+P2([s.c,s.d]);if(s.t==="trans")return "Translate by ("+fn(s.a)+", "+fn(s.b)+")";
+ return "Reflect in "+(MR[s.m]||(s.m==="vk"?"the line x = "+fn(s.a):s.m==="hk"?"the line y = "+fn(s.a):"the line y = "+(Math.abs(s.a)<1e-12?"":fn(s.a)+"x")+(Math.abs(s.b)<1e-12?(Math.abs(s.a)<1e-12?"0":""):(s.b<0?" − ":(Math.abs(s.a)<1e-12?"":" + "))+fn(Math.abs(s.b)*(Math.abs(s.a)<1e-12&&s.b>0?1:1)))));}
+function mxH(M,k){var h='<span class="mx"><table>';M.forEach(function(r,i){if(!k&&i===2)return;h+="<tr>"+r.map(function(v){return "<td>"+fn(v)+"</td>";}).join("")+"</tr>";});return h+"</table></span>";}
+function lab(i){return i<26?String.fromCharCode(65+i):"P"+i;}
+function pr(n){return n<=3?["","′","″","‴"][n]:"("+n+")";}
+function stepNote(s,lin){if(s.t==="rot")return "Rotation: every point turns through the same angle about the centre. Lengths, angles and area stay the same; the shape is only turned. Rule: subtract the centre, then (x, y) → (x cos θ − y sin θ, x sin θ + y cos θ), then add the centre back.";if(s.t==="refl")return "Reflection: each point goes to the mirror-image position the same distance behind the mirror line. Lengths and angles stay the same, but the order of the corners flips (clockwise becomes anticlockwise).";if(s.t==="scale")return near(s.a,s.b,1)?"Scaling (enlargement): every distance from the centre is multiplied by "+fn(s.a)+". Lengths are multiplied by "+fn(Math.abs(s.a))+", areas by "+fn(s.a*s.b)+", angles stay the same"+(s.a<0?"; a negative factor also turns the shape through 180° about the centre":"")+".":"Scaling with different factors stretches the shape: x-distances from the centre are multiplied by "+fn(s.a)+" and y-distances by "+fn(s.b)+", so angles change; area is multiplied by "+fn(s.a*s.b)+".";return "Translation: every point slides by the same vector, so the shape keeps its size, angles and direction.";}
+/* UI */
+var TL={rot:[["Angle (degrees, + is anticlockwise)","90"],["Centre x","0"],["Centre y","0"],null],scale:[["Scale factor in x","2"],["Scale factor in y","2"],["Centre x","0"],["Centre y","0"]],trans:[["Move right by (dx)","3"],["Move up by (dy)","1"],null,null],refl:[null,null,null,null]};
+function syncType(){var t=$("ttype").value,l=TL[t];$("tmrw").hidden=t!=="refl";if(t==="refl"){var m=$("tmr").value,L=m==="vk"?[["k (the line is x = k)","2"]]:m==="hk"?[["k (the line is y = k)","1"]]:m==="mc"?[["m (slope)","1"],["c (y-intercept)","0"]]:[];l=[L[0]||null,L[1]||null,null,null];}
+ ["a","b","c","d"].forEach(function(k,i){var w=$("tp"+k);w.hidden=!l[i];if(l[i]){$("tl"+k).textContent=l[i][0];$("t"+k).value=l[i][1];}});}
+$("ttype").onchange=syncType;$("tmr").onchange=syncType;syncType();
+function num(id,name){try{return parseNumber($(id).value);}catch(e){throw new UErr(name+" must be a number.");}}
+$("tadd").onclick=function(){var m=$("tm");m.textContent="";try{var t=$("ttype").value,s={t:t,a:0,b:0,c:0,d:0,m:"x"};if(t==="rot"){s.a=num("ta","The angle");s.b=num("tb","Centre x");s.c=num("tc","Centre y");}else if(t==="scale"){s.a=num("ta","The x factor");s.b=num("tb","The y factor");s.c=num("tc","Centre x");s.d=num("td","Centre y");if(s.a===0||s.b===0)throw new UErr("A scale factor of 0 would squash the shape flat. Use a non-zero number.");}else if(t==="trans"){s.a=num("ta","dx");s.b=num("tb","dy");}else{s.m=$("tmr").value;if(s.m==="vk"||s.m==="hk")s.a=num("ta","k");if(s.m==="mc"){s.a=num("ta","m");s.b=num("tb","c");}}
+ if(steps.length>=8)throw new UErr("That is plenty: up to 8 steps at a time. Remove one first.");steps.push(s);pos=-1;run();}catch(e){m.textContent=errMsg(e);}};
+$("tclear").onclick=function(){steps=[];pos=0;run();};
+$("tsh").oninput=function(){$("tshp").value="c";pos=-1;run();};
+function parseShape(){var pts=[];$("tsh").value.split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;var t=l.split(/[\s,;]+/);if(t.length!==2)throw new UErr("Each line needs two numbers (x y). Problem line: '"+l+"'.");try{pts.push([parseNumber(t[0]),parseNumber(t[1])]);}catch(e){throw new UErr("Could not read the line '"+l+"'.");}});if(pts.length<3)throw new UErr("Enter at least 3 corners.");if(pts.length>12)throw new UErr("Use at most 12 corners.");return pts;}
+function stop(){if(timer){clearInterval(timer);timer=null;}var b=$("tplay");if(b)b.textContent="▶ Play";}
+function run(){var m=$("tm");stop();$("tsteps").innerHTML=steps.map(function(s,i){return '<li><b>'+(i+1)+'.</b> <span>'+esc(desc(s))+'</span><button data-d="'+i+'" aria-label="Remove step">×</button></li>';}).join("");
+ try{var P0=parseShape(),n=steps.length,stages=[P0],mats=[],i,cum=[[1,0,0],[0,1,0],[0,0,1]];m.textContent="";
+  for(i=0;i<n;i++){var M=stepMat(steps[i],1);mats.push(M);stages.push(stages[i].map(function(p){return ap(M,p);}));cum=mm(M,cum);}
+  ST={P0:P0,steps:steps.slice(),stages:stages,mats:mats,cum:cum,n:n};if(pos<0||pos>n)pos=n;
+  var h="",C=CL();var fin=stages[n],A0=area(P0),A1=area(fin),det=cum[0][0]*cum[1][1]-cum[0][1]*cum[1][0],L=cum,g=[L[0][0]*L[0][0]+L[0][1]*L[0][1],L[0][0]*L[1][0]+L[0][1]*L[1][1],L[1][0]*L[1][0]+L[1][1]*L[1][1]],iso=near(g[0],1,1)&&near(g[2],1,1)&&near(g[1],0,1),sim=near(g[0],g[2],g[0])&&near(g[1],0,g[0]),ratio=Math.sqrt(Math.abs(det));
+  var kind=n===0?"No transformation yet: add a step below.":iso?(det>0?(near(cum[0][0],1,1)&&near(cum[1][1],1,1)?"The overall effect is a <b>translation</b> (the shape just slides).":"The overall effect is a <b>rotation</b> (an isometry: same size and shape).")+"":"The overall effect is a <b>reflection or glide reflection</b> (same size and shape, but flipped)."):sim?"The overall effect is a <b>similarity</b>: the shape keeps its form but is "+(ratio>1?"enlarged":"shrunk")+" by a factor of "+fn(ratio)+(det<0?" and flipped":"")+".":"The overall effect <b>changes the shape</b> (unequal stretching), so angles are not preserved.";
+  h+='<div class="res good"><div class="f ans">'+(n?n+" step"+(n>1?"s":"")+" applied":"Original shape")+"</div><div>"+kind+"</div>"+(n?"<div>Area: "+fn(A0)+" → "+fn(A1)+" (× "+fn(A0?A1/A0:0)+"); orientation "+(det<0?"reversed":"kept")+"</div>":"")+"</div>";
+  h+='<div class="card" style="padding:8px"><canvas id="cv3" style="width:100%;display:block"></canvas></div>';
+  if(n)h+='<div class="row" style="margin-top:6px"><input type="range" id="tsl" min="0" max="'+n*100+'" value="'+Math.round(pos*100)+'" aria-label="Animate the steps" style="flex:1;min-width:140px"><button class="go" id="tplay">▶ Play</button></div>';
+  h+='<p class="hint" id="tcap"></p><p class="hint"><span style="color:'+C.m+'">■</span> original &nbsp;<span style="color:'+C.a+'">■</span> earlier positions &nbsp;<span style="color:'+C.b+'">■</span> current position (A′, B′, … are the images of A, B, …)</p>';
+  /* working */
+  var w="";mats.forEach(function(M,k){var s=steps[k],ex=stages[k][0],ey=stages[k+1][0];w+="<h3>Step "+(k+1)+": "+esc(desc(s))+"</h3><div class=\"words\">"+stepNote(s)+"<br>Matrix (3×3, so that sliding is included): "+mxH(M,true)+"<br>Example: "+lab(0)+pr(k)+" "+P2(ex)+" → "+lab(0)+pr(k+1)+" <b>"+P2(ey)+"</b></div>";});
+  if(n){w+="<h3>All corners, step by step</h3>"+table(["Corner"].concat(stages.map(function(_,k){return k===0?"Original":"After step "+k;})),P0.map(function(p,q){return [lab(q)].concat(stages.map(function(st){return P2(st[q]);}));}));
+   w+="<h3>The combined transformation</h3><div class=\"words\">Multiply the step matrices (last step on the left): "+mxH(cum,true)+"<br>The top-left 2×2 part has determinant <b>"+fn(det)+"</b>: areas are multiplied by "+fn(Math.abs(det))+(det<0?" and the orientation flips":" and the orientation is kept")+".<br>"+(iso?"Because the linear part is orthogonal, all lengths and angles are unchanged.":sim?"Lengths are all multiplied by "+fn(ratio)+" and angles are unchanged.":"The linear part stretches differently in different directions.")+"</div>";}
+  $("tout").innerHTML=h;
+  if(n){$("tsl").oninput=function(){stop();pos=this.value/100;drawT();};$("tplay").onclick=function(){if(timer){stop();return;}$("tplay").textContent="⏸ Pause";if(pos>=n-1e-9)pos=0;timer=setInterval(function(){pos=Math.min(n,pos+.025);$("tsl").value=Math.round(pos*100);drawT();if(pos>=n-1e-9)stop();},30);};}
+  drawT();}catch(e){m.textContent=errMsg(e);$("tout").innerHTML="";ST=null;SC2[3]=null;}}
+$("tsteps").onclick=function(e){var b=e.target.closest("button[data-d]");if(b){steps.splice(+b.dataset.d,1);pos=-1;run();}};
+function area(P){var s=0,i;for(i=0;i<P.length;i++){var q=P[(i+1)%P.length];s+=P[i][0]*q[1]-q[0]*P[i][1];}return Math.abs(s)/2;}
+window.drawT=function(){if(!ST)return;var C=CL(),n=ST.n,items=[],pts=[[0,0]];ST.stages.forEach(function(s){s.forEach(function(p){pts.push(p);});});
+ var cur=ST.P0,i=0,f=0;if(n>0){i=Math.min(n-1,Math.floor(pos+1e-9));f=pos-i;if(pos>=n){i=n-1;f=1;}cur=ST.stages[i].map(function(p){return ap(stepMat(ST.steps[i],f),p);});}
+ var doneUpTo=n>0?(pos>=n?n:i):0,k;
+ items.push({k:"poly",pts:ST.P0,col:C.m,fill:1,fa:.12,lw:1.8,dash:[6,4]});
+ for(k=1;k<=doneUpTo&&k<n+0;k++)if(!(k===doneUpTo&&pos>=n&&k===n))items.push({k:"poly",pts:ST.stages[k],col:C.a,fill:0,lw:1.4,dash:[4,4]});
+ items.push({k:"poly",pts:cur,col:C.b,fill:1,fa:.3,lw:3});
+ var s0=n>0?ST.steps[i]:null;if(s0){if(s0.t==="rot"||s0.t==="scale"){var cc=s0.t==="rot"?[s0.b,s0.c]:[s0.c,s0.d];items.push({k:"pt",p:cc,col:C.r,r:4,lab:"centre"});}else if(s0.t==="refl"){var mr=mirror(s0);items.push({k:"xline",p:mr.p,d:mr.u,col:C.r,dash:[7,5],lw:1.8,lab:"mirror"});}else if(s0.t==="trans"){items.push({k:"line",a:cur[0],b:[cur[0][0]-s0.a*(1-f)*0,cur[0][1]],col:C.r,lw:0});}}
+ var stg=n>0?(pos>=n?n:i+(f>0?1:0)):0;
+ ST.P0.forEach(function(p,q){items.push({k:"pt",p:ST.P0[q],col:C.m,r:3.5,lab:lab(q),g:cen(ST.P0)});});
+ var primes=n>0?(f>0&&pos<n?i+1:(pos>=n?n:i)):0;if(n>0&&pos>0)cur.forEach(function(p,q){items.push({k:"pt",p:p,col:C.b,r:4,lab:lab(q)+pr(primes),g:cen(cur)});});
+ SC2[3]={grid:1,pts:pts,items:items,minSpan:4};draw2(3);
+ var cap=$("tcap");if(cap){cap.textContent=n===0?"":(pos<=0?"Showing the original shape.":pos>=n?"Finished: all "+n+" steps applied.":"Step "+(i+1)+" of "+n+" in progress: "+desc(ST.steps[i])+".");}};
+function cen(P){var x=0,y=0;P.forEach(function(p){x+=p[0];y+=p[1];});return [x/P.length,y/P.length];}
+var oh=hooks.stop;hooks.stop=function(){if(oh)oh();stop();};
+pos=-1;run();
+})();
+</script></body></html>

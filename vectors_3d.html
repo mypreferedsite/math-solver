@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vectors in 3D</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5d6b78;--line:#d9e0e6;--c1:#0e7c86;--c2:#e67e22;--red:#d0392b;--blue:#2f7fc1;--grn:#1e8449;--grid:#e3e8ec;--axis:#8a96a2}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b232b;--ink:#e6ecf1;--mut:#9aa8b5;--line:#2f3b46;--c1:#3cc4cf;--c2:#f39c4a;--red:#ff7b6b;--blue:#6db3f2;--grn:#5dd39e;--grid:#2a343e;--axis:#7f8c99}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 16px 28px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{padding:0;height:34px;accent-color:var(--c1)}input[type=checkbox]{width:auto}
+input:focus,select:focus{outline:2px solid #4b8bbe;outline-offset:1px}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button.go{background:#14284b;color:#fff;border-color:transparent;font-weight:600}
+@media (prefers-color-scheme:dark){button.go{background:#3b6ea5}}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{padding:10px 4px;font-weight:600;font-size:.88rem}.seg button[aria-pressed=true]{background:#14284b;color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#3b6ea5}}
+.unit{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.9rem;color:var(--mut)}.unit button{padding:6px 12px}.unit button[aria-pressed=true]{background:var(--c1);color:#fff;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.grid label,.lab{font-size:.78rem;color:var(--mut);display:block;margin-bottom:2px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.chips button{padding:5px 9px;font-size:.84rem}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;cursor:pointer}.chk b{display:inline-block;width:12px;height:12px;border-radius:50%}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:none}canvas.noTouch{touch-action:pan-y}
+h2{font-size:1.02rem;margin:0 0 8px}h3{font-size:.95rem;margin:10px 0 4px;color:var(--mut)}
+.words{background:rgba(75,139,190,.12);border-radius:8px;padding:7px 10px;margin:8px 0 2px;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}th{background:var(--bg);color:var(--mut);font-weight:600}
+td.n{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.res{margin:8px 0;padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--c1);overflow-wrap:anywhere}.res.warn{border-left-color:var(--c2)}.res.good{border-left-color:var(--grn)}
+.steps{margin:0;padding-left:20px}.steps li{margin:6px 0;overflow-wrap:anywhere}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}.note{color:var(--mut);font-size:.85rem}
+.msg{color:var(--red);min-height:1.2em;margin:6px 0 0;font-size:.95rem}
+.hint{color:var(--mut);font-size:.82rem;margin:6px 0 0}
+.s{color:var(--red);font-weight:600}.c{color:var(--blue);font-weight:600}.t{color:var(--grn);font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.big div{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:.9rem}.big b{display:block;font-size:1.02rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+@media (min-width:760px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin-bottom:0}}
+</style></head>
+<style>.seg button{font-size:.88rem}.tw{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px}.tw th{position:sticky;top:0;z-index:1}.tw td,.tw th{white-space:nowrap;padding:4px 7px;font-size:.84rem}.f{font-family:ui-monospace,Menlo,monospace}.ans{font-size:1.02rem}.ck{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.92rem}.ck input{width:auto}input[type=range]{width:100%}.vfig canvas{width:100%;display:block;touch-action:pan-y;cursor:grab}</style>
+<body><main>
+<h1>Vectors in 3D</h1>
+<p class="sub">Dot and cross products, projection, angles, and lines and planes in 3D, with a turnable 3D picture and every step shown.</p>
+<div class="card" style="padding-bottom:10px"><div class="seg"><button id="t1" aria-pressed="true">Vectors</button><button id="t2" aria-pressed="false">Lines</button><button id="t3" aria-pressed="false">Planes</button></div></div>
+<section id="p1">
+ <div class="card"><div class="grid"><div><label for="va">Vector a (x, y, z)</label><input id="va" value="2, 1, 3" inputmode="text" autocomplete="off"></div><div><label for="vb">Vector b (x, y, z)</label><input id="vb" value="1, 3, 1" autocomplete="off"></div><div><label for="vc">Vector c (optional, for the triple product)</label><input id="vc" value="1, 0, 2" autocomplete="off"></div><div><label for="vex">Examples</label><select id="vex"></select></div></div>
+ <p class="hint">Write two numbers for a flat (2D) vector, e.g. 3, 4. Fractions and things like sqrt(2) or pi are fine.</p>
+ <label class="ck"><input type="checkbox" id="vcross" checked> Show a × b in the picture</label>
+ <div class="row"><button class="go" id="vgo">Calculate</button></div><div class="msg" id="vm"></div></div>
+ <div id="vout"></div>
+</section>
+<section id="p2" hidden>
+ <div class="card"><label for="lmode">What do you want to do?</label><select id="lmode"></select><div class="grid" id="lflds"></div><div class="row"><button class="go" id="lgo">Calculate</button><select id="lex" style="max-width:190px"></select></div><div class="msg" id="lm"></div></div>
+ <div id="lout"></div>
+</section>
+<section id="p3" hidden>
+ <div class="card"><label for="pmode">What do you want to do?</label><select id="pmode"></select><div class="grid" id="pflds"></div><div class="row"><button class="go" id="pgo">Calculate</button><select id="pex" style="max-width:190px"></select></div><div class="msg" id="pm"></div></div>
+ <div id="pout"></div>
+</section>
+</main>
+<script>
+var VARX="x",EXTRA={},ENV={};
+/* ===== expression trees ===== */
+function EqErr(m){this.message=m;}
+function Nn(v){return {t:"n",v:v};}
+var X={t:"x"};
+function Cn(n){return {t:"c",n:n};}
+function Ad(a){return {t:"+",a:a};}
+function Ml(a){return {t:"*",a:a};}
+function Pw(b,e){return {t:"^",b:b,e:e};}
+function Fn(n,a){return {t:"f",n:n,a:a};}
+function hasX(n){switch(n.t){case "x":return true;case "n":case "c":return false;case "f":return hasX(n.a);case "^":return hasX(n.b)||hasX(n.e);default:return n.a.some(hasX);}}
+function evalN(n,x){var i,s;
+  switch(n.t){
+    case "n":return n.v;case "x":return x;case "c":return n.n==="pi"?Math.PI:n.n==="e"?Math.E:ENV[n.n];
+    case "+":s=0;for(i=0;i<n.a.length;i++)s+=evalN(n.a[i],x);return s;
+    case "*":s=1;for(i=0;i<n.a.length;i++)s*=evalN(n.a[i],x);return s;
+    case "^":return Math.pow(evalN(n.b,x),evalN(n.e,x));
+    case "f":var u=evalN(n.a,x);
+      switch(n.n){case "sin":return Math.sin(u);case "cos":return Math.cos(u);case "tan":return Math.tan(u);case "asin":return Math.asin(u);case "acos":return Math.acos(u);case "atan":return Math.atan(u);
+        case "sinh":return Math.sinh(u);case "cosh":return Math.cosh(u);case "tanh":return Math.tanh(u);case "exp":return Math.exp(u);case "ln":return Math.log(u);case "lnabs":return Math.log(Math.abs(u));case "abs":return Math.abs(u);}
+  }
+  return NaN;}
+function ratOf(v){
+  if(!isFinite(v))return null;if(Number.isInteger(v))return [v,1];
+  var s=v<0?-1:1,a=Math.abs(v),h0=0,h1=1,k0=1,k1=0,b=a,i;
+  for(i=0;i<25;i++){var ai=Math.floor(b),h2=ai*h1+h0,k2=ai*k1+k0;if(k2>1000)return null;h0=h1;h1=h2;k0=k1;k1=k2;
+    if(Math.abs(a-h1/k1)<1e-12*Math.max(1,a))return [s*h1,k1];var fr=b-ai;if(fr<1e-13)break;b=1/fr;}
+  return null;}
+/* ===== reading text ===== */
+function tokenize(s){var t=[],i=0,m;
+  while(i<s.length){var c=s[i];
+    if(/\s/.test(c)){i++;continue;}
+    if((m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i)))){t.push({k:"num",v:parseFloat(m[0])});i+=m[0].length;continue;}
+    if((m=/^[a-z_][a-z0-9_]*/.exec(s.slice(i)))){t.push({k:"id",v:m[0]});i+=m[0].length;continue;}
+    if("+-*/^()".indexOf(c)>=0){t.push({k:c});i++;continue;}
+    throw new EqErr("The symbol '"+c+"' is not allowed here.");}
+  return t;}
+var FN1={sin:1,cos:1,tan:1,asin:1,acos:1,atan:1,sinh:1,cosh:1,tanh:1,exp:1,ln:1,abs:1};
+function parseExpr(text){
+  var s=String(text).trim().toLowerCase().replace(/\*\*/g,"^").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/π/g,"pi").replace(/,/g,".");
+  s=s.replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/,"");
+  if(s.indexOf("=")>=0)throw new EqErr("Type only the expression, e.g.  x^2*sin(x)  (no '=' sign).");
+  if(!s)throw new EqErr("The function is empty.");
+  var tk=tokenize(s),p=0;
+  function peek(){return tk[p];}
+  function isStart(t){return t&&(t.k==="num"||t.k==="id"||t.k==="(");}
+  function expr(){var a=term();while(peek()&&(peek().k==="+"||peek().k==="-")){var op=tk[p++].k,b=term();a=Ad([a,op==="+"?b:Ml([Nn(-1),b])]);}return a;}
+  function term(){var a=unary();for(;;){var t=peek();if(!t)break;
+    if(t.k==="*"){p++;a=Ml([a,unary()]);}else if(t.k==="/"){p++;a=Ml([a,Pw(unary(),Nn(-1))]);}
+    else if(isStart(t)){a=Ml([a,unary()]);}else break;}return a;}
+  function unary(){var t=peek();if(t&&t.k==="-"){p++;return Ml([Nn(-1),unary()]);}if(t&&t.k==="+"){p++;return unary();}return power();}
+  function power(){var b=primary();if(peek()&&peek().k==="^"){p++;return Pw(b,unary());}return b;}
+  function primary(){var t=tk[p++];
+    if(!t)throw new EqErr("The expression ends too early. Check the operators and brackets.");
+    if(t.k==="num")return Nn(t.v);
+    if(t.k==="("){var a=expr();if(!peek()||peek().k!==")")throw new EqErr("A bracket is not closed.");p++;return a;}
+    if(t.k==="id"){var v=t.v;
+      if(v===VARX)return X;if(v==="pi"||v==="e")return Cn(v);if(EXTRA[v])return Cn(v);
+      var isF=FN1[v]||/^(sqrt|log|log10|log2|sec|csc|cot)$/.test(v);
+      if(isF){if(!peek()||peek().k!=="(")throw new EqErr("Write the function with brackets, e.g. "+v+"(x).");p++;var u=expr();if(!peek()||peek().k!==")")throw new EqErr("A bracket is not closed.");p++;
+        if(FN1[v])return Fn(v,u);
+        if(v==="sqrt")return Pw(u,Nn(0.5));
+        if(v==="log"||v==="log10")return Ml([Fn("ln",u),Pw(Fn("ln",Nn(10)),Nn(-1))]);
+        if(v==="log2")return Ml([Fn("ln",u),Pw(Fn("ln",Nn(2)),Nn(-1))]);
+        if(v==="sec")return Pw(Fn("cos",u),Nn(-1));if(v==="csc")return Pw(Fn("sin",u),Nn(-1));
+        return Ml([Fn("cos",u),Pw(Fn("sin",u),Nn(-1))]);}
+      throw new EqErr("Unknown name '"+v+"'. Use x, pi, e or a function such as sin(x).");}
+    throw new EqErr("Unexpected '"+t.k+"'. Check the operators.");}
+  var r=expr();
+  if(p<tk.length)throw new EqErr("Could not read the expression near '"+(tk[p].v!==undefined?tk[p].v:tk[p].k)+"'.");
+  return r;}
+/* ===== printing ===== */
+function numStr(v){if(Object.is(v,-0))v=0;if(Number.isInteger(v)&&Math.abs(v)<1e15)return String(v);var r=ratOf(v);if(r)return r[0]+"/"+r[1];return String(parseFloat(v.toPrecision(7)));}
+function prec(n){switch(n.t){case "n":return n.v<0?1:(Number.isInteger(n.v)||!ratOf(n.v)?4:2);case "+":return 1;case "*":return (n.a[0].t==="n"&&n.a[0].v<0)?1:2;case "^":return 3;default:return 4;}}
+function S(n,mp){var s=str(n);return prec(n)<mp?"("+s+")":s;}
+function splitSign(t){
+  if(t.t==="n"&&t.v<0)return [-1,Nn(-t.v)];
+  if(t.t==="*"&&t.a[0].t==="n"&&t.a[0].v<0){var c=-t.a[0].v,rest=t.a.slice(1);return [-1,c===1?(rest.length===1?rest[0]:Ml(rest)):Ml([Nn(c)].concat(rest))];}
+  return [1,t];}
+function joinF(list){var out="";list.forEach(function(f,i){var s=S(f,3);if(i>0){var pv=list[i-1];out+=(pv.t==="n"&&/^([a-df-z(]|e($|[^a-z]))/.test(s))?"":"*";}out+=s;});return out;}
+function strMul(n){
+  var sign=1,coef=1,fs=n.a.slice();
+  if(fs[0].t==="n"){coef=fs[0].v;fs=fs.slice(1);}
+  if(coef<0){sign=-1;coef=-coef;}
+  var num=[],den=[];
+  fs.forEach(function(f){if(f.t==="^"&&f.e.t==="n"&&f.e.v<0)den.push(f.e.v===-1?f.b:Pw(f.b,Nn(-f.e.v)));else num.push(f);});
+  var r=ratOf(coef),p=coef,q=1;if(r){p=r[0];q=r[1];}
+  var nl=[];if(p!==1||!num.length)nl.push(Nn(p));nl=nl.concat(num);
+  var numS=nl.length?joinF(nl):"1";
+  var dl=[];if(q!==1)dl.push(Nn(q));dl=dl.concat(den);
+  var res=numS;
+  if(dl.length){var ds=joinF(dl);res+="/"+(dl.length>1?"("+ds+")":ds);}
+  return (sign<0?"-":"")+res;}
+function strPow(n){
+  if(n.e.t==="n"){var v=n.e.v;
+    if(v===0.5)return "sqrt("+str(n.b)+")";
+    if(v<0)return strMul(Ml([n]));}
+  return S(n.b,4)+"^"+S(n.e,4);}
+function str(n){
+  switch(n.t){
+    case "n":return numStr(n.v);case "x":return VARX;case "c":return n.n;
+    case "f":return n.n==="lnabs"?"ln|"+str(n.a)+"|":n.n+"("+str(n.a)+")";
+    case "+":{var out="";n.a.forEach(function(t,i){var sp=splitSign(t),s=S(sp[1],2);if(i===0)out+=(sp[0]<0?"-":"")+s;else out+=(sp[0]<0?" - ":" + ")+s;});return out;}
+    case "*":return strMul(n);
+    case "^":return strPow(n);}
+  return "?";}
+/* ===== simplifying ===== */
+function containsFunc(t){if(t.t==="f")return true;if(t.t==="^")return hasX(t.e)||containsFunc(t.b);if(t.t==="+"||t.t==="*")return t.a.some(containsFunc);return false;}
+function degX(t){if(t.t==="x")return 1;if(t.t==="^"&&t.b.t==="x"&&t.e.t==="n")return t.e.v;if(t.t==="*"){var d=0;t.a.forEach(function(f){d+=degX(f);});return d;}return 0;}
+function sortKey(t){if(!hasX(t))return [2,0];if(!containsFunc(t))return [0,-degX(t)];return [1,0];}
+function cmpTerm(a,b){var ka=sortKey(a),kb=sortKey(b);if(ka[0]!==kb[0])return ka[0]-kb[0];if(ka[1]!==kb[1])return ka[1]-kb[1];var sa=str(a),sb=str(b);return sa<sb?-1:sa>sb?1:0;}
+function facRank(f){var b=f.t==="^"?f.b:f;if(b.t==="x")return 0;if(b.t==="n"||b.t==="c")return 1;if(b.t==="f")return 3;return 2;}
+function cmpFac(a,b){var ra=facRank(a),rb=facRank(b);if(ra!==rb)return ra-rb;var sa=str(a),sb=str(b);return sa<sb?-1:sa>sb?1:0;}
+function mkMul(c,rest){return rest.t==="*"?Ml([Nn(c)].concat(rest.a)):Ml([Nn(c),rest]);}
+function simp(n){
+  switch(n.t){
+    case "n":case "x":case "c":return n;
+    case "f":return simpF(n.n,simp(n.a));
+    case "^":return simpPow(simp(n.b),simp(n.e));
+    case "+":return simpAdd(n.a.map(simp));
+    case "*":return simpMul(n.a.map(simp));}}
+function simpAdd(ts){
+  var flat=[];(function f(list){list.forEach(function(t){if(t.t==="+")f(t.a);else flat.push(t);});})(ts);
+  var cst=0,map={},order=[];
+  flat.forEach(function(t){var c=1,rest=t;
+    if(t.t==="n"){cst+=t.v;return;}
+    if(t.t==="*"&&t.a[0].t==="n"){c=t.a[0].v;rest=t.a.length===2?t.a[1]:Ml(t.a.slice(1));}
+    var k=str(rest);if(!map[k]){map[k]={c:0,rest:rest};order.push(k);}map[k].c+=c;});
+  var out=[];order.forEach(function(k){var m=map[k];if(Math.abs(m.c)<1e-13)return;out.push(m.c===1?m.rest:mkMul(m.c,m.rest));});
+  out.sort(cmpTerm);if(Math.abs(cst)>1e-13)out.push(Nn(cst));
+  if(!out.length)return Nn(0);if(out.length===1)return out[0];return Ad(out);}
+function simpMul(fs){
+  var flat=[];(function f(list){list.forEach(function(t){if(t.t==="*")f(t.a);else flat.push(t);});})(fs);
+  var coef=1,groups={},order=[];
+  for(var i=0;i<flat.length;i++){var t=flat[i];
+    if(t.t==="n"){coef*=t.v;continue;}
+    var b=t,e=1;if(t.t==="^"&&t.e.t==="n"){b=t.b;e=t.e.v;}
+    var k=str(b);if(!groups[k]){groups[k]={b:b,e:0};order.push(k);}groups[k].e+=e;}
+  if(coef===0)return Nn(0);
+  var out=[];
+  order.forEach(function(k){var g=groups[k],r=Math.abs(g.e)<1e-13?Nn(1):simpPow(g.b,Nn(g.e));
+    (r.t==="*"?r.a:[r]).forEach(function(q){if(q.t==="n")coef*=q.v;else out.push(q);});});
+  if(coef===0)return Nn(0);
+  out.sort(cmpFac);
+  if(!out.length)return Nn(coef);
+  if(coef===1&&out.length===1)return out[0];
+  return Ml((coef!==1?[Nn(coef)]:[]).concat(out));}
+function simpPow(b,e){
+  if(e.t==="n"){var v=e.v;if(v===0)return Nn(1);if(v===1)return b;
+    if(b.t==="n"){var r=Math.pow(b.v,v);if(isFinite(r)&&ratOf(r)&&!(b.v===0&&v<0))return Nn(r);return Pw(b,e);}
+    if(b.t==="^"&&b.e.t==="n"&&Number.isInteger(v))return simpPow(b.b,Nn(b.e.v*v));
+    if(b.t==="f"&&b.n==="exp")return Fn("exp",simpMul([e,b.a]));
+    if(b.t==="*"&&Number.isInteger(v))return simpMul(b.a.map(function(f){return simpPow(f,e);}));}
+  if(b.t==="c"&&b.n==="e")return Fn("exp",e);
+  if(b.t==="f"&&b.n==="exp")return Fn("exp",simpMul([e,b.a]));
+  return Pw(b,e);}
+var ODD=["sin","tan","asin","atan","sinh","tanh"],EVEN=["cos","cosh","abs","lnabs"];
+function simpF(name,a){
+  if(a.t==="n"){var v=a.v;
+    if(v===0&&(name==="sin"||name==="tan"||name==="asin"||name==="atan"||name==="sinh"||name==="tanh"))return Nn(0);
+    if(v===0&&(name==="cos"||name==="cosh"||name==="exp"))return Nn(1);
+    if(v===1&&(name==="ln"||name==="lnabs"))return Nn(0);
+    if(name==="abs")return Nn(Math.abs(v));}
+  if(name==="ln"&&a.t==="c"&&a.n==="e")return Nn(1);
+  if(name==="ln"&&a.t==="f"&&a.n==="exp")return a.a;
+  if(name==="lnabs"&&a.t==="f"&&a.n==="exp")return a.a;
+  if(name==="exp"&&a.t==="f"&&a.n==="ln")return a.a;
+  if(name==="abs"&&a.t==="f"&&a.n==="abs")return a;
+  if(a.t==="*"&&a.a[0].t==="n"&&a.a[0].v<0){
+    var pos=simpMul([Nn(-a.a[0].v)].concat(a.a.slice(1)));
+    if(ODD.indexOf(name)>=0)return simpMul([Nn(-1),simpF(name,pos)]);
+    if(EVEN.indexOf(name)>=0)return simpF(name,pos);}
+  return Fn(name,a);}
+/* ===== derivative ===== */
+function D(n){
+  switch(n.t){
+    case "n":case "c":return Nn(0);case "x":return Nn(1);
+    case "+":return Ad(n.a.map(D));
+    case "*":return Ad(n.a.map(function(f,i){return Ml(n.a.map(function(g,j){return i===j?D(g):g;}));}));
+    case "^":{var b=n.b,e=n.e,hb=hasX(b),he=hasX(e);
+      if(!he)return Ml([e,Pw(b,Ad([e,Nn(-1)])),D(b)]);
+      if(!hb)return Ml([n,Fn("ln",b),D(e)]);
+      return Ml([n,Ad([Ml([D(e),Fn("ln",b)]),Ml([e,D(b),Pw(b,Nn(-1))])])]);}
+    case "f":{var u=n.a,du=D(u);
+      switch(n.n){
+        case "sin":return Ml([Fn("cos",u),du]);case "cos":return Ml([Nn(-1),Fn("sin",u),du]);
+        case "tan":return Ml([Pw(Fn("cos",u),Nn(-2)),du]);
+        case "asin":return Ml([Pw(Ad([Nn(1),Ml([Nn(-1),Pw(u,Nn(2))])]),Nn(-0.5)),du]);
+        case "acos":return Ml([Nn(-1),Pw(Ad([Nn(1),Ml([Nn(-1),Pw(u,Nn(2))])]),Nn(-0.5)),du]);
+        case "atan":return Ml([Pw(Ad([Nn(1),Pw(u,Nn(2))]),Nn(-1)),du]);
+        case "sinh":return Ml([Fn("cosh",u),du]);case "cosh":return Ml([Fn("sinh",u),du]);
+        case "tanh":return Ml([Pw(Fn("cosh",u),Nn(-2)),du]);
+        case "exp":return Ml([n,du]);
+        case "ln":case "lnabs":return Ml([Pw(u,Nn(-1)),du]);
+        case "abs":return Ml([u,Pw(n,Nn(-1)),du]);}}}
+  return Nn(NaN);}
+function derivative(n){return simp(D(n));}
+function subst(n,u){switch(n.t){case "x":return u;case "n":case "c":return n;case "f":return Fn(n.n,subst(n.a,u));case "^":return Pw(subst(n.b,u),subst(n.e,u));default:return {t:n.t,a:n.a.map(function(q){return subst(q,u);})};}}
+function expand(n){
+  function ex(m){switch(m.t){
+    case "+":return [].concat.apply([],m.a.map(ex));
+    case "*":{var acc=[Nn(1)];m.a.forEach(function(f){var l=ex(f),na=[];acc.forEach(function(a){l.forEach(function(b){na.push(Ml([a,b]));});});acc=na;if(acc.length>300)throw 1;});return acc;}
+    case "^":if(m.e.t==="n"&&Number.isInteger(m.e.v)&&m.e.v>=2&&m.e.v<=12){var bl=ex(m.b);if(bl.length>1){var acc2=[Nn(1)],k;for(k=0;k<m.e.v;k++){var na2=[];acc2.forEach(function(a){bl.forEach(function(b){na2.push(Ml([a,b]));});});acc2=na2;if(acc2.length>300)throw 1;}return acc2;}}
+      return [m];
+    default:return [m];}}
+  try{return simp(Ad(ex(simp(n))));}catch(e){return simp(n);}}
+/* ===== shared helpers ===== */
+var KNOWNF=/^(sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|exp|ln|abs|sqrt|log|log10|log2|sec|csc|cot|pi|e)$/;
+function prep(text){var s=String(text).trim().toLowerCase().replace(/−/g,"-").replace(/π/g,"pi");if(s.indexOf("=")>=0)s=s.slice(s.lastIndexOf("=")+1);
+  return s.replace(/[a-z]+/g,function(w){if(KNOWNF.test(w)||w.length===1)return w;if(/^[xyt]+$/.test(w))return w.split("").join("*");return w;});}
+function parseV(text,xv,others){VARX=xv;EXTRA={};others.forEach(function(o){EXTRA[o]=1;});var t=prep(text);if(!t)throw new EqErr("The expression is empty.");return parseExpr(t);}
+function strV(ast,xv){VARX=xv;return str(ast);}
+function setEnv(o){for(var k in o)ENV[k]=o[k];}
+function rat2(v,maxD){var h1=1,h0=0,k1=0,k0=1,b=v,i;for(i=0;i<40;i++){var a=Math.floor(b);var h2=a*h1+h0,k2=a*k1+k0;if(k2>maxD)break;h0=h1;h1=h2;k0=k1;k1=k2;if(Math.abs(b-a)<1e-14)break;b=1/(b-a);}return [h1,k1];}
+function fmtV(v){if(Math.abs(v-Math.E)<2e-6)return "e ≈ 2.71828";if(Math.abs(v-Math.PI)<2e-6)return "π ≈ 3.14159";if(Math.abs(v-1/Math.E)<2e-6)return "1/e ≈ 0.367879";if(Number.isNaN(v))return "undefined";if(v===Infinity)return "∞";if(v===-Infinity)return "−∞";if(Math.abs(v)<1e-12)return "0";if(Math.abs(v-Math.round(v))<1e-9)return String(Math.round(v)).replace("-","−");
+  var r=ratOf(v);if(r&&Math.abs(v-r[0]/r[1])<1e-9&&r[1]<=1000)return (r[0]<0?"−":"")+Math.abs(r[0])+"/"+r[1]+" ≈ "+dec(v);return dec(v);}
+function dec(v,d){if(!isFinite(v))return fmtV(v);if(v===0)return "0";var a=Math.abs(v),s;if(a>=1e9||a<1e-5)s=v.toExponential(4);else{s=v.toPrecision(Math.min(15,d||7));if(s.indexOf("e")<0&&s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");}return s.replace("-","−");}
+var SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};function sup(k){return String(k).replace(/[0-9]/g,function(c){return SUP[c];});}
+function ev1(ast,x){return evalN(ast,x);}
+function nstep(span,n){var p=Math.pow(10,Math.floor(Math.log10(span/n))),m=span/n/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function tk(v){return dec(Math.round(v*1e9)/1e9,5);}
+function val(id){return parseNumber($(id).value);}
+function parseNumber(t){t=String(t).trim();if(!t)throw new EqErr("A field is empty.");var v=ev1(parseV(t,"x",[]),0);if(!isFinite(v))throw new EqErr("'"+t+"' is not a usable number.");return v;}
+function errMsg(e){return e instanceof EqErr?e.message:"Could not read the input. Check the formula and the numbers.";}
+function view(c,x0,x1,y0,y1,xf){var w=c.w,h=c.h,x=c.x,L=46,R=12,T=12,B=26,gr=css("--grid"),ax=css("--axis"),mut=css("--mut"),k,v;
+  function X(u){return L+(u-x0)/(x1-x0)*(w-L-R);}function Y(u){return T+(y1-u)/(y1-y0)*(h-T-B);}
+  x.clearRect(0,0,w,h);x.font="10.5px system-ui,sans-serif";x.lineWidth=1;
+  var sx=xf&&xf.step?xf.step:nstep(x1-x0,Math.max(3,Math.floor(w/62))),sy=nstep(y1-y0,5);x.textAlign="center";x.textBaseline="top";
+  for(k=Math.ceil(x0/sx-1e-9);k*sx<=x1+1e-9;k++){v=k*sx;x.strokeStyle=gr;x.beginPath();x.moveTo(X(v),T);x.lineTo(X(v),h-B);x.stroke();x.fillStyle=mut;x.fillText(xf&&xf.fmt?xf.fmt(v):tk(v),X(v),h-B+5);}
+  x.textAlign="right";x.textBaseline="middle";
+  for(k=Math.ceil(y0/sy-1e-9);k*sy<=y1+1e-9;k++){v=k*sy;x.strokeStyle=gr;x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.fillStyle=mut;x.fillText(tk(v),L-4,Y(v));}
+  x.strokeStyle=ax;x.lineWidth=1.5;if(y0<0&&y1>0){x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-R,Y(0));x.stroke();}if(x0<0&&x1>0){x.beginPath();x.moveTo(X(0),T);x.lineTo(X(0),h-B);x.stroke();}x.lineWidth=1;
+  return {X:X,Y:Y,L:L,T:T,R:R,B:B,w:w,h:h,x0:x0,x1:x1,y0:y0,y1:y1,c:c};}
+function curve(fr,f,xa,xb,color,lw,dash){var c=fr.c,x=c.x,N=Math.max(500,Math.round(c.w*1.6)),i,py=null,st=false,yr=fr.y1-fr.y0;
+  x.save();x.beginPath();x.rect(fr.L,fr.T,c.w-fr.L-fr.R,c.h-fr.T-fr.B);x.clip();x.strokeStyle=color;x.lineWidth=lw;x.lineJoin="round";if(dash)x.setLineDash(dash);x.beginPath();
+  for(i=0;i<=N;i++){var u=xa+(xb-xa)*i/N,y=f(u);if(!isFinite(y)||Math.abs(y)>1e8||(py!==null&&Math.abs(y-py)>yr*3)){st=false;py=isFinite(y)?y:null;continue;}
+    if(!st){x.moveTo(fr.X(u),fr.Y(y));st=true;}else x.lineTo(fr.X(u),fr.Y(y));py=y;}
+  x.stroke();x.restore();}
+function dot(x,px,py,r,col,hollow){x.beginPath();x.arc(px,py,r,0,TAU);if(hollow){x.fillStyle=css("--card");x.fill();x.strokeStyle=col;x.lineWidth=2.5;x.stroke();}else{x.fillStyle=col;x.fill();x.strokeStyle=css("--card");x.lineWidth=2;x.stroke();}}
+function autoY(f,xa,xb,minSpan){var v=[],i,N=500;for(i=0;i<=N;i++){var y=f(xa+(xb-xa)*i/N);if(isFinite(y)&&Math.abs(y)<1e6)v.push(y);}
+  if(v.length<3)return [-1,1];v.sort(function(a,b){return a-b;});var lo=v[Math.floor(v.length*.03)],hi=v[Math.floor(v.length*.97)],sp=hi-lo;if(sp<(minSpan||1e-3)){var m=(hi+lo)/2;lo=m-(minSpan||1);hi=m+(minSpan||1);sp=hi-lo;}return [lo-sp*.15,hi+sp*.15];}
+/* ================= shared helpers ================= */
+var $=function(i){return document.getElementById(i);},TAU=2*Math.PI;
+function UErr(m){this.message=m;}
+function errMsg(e){return (e instanceof UErr||e instanceof EqErr)?e.message:"Could not read the input. Please check what you typed.";}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function fitCv(cv,h){var dpr=Math.min(window.devicePixelRatio||1,3),w=cv.clientWidth||300;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function table(head,rows,cls){var h='<div class="tw"><table><tr>'+head.map(function(t){return "<th>"+t+"</th>";}).join("")+"</tr>";rows.forEach(function(r){h+="<tr"+(r.cls?' class="'+r.cls+'"':"")+">"+(r.cells||r).map(function(c){return '<td class="n">'+c+"</td>";}).join("")+"</tr>";});return h+"</table></div>";}
+function fillSel(id,list){$(id).innerHTML='<option value="">Load an example...</option>'+list.map(function(e,i){return '<option value="'+i+'">'+esc(e[0])+"</option>";}).join("");}
+function subNav(ids,show){ids.forEach(function(p,i){$(p).onclick=function(){ids.forEach(function(q,j){$(q).setAttribute("aria-pressed",i===j?"true":"false");});show(i);};});}
+/* BigInt helpers */
+function bigStr(b){var s=b.toString(),neg=s[0]==="-";if(neg)s=s.slice(1);var g=s.replace(/\B(?=(\d{3})+(?!\d))/g,",");if(s.length>40)g=s[0]+"."+s.slice(1,8)+" × 10^"+(s.length-1)+"  ("+s.length+" digits)";return (neg?"−":"")+g;}
+var FACT=[1n];function fact(n){for(var i=FACT.length;i<=n;i++)FACT[i]=FACT[i-1]*BigInt(i);return FACT[n];}
+function permB(n,r){var p=1n,i;for(i=0;i<r;i++)p*=BigInt(n-i);return p;}
+function combB(n,r){if(r<0||r>n)return 0n;r=Math.min(r,n-r);var c=1n,i;for(i=1;i<=r;i++)c=c*BigInt(n-r+i)/BigInt(i);return c;}
+function intIn(id,name,max,min){var t=$(id).value.trim();if(!/^-?\d+$/.test(t))throw new UErr(name+" must be a whole number.");var v=parseInt(t,10);if(min!==undefined&&v<min)throw new UErr(name+" must be at least "+min+".");if(v>max)throw new UErr(name+" is too large (maximum "+max+").");return v;}
+function numIn(id,name){var t=$(id).value.trim().replace(/−/g,"-");if(t==="")throw new UErr(name+" is empty.");var m=t.match(/^(-?[0-9.]+)\/([0-9.]+)$/),v=m?parseFloat(m[1])/parseFloat(m[2]):(/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(t)?parseFloat(t):NaN);if(!isFinite(v))throw new UErr(name+" must be a number (for example 2, -0.5 or 1/3).");return v;}
+function show(sel,on){$(sel).hidden=!on;}
+/* main tabs */
+var TAB=1,hooks={};
+function setTab(n){TAB=n;for(var i=1;i<=3;i++){$("p"+i).hidden=i!==n;$("t"+i).setAttribute("aria-pressed",i===n?"true":"false");}if(hooks.stop)hooks.stop();redraw();}
+[1,2,3].forEach(function(i){$("t"+i).onclick=function(){setTab(i);};});
+function redraw(){var f=hooks["r"+TAB];if(f)f();}
+window.addEventListener("resize",redraw);
+if(window.matchMedia)try{window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",redraw);}catch(e){}
+/* ===== vector helpers ===== */
+function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function mul(a,k){return [a[0]*k,a[1]*k,a[2]*k];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function len(a){return Math.sqrt(dot(a,a));}
+function unit(a){var l=len(a);return mul(a,1/l);}
+function fn(v){if(Math.abs(v)<1e-10)v=0;return dec(v,8);}
+function fp(v){return v<0?"("+fn(v)+")":fn(v);}
+function V(v){return "("+v.map(fn).join(", ")+")";}
+function near(a,b,s){return Math.abs(a-b)<=1e-9*Math.max(1,s||0);}
+function isZ(v,s){return len(v)<=1e-9*Math.max(1,s||0);}
+function eqS(n,d){var s="",nm=["x","y","z"],i;for(i=0;i<3;i++){var c=n[i];if(Math.abs(c)<1e-12)continue;var ab=Math.abs(c),co=near(ab,1)?"":fn(ab);s+=(s===""?(c<0?"−":""):(c<0?" − ":" + "))+co+nm[i];}return (s||"0")+" = "+fn(d);}
+function pStr(P,d){return ["x","y","z"].map(function(n,i){return n+" = "+(Math.abs(d[i])<1e-12?fn(P[i]):(Math.abs(P[i])<1e-12?(d[i]<0?"−":""):fn(P[i])+(d[i]<0?" − ":" + "))+(near(Math.abs(d[i]),1)?"":fn(Math.abs(d[i])))+"t");}).join(",&nbsp; ");}
+function symStr(P,d){var a=[],z=[];["x","y","z"].forEach(function(n,i){if(Math.abs(d[i])<1e-12)z.push(n+" = "+fn(P[i]));else a.push("("+n+(P[i]<0?" + ":" − ")+fn(Math.abs(P[i]))+")/"+fp(d[i]));});return a.join(" = ")+(z.length?",&nbsp; "+z.join(", "):"");}
+function sec(t,lines){return "<h3>"+t+"</h3><div class=\"words\">"+lines.join("<br>")+"</div>";}
+function pv(id,name){var t=$(id).value.trim().replace(/−/g,"-");if(!t)throw new UErr(name+" is empty.");if(/^[(\[].*[)\]]$/.test(t)&&/[,;]/.test(t))t=t.slice(1,-1);var parts=/[,;]/.test(t)?t.split(/[,;]/):t.split(/\s+/);parts=parts.map(function(s){return s.trim();}).filter(function(s){return s;});
+ if(parts.length<2||parts.length>3)throw new UErr(name+" needs 2 or 3 numbers, like 1, 2, 3 (you wrote "+parts.length+").");var v;try{v=parts.map(parseNumber);}catch(e){throw new UErr(name+": one of the numbers could not be read ('"+t+"'). Use plain numbers, fractions like 1/2, or sqrt(2), pi.");}if(v.length===2)v.push(0);return v;}
+function pn(id,name){var t=$(id).value.trim().replace(/−/g,"-");if(!t)throw new UErr(name+" is empty.");try{return parseNumber(t);}catch(e){throw new UErr(name+" must be a number.");}}
+/* ===== 3D scene ===== */
+var VW={yaw:.65,pit:.42},SCN={},COLS=function(){return {a:css("--c1"),b:css("--c2"),g:css("--grn"),r:css("--red"),k:css("--ink"),u:css("--blue")};};
+function proj3(p,W){var cy=Math.cos(VW.yaw),sy=Math.sin(VW.yaw),cp=Math.cos(VW.pit),sp=Math.sin(VW.pit),x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy,z1=p[2];return {x:W.cx+x1*W.s,y:W.cy-(z1*cp+y1*sp)*W.s,d:y1*cp-z1*sp};}
+function clipPoly(poly,ax,sg,R){var out=[],n=poly.length,i;for(i=0;i<n;i++){var A=poly[i],B=poly[(i+1)%n],a=sg*A[ax]-R,b=sg*B[ax]-R;if(a<=0)out.push(A);if((a<0&&b>0)||(a>0&&b<0)){var t=a/(a-b);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t]);}}return out;}
+function planePoly(n,d,R){var nn=dot(n,n),c0=mul(n,d/nn),nu=unit(n),t=Math.abs(nu[0])<.9?[1,0,0]:[0,1,0],u=unit(cross(nu,t)),v=cross(nu,u),H=R*3,poly=[add(add(c0,mul(u,H)),mul(v,H)),add(sub(c0,mul(u,H)),mul(v,H)),sub(sub(c0,mul(u,H)),mul(v,H)),sub(add(c0,mul(u,H)),mul(v,H))],ax,sg;for(ax=0;ax<3;ax++)for(sg=-1;sg<=1;sg+=2){poly=clipPoly(poly,ax,sg,R);if(!poly.length)return [];}return poly;}
+function lineRange(p,d,R){var lo=-1e9,hi=1e9,i;for(i=0;i<3;i++){if(Math.abs(d[i])<1e-12){if(Math.abs(p[i])>R)return null;continue;}var t1=(-R-p[i])/d[i],t2=(R-p[i])/d[i];if(t1>t2){var q=t1;t1=t2;t2=q;}lo=Math.max(lo,t1);hi=Math.min(hi,t2);}return lo<hi?[lo,hi]:null;}
+function drawScene(N){var cv=$("cv"+N),sc=SCN[N];if(!cv||!sc)return;var C=COLS(),w=cv.clientWidth||320,h=Math.min(380,Math.max(260,w*.9)),c=fitCv(cv,h),x=c.x;
+ var m=1,k;sc.pts.forEach(function(p){m=Math.max(m,Math.abs(p[0]),Math.abs(p[1]),Math.abs(p[2]));});var st=nstep(2*m*1.1,5),R=Math.ceil(m*1.1/st-1e-9)*st;if(R<st)R=st;
+ var W={cx:c.w/2,cy:h/2+4,s:Math.min(c.w,h)*.5/(R*1.3)},P=function(p){return proj3(p,W);};
+ x.lineJoin="round";x.lineCap="round";
+ /* floor grid on z = 0 */
+ x.strokeStyle=css("--grid");x.lineWidth=1;for(k=-R;k<=R+1e-9;k+=st){var a1=P([k,-R,0]),a2=P([k,R,0]),b1=P([-R,k,0]),b2=P([R,k,0]);x.beginPath();x.moveTo(a1.x,a1.y);x.lineTo(a2.x,a2.y);x.moveTo(b1.x,b1.y);x.lineTo(b2.x,b2.y);x.stroke();}
+ /* axes */
+ var AX=[["x",[1,0,0],C.r],["y",[0,1,0],C.g],["z",[0,0,1],C.u]];x.font="bold 13px system-ui";x.textAlign="center";x.textBaseline="middle";AX.forEach(function(A){var o=P(mul(A[1],-R)),e=P(mul(A[1],R)),l=P(mul(A[1],R*1.12));x.strokeStyle=A[2];x.globalAlpha=.7;x.lineWidth=1.6;x.beginPath();x.moveTo(o.x,o.y);x.lineTo(e.x,e.y);x.stroke();x.globalAlpha=1;x.fillStyle=A[2];x.fillText(A[0],l.x,l.y);});
+ /* filled things first, far to near */
+ var fills=[];sc.items.forEach(function(it){if(it.k==="poly"){var q=it.pts.map(P);fills.push({d:q.reduce(function(s,p){return s+p.d;},0)/q.length,it:it,q:q});}else if(it.k==="plane"){var pl=planePoly(it.n,it.d,R);if(pl.length>2){var q2=pl.map(P);fills.push({d:q2.reduce(function(s,p){return s+p.d;},0)/q2.length,it:it,q:q2});}}});
+ fills.sort(function(a,b){return b.d-a.d;}).forEach(function(f){x.beginPath();f.q.forEach(function(p,i){if(i)x.lineTo(p.x,p.y);else x.moveTo(p.x,p.y);});x.closePath();x.globalAlpha=f.it.k==="plane"?.22:.28;x.fillStyle=f.it.col;x.fill();x.globalAlpha=.9;x.strokeStyle=f.it.col;x.lineWidth=f.it.k==="plane"?1.2:1.5;x.stroke();x.globalAlpha=1;if(f.it.lab){var qx=0,qy=0;f.q.forEach(function(p){qx+=p.x;qy+=p.y;});qx/=f.q.length;qy/=f.q.length;x.font="600 12.5px system-ui";x.textAlign="center";x.textBaseline="middle";x.lineWidth=4;x.strokeStyle=css("--card");x.strokeText(f.it.lab,qx,qy);x.fillStyle=f.it.col;x.fillText(f.it.lab,qx,qy);}});
+ var labels=[];
+ function lab(p,t,col,dx,dy){if(t)labels.push([p,t,col,dx||7,dy||-8]);}
+ function arrow(A,B,col,lw,dash,head){var a=P(A),b=P(B);x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;x.setLineDash(dash||[]);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();x.setLineDash([]);if(head){var ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.min(11,Math.hypot(b.x-a.x,b.y-a.y)*.5);if(L>3){x.beginPath();x.moveTo(b.x,b.y);x.lineTo(b.x-L*Math.cos(ang-.4),b.y-L*Math.sin(ang-.4));x.lineTo(b.x-L*Math.cos(ang+.4),b.y-L*Math.sin(ang+.4));x.closePath();x.fill();}}}
+ sc.items.forEach(function(it){if(it.k==="line"){var r=lineRange(it.p,it.d,R*1.0);if(r){arrow(add(it.p,mul(it.d,r[0])),add(it.p,mul(it.d,r[1])),it.col,2.6,it.dash,false);lab(add(it.p,mul(it.d,r[1])),it.lab,it.col,-4,-9);}}
+  else if(it.k==="seg"){arrow(it.a,it.b,it.col,it.lw||2,it.dash||[6,4],false);}
+  else if(it.k==="vec"){arrow(it.a,it.b,it.col,it.lw||3,it.dash,true);lab(it.b,it.lab,it.col);}});
+ sc.items.forEach(function(it){if(it.k==="pt"){var p=P(it.p);x.beginPath();x.arc(p.x,p.y,5,0,TAU);x.fillStyle=it.col;x.fill();x.strokeStyle=css("--card");x.lineWidth=2;x.stroke();lab(it.p,it.lab,it.col);}});
+ var O=P([0,0,0]);x.beginPath();x.arc(O.x,O.y,3,0,TAU);x.fillStyle=css("--ink");x.fill();
+ x.font="600 12.5px system-ui";x.textAlign="left";x.textBaseline="middle";labels.forEach(function(l){var p=P(l[0]);x.lineWidth=4;x.strokeStyle=css("--card");x.strokeText(l[1],p.x+l[3],p.y+l[4]);x.fillStyle=l[2];x.fillText(l[1],p.x+l[3],p.y+l[4]);});
+ var g=$("gs"+N);if(g)g.textContent="Grid lines are "+dec(st,4)+" unit"+(st===1?"":"s")+" apart on the floor (z = 0). The picture shows −"+dec(R,4)+" to "+dec(R,4)+" on each axis. Drag it, or use the sliders, to turn it.";}
+function figHTML(N,legend){return '<div class="card vfig" style="padding:8px"><canvas id="cv'+N+'"></canvas></div><div class="grid"><div><label for="yaw'+N+'">Turn</label><input type="range" id="yaw'+N+'" min="-180" max="180" value="'+Math.round(VW.yaw*180/Math.PI)+'"></div><div><label for="pit'+N+'">Tilt</label><input type="range" id="pit'+N+'" min="-10" max="89" value="'+Math.round(VW.pit*180/Math.PI)+'"></div></div><div class="row"><button id="rst'+N+'">Reset view</button></div><p class="hint">'+legend.map(function(l){return '<span style="color:'+l[0]+'">■</span> '+l[1];}).join(" &nbsp; ")+'</p><p class="hint" id="gs'+N+'"></p>';}
+function bindFig(N){var cv=$("cv"+N),dn=null;function sync(){var y=$("yaw"+N),p=$("pit"+N);if(y)y.value=Math.round(VW.yaw*180/Math.PI);if(p)p.value=Math.round(VW.pit*180/Math.PI);}
+ $("yaw"+N).oninput=function(){VW.yaw=this.value*Math.PI/180;drawScene(N);};$("pit"+N).oninput=function(){VW.pit=this.value*Math.PI/180;drawScene(N);};$("rst"+N).onclick=function(){VW.yaw=.65;VW.pit=.42;sync();drawScene(N);};
+ cv.addEventListener("pointerdown",function(e){dn={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId);}catch(_){}cv.style.cursor="grabbing";});
+ cv.addEventListener("pointermove",function(e){if(!dn)return;var dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn={x:e.clientX,y:e.clientY};VW.yaw+=dx*.01;if(e.pointerType==="mouse")VW.pit=Math.max(-.17,Math.min(1.55,VW.pit+dy*.01));while(VW.yaw>Math.PI)VW.yaw-=TAU;while(VW.yaw<-Math.PI)VW.yaw+=TAU;sync();drawScene(N);});
+ var up=function(){dn=null;cv.style.cursor="grab";};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);}
+function showFig(N,out,pre,sc,legend,post){SCN[N]=sc;$(out).innerHTML=pre+figHTML(N,legend)+post;bindFig(N);drawScene(N);}
+hooks.r1=function(){drawScene(1);};hooks.r2=function(){drawScene(2);};hooks.r3=function(){drawScene(3);};
+/* ================= TAB 1: vectors ================= */
+(function(){
+var EX=[["Everyday example",["2, 1, 3","1, 3, 1","1, 0, 2"]],["Perpendicular vectors",["2, 1, 0","-1, 2, 0","0, 0, 3"]],["Flat 2D vectors (3, 4) and (5, 0)",["3, 4","5, 0",""]],["Parallel vectors",["1, 2, 3","2, 4, 6","0, 1, 0"]],["Unit vectors i and j",["1, 0, 0","0, 1, 0","0, 0, 1"]],["Obtuse angle",["3, 1, 0","-2, 2, 1",""]]];
+fillSel("vex",EX);$("vex").onchange=function(){var i=$("vex").value;if(i==="")return;var e=EX[+i][1];$("va").value=e[0];$("vb").value=e[1];$("vc").value=e[2];$("vex").value="";run();};
+function run(){var m=$("vm");m.textContent="";try{var a=pv("va","Vector a"),b=pv("vb","Vector b"),c=$("vc").value.trim()?pv("vc","Vector c"):null,la=len(a),lb=len(b);
+ if(la===0||lb===0)throw new UErr("a and b must both be non-zero vectors (a zero vector has no direction, so the angle and projection are not defined).");
+ var d=dot(a,b),cr=cross(a,b),lc=len(cr),cs=Math.max(-1,Math.min(1,d/(la*lb))),th=Math.acos(cs),thd=th*180/Math.PI,s=la*lb,
+  par=lc<=1e-9*s,perp=Math.abs(d)<=1e-9*s,b2=dot(b,b),a2=dot(a,a),k=d/b2,pr=mul(b,k),rej=sub(a,pr),k2=d/a2,pr2=mul(a,k2),comp=d/lb;
+ var terms=[0,1,2].map(function(i){return fp(a[i])+"·"+fp(b[i]);}),vals=[0,1,2].map(function(i){return fn(a[i]*b[i]);});
+ var kind=par?(d>0?"The vectors are parallel and point the same way (θ = 0°).":"The vectors are parallel and point opposite ways (θ = 180°)."):perp?"The dot product is 0, so the vectors are perpendicular (θ = 90°).":d>0?"The dot product is positive, so the angle is acute (less than 90°).":"The dot product is negative, so the angle is obtuse (more than 90°).";
+ var h='<div class="res good"><div class="f ans">a · b = '+fn(d)+'</div><div class="f ans">a × b = '+V(cr)+'</div><div>angle θ = <b>'+fn(thd)+'°</b> ('+dec(th,8)+' rad)</div><div>proj<sub>b</sub>a = <b>'+V(pr)+'</b></div></div>';
+ h+='<div class="words">'+kind+'</div>';
+ var post="";
+ post+=sec("Lengths and basics",["|a| = √("+[0,1,2].map(function(i){return fp(a[i])+"²";}).join(" + ")+") = √"+fn(a2)+" = <b>"+fn(la)+"</b>","|b| = √"+fn(b2)+" = <b>"+fn(lb)+"</b>","Unit vectors: â = a/|a| = "+V(unit(a))+",&nbsp; b̂ = "+V(unit(b)),"a + b = "+V(add(a,b))+",&nbsp; a − b = "+V(sub(a,b))]);
+ post+=sec("Dot product",["a · b = a₁b₁ + a₂b₂ + a₃b₃","= "+terms.join(" + "),"= "+vals.join(" + ")+" = <b>"+fn(d)+"</b>","Also a · b = |a||b|cos θ, so the dot product measures how much the two vectors point the same way."]);
+ post+=sec("Angle between them",["cos θ = (a · b) / (|a||b|) = "+fn(d)+" / ("+fn(la)+" × "+fn(lb)+") = "+dec(cs,8),"θ = arccos("+dec(cs,8)+") = <b>"+fn(thd)+"°</b> = "+dec(th,8)+" radians","Angle of a with each axis: "+[0,1,2].map(function(i){return ["x","y","z"][i]+" "+fn(Math.acos(a[i]/la)*180/Math.PI)+"°";}).join(", ")]);
+ post+=sec("Cross product",["a × b = (a₂b₃ − a₃b₂,&nbsp; a₃b₁ − a₁b₃,&nbsp; a₁b₂ − a₂b₁)","x: "+fp(a[1])+"·"+fp(b[2])+" − "+fp(a[2])+"·"+fp(b[1])+" = <b>"+fn(cr[0])+"</b>","y: "+fp(a[2])+"·"+fp(b[0])+" − "+fp(a[0])+"·"+fp(b[2])+" = <b>"+fn(cr[1])+"</b>","z: "+fp(a[0])+"·"+fp(b[1])+" − "+fp(a[1])+"·"+fp(b[0])+" = <b>"+fn(cr[2])+"</b>","So a × b = <b>"+V(cr)+"</b>. It is perpendicular to both a and b: a·(a×b) = "+fn(dot(a,cr))+" and b·(a×b) = "+fn(dot(b,cr))+".","|a × b| = |a||b| sin θ = <b>"+fn(lc)+"</b>, which is the <b>area of the parallelogram</b> made by a and b. The triangle with sides a and b has area <b>"+fn(lc/2)+"</b>.",par?"The cross product is the zero vector because a and b are parallel.":"Unit normal to the plane of a and b: "+V(unit(cr))+" (right-hand rule: curl the fingers of your right hand from a to b and the thumb points along a × b)."]);
+ post+=sec("Projection",["Scalar projection of a onto b: comp<sub>b</sub>a = (a · b)/|b| = "+fn(d)+" / "+fn(lb)+" = <b>"+fn(comp)+"</b>","Vector projection: proj<sub>b</sub>a = ((a · b)/(b · b)) b = ("+fn(d)+" / "+fn(b2)+") × "+V(b)+" = <b>"+V(pr)+"</b>","The part of a perpendicular to b: a − proj<sub>b</sub>a = "+V(rej)+" (length "+fn(len(rej))+"; check: dot with b = "+fn(dot(rej,b))+")","Going the other way: proj<sub>a</sub>b = "+V(pr2)+" (scalar "+fn(d/la)+")","Proj gives the shadow of a on the line of b when the light shines perpendicular to b."]);
+ if(c){var bc=cross(b,c),tr=dot(a,bc),coplanar=Math.abs(tr)<=1e-9*Math.max(1,la*lb*len(c));post+=sec("Triple product with c = "+V(c),["b × c = "+V(bc),"a · (b × c) = "+fn(a[0])+"·"+fp(bc[0])+" + "+fn(a[1])+"·"+fp(bc[1])+" + "+fn(a[2])+"·"+fp(bc[2])+" = <b>"+fn(tr)+"</b>","Volume of the parallelepiped on a, b, c = |triple product| = <b>"+fn(Math.abs(tr))+"</b>; the tetrahedron has volume <b>"+fn(Math.abs(tr)/6)+"</b>.",coplanar?"The triple product is 0, so a, b and c lie in one plane (coplanar).":"The triple product is not 0, so a, b and c do not lie in one plane."]);}
+ var showC=$("vcross").checked,CL=COLS(),items=[{k:"poly",pts:[[0,0,0],a,add(a,b),b],col:CL.a},{k:"vec",a:[0,0,0],b:a,col:CL.a,lab:"a"},{k:"vec",a:[0,0,0],b:b,col:CL.b,lab:"b"}],pts=[a,b,add(a,b),pr];
+ if(!perp&&!par){items.push({k:"seg",a:a,b:pr,col:CL.k});items.push({k:"vec",a:[0,0,0],b:pr,col:CL.g,lab:"proj",lw:3.5});}else if(!perp)items.push({k:"vec",a:[0,0,0],b:pr,col:CL.g,lw:3.5});
+ if(showC&&!par){var cd=mul(unit(cr),Math.max(la,lb));items.push({k:"vec",a:[0,0,0],b:cd,col:CL.r,lab:"a×b"});pts.push(cd);}
+ var leg=[[CL.a,"a (and the parallelogram)"],[CL.b,"b"],[CL.g,"projection of a onto b (dashed black = the perpendicular part)"]];if(showC&&!par)leg.push([CL.r,"direction of a × b (drawn at the length of the longer of a and b, so the picture stays readable)"]);
+ showFig(1,"vout",h,{pts:pts,items:items},leg,post);}catch(e){m.textContent=errMsg(e);$("vout").innerHTML="";SCN[1]=null;}}
+$("vgo").onclick=run;$("vcross").onchange=run;["va","vb","vc"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")run();};});run();
+})();
+/* ================= TABS 2 & 3: lines and planes ================= */
+function dirInfo(d){var l=len(d),u=unit(d);return "Direction cosines (cos of the angle with x, y, z): "+V(u)+", i.e. angles "+u.map(function(c){return fn(Math.acos(c)*180/Math.PI)+"°";}).join(", ");}
+function lineWork(P,d,title){var ws=[title,"Vector form: r = "+V(P)+" + t "+V(d),"Parametric: "+pStr(P,d),"Symmetric: "+symStr(P,d),"Unit direction: "+V(unit(d))+" (|d| = "+fn(len(d))+")",dirInfo(d)];var cx=[];["z","y","x"].forEach(function(n){});
+ var pl=[["xy-plane (z = 0)",2],["xz-plane (y = 0)",1],["yz-plane (x = 0)",0]].map(function(q){if(Math.abs(d[q[1]])<1e-12)return q[0]+": the line is parallel to it"+(Math.abs(P[q[1]])<1e-12?" and lies in it":"")+".";var t=-P[q[1]]/d[q[1]];return q[0]+": t = "+fn(t)+" → "+V(add(P,mul(d,t)));});return ws.concat(["Where it crosses the coordinate planes:"],pl);}
+function eqRows(n,d){return n;}
+var LIN=[
+ {n:"Line through two points",f:[["P","Point P","v","1, 2, 3"],["Q","Point Q","v","4, 0, 5"]],ex:[["Through (1, 2, 3) and (4, 0, 5)",["1, 2, 3","4, 0, 5"]],["Horizontal line in 3D",["0, 0, 2","3, 4, 2"]]],run:function(v){var P=v[0],Q=v[1],d=sub(Q,P);if(len(d)===0)throw new UErr("P and Q are the same point, so they do not determine a line.");var C=COLS();
+  return {res:'<div class="res good"><div class="f ans">r = '+V(P)+" + t "+V(d)+'</div><div class="f">'+pStr(P,d)+'</div><div>|PQ| = '+fn(len(d))+", midpoint "+V(mul(add(P,Q),.5))+'</div></div>',work:sec("Working",["Direction vector d = Q − P = "+V(Q)+" − "+V(P)+" = <b>"+V(d)+"</b>"].concat(lineWork(P,d,"Using P as the starting point:"))),
+   sc:{pts:[P,Q],items:[{k:"line",p:P,d:d,col:C.a,lab:"line"},{k:"pt",p:P,col:C.b,lab:"P"},{k:"pt",p:Q,col:C.g,lab:"Q"}]},leg:[[C.a,"the line"],[C.b,"P"],[C.g,"Q"]]};}},
+ {n:"Line from a point and a direction",f:[["P","Point on the line P","v","1, 1, 0"],["d","Direction d","v","2, -1, 3"]],ex:[["Point (1,1,0), direction (2,−1,3)",["1, 1, 0","2, -1, 3"]],["Line along the z-axis direction",["2, 3, 0","0, 0, 1"]]],run:function(v){var P=v[0],d=v[1];if(len(d)===0)throw new UErr("The direction vector cannot be the zero vector.");var C=COLS(),Q=add(P,d);
+  return {res:'<div class="res good"><div class="f ans">r = '+V(P)+" + t "+V(d)+'</div><div class="f">'+pStr(P,d)+'</div></div>',work:sec("Working",lineWork(P,d,"Every form of the same line:")),sc:{pts:[P,Q],items:[{k:"line",p:P,d:d,col:C.a,lab:"line"},{k:"vec",a:P,b:Q,col:C.b,lab:"d"},{k:"pt",p:P,col:C.g,lab:"P"}]},leg:[[C.a,"the line"],[C.b,"direction d"],[C.g,"P"]]};}},
+ {n:"Two lines: parallel, intersecting or skew?",f:[["P1","Line 1: point P₁","v","1, 0, 0"],["d1","Line 1: direction d₁","v","1, 1, 0"],["P2","Line 2: point P₂","v","0, 2, 1"],["d2","Line 2: direction d₂","v","1, -1, 1"]],ex:[["Skew lines",["1, 0, 0","1, 1, 0","0, 2, 1","1, -1, 1"]],["Intersecting lines",["0, 0, 0","1, 1, 1","1, 0, 0","0, 1, 1"]],["Parallel lines",["0, 0, 0","1, 2, 2","1, 1, 0","2, 4, 4"]],["The same line twice",["1, 1, 1","1, 2, 3","3, 5, 7","2, 4, 6"]]],run:function(v){var P1=v[0],d1=v[1],P2=v[2],d2=v[3];if(len(d1)===0||len(d2)===0)throw new UErr("Both direction vectors must be non-zero.");var C=COLS(),w=sub(P2,P1),n=cross(d1,d2),sc=len(d1)*len(d2),ang=Math.acos(Math.min(1,Math.abs(dot(d1,d2))/sc))*180/Math.PI,items=[{k:"line",p:P1,d:d1,col:C.a,lab:"L₁"},{k:"line",p:P2,d:d2,col:C.b,lab:"L₂"}],pts=[P1,P2,add(P1,d1),add(P2,d2)],res,wk=["L₁: r = "+V(P1)+" + s "+V(d1),"L₂: r = "+V(P2)+" + t "+V(d2),"d₁ × d₂ = "+V(n)+(isZ(n,sc)?" = 0, so the directions are parallel.":" ≠ 0, so the lines are not parallel."),"Angle between the lines: cos θ = |d₁·d₂|/(|d₁||d₂|) = "+fn(Math.abs(dot(d1,d2)))+" / "+fn(sc)+", so θ = <b>"+fn(ang)+"°</b>."],leg=[[C.a,"line 1"],[C.b,"line 2"]];
+  if(isZ(n,sc)){var cw=cross(w,d1),dist=len(cw)/len(d1);if(near(dist,0,len(w))){res="The two lines are the <b>same line</b> (parallel, and P₂ lies on L₁).";wk.push("P₂ − P₁ = "+V(w)+" is parallel to d₁ as well, so P₂ is on line 1: coincident lines.");}else{res="The lines are <b>parallel</b> and distinct. The distance between them is <b>"+fn(dist)+"</b>.";wk.push("Distance = |(P₂ − P₁) × d₁| / |d₁| = |"+V(cw)+"| / "+fn(len(d1))+" = <b>"+fn(dist)+"</b>.");var s=dot(w,d1)/dot(d1,d1),F=add(P1,mul(d1,s));items.push({k:"seg",a:F,b:P2,col:C.k});pts.push(F);}}
+  else{var nn=dot(n,n),trip=dot(w,n),s2=dot(cross(w,d2),n)/nn,t2=dot(cross(w,d1),n)/nn,A=add(P1,mul(d1,s2)),B=add(P2,mul(d2,t2));
+   if(near(trip,0,len(w)*len(n))){res="The lines <b>intersect</b> at the point <b>"+V(A)+"</b> (s = "+fn(s2)+" on L₁, t = "+fn(t2)+" on L₂).";wk.push("(P₂ − P₁) · (d₁ × d₂) = "+fn(trip)+" = 0, so the lines lie in one plane and, not being parallel, they meet.","Solving P₁ + s d₁ = P₂ + t d₂ gives s = "+fn(s2)+", t = "+fn(t2)+", so the point is "+V(A)+".");items.push({k:"pt",p:A,col:C.r,lab:"meet"});pts.push(A);leg.push([C.r,"intersection point"]);}
+   else{var D=Math.abs(trip)/len(n);res="The lines are <b>skew</b> (not parallel, and they never meet). The shortest distance between them is <b>"+fn(D)+"</b>.";wk.push("(P₂ − P₁) · (d₁ × d₂) = "+fn(trip)+" ≠ 0, so the lines are not in one plane: skew.","Shortest distance = |(P₂ − P₁) · (d₁ × d₂)| / |d₁ × d₂| = "+fn(Math.abs(trip))+" / "+fn(len(n))+" = <b>"+fn(D)+"</b>.","The closest points are "+V(A)+" on L₁ (s = "+fn(s2)+") and "+V(B)+" on L₂ (t = "+fn(t2)+"). The segment joining them is perpendicular to both lines.");items.push({k:"seg",a:A,b:B,col:C.r,lw:2.6,dash:[]});items.push({k:"pt",p:A,col:C.r});items.push({k:"pt",p:B,col:C.r});pts.push(A,B);leg.push([C.r,"shortest link between the lines"]);}}
+  return {res:'<div class="res good">'+res+'</div>',work:sec("Working",wk),sc:{pts:pts,items:items},leg:leg};}},
+ {n:"Distance from a point to a line",f:[["A","Point A","v","3, 4, 1"],["P","Point on the line P","v","0, 0, 0"],["d","Direction d","v","1, 1, 0"]],ex:[["A = (3, 4, 1), line through the origin along (1, 1, 0)",["3, 4, 1","0, 0, 0","1, 1, 0"]],["Point on the line (distance 0)",["2, 2, 0","0, 0, 0","1, 1, 0"]]],run:function(v){var A=v[0],P=v[1],d=v[2];if(len(d)===0)throw new UErr("The direction vector cannot be the zero vector.");var C=COLS(),w=sub(A,P),cw=cross(w,d),dist=len(cw)/len(d),s=dot(w,d)/dot(d,d),F=add(P,mul(d,s)),R2=sub(mul(F,2),A);
+  return {res:'<div class="res good"><div class="f ans">distance = '+fn(dist)+'</div><div>foot of the perpendicular F = <b>'+V(F)+'</b></div><div>mirror image of A in the line = '+V(R2)+'</div></div>',work:sec("Working",["w = A − P = "+V(w),"Distance = |w × d| / |d| = |"+V(cw)+"| / "+fn(len(d))+" = <b>"+fn(dist)+"</b>","Foot: F = P + ((w · d)/(d · d)) d = P + "+fn(s)+" d = <b>"+V(F)+"</b>","Check: (A − F) · d = "+fn(dot(sub(A,F),d))+" (0 means perpendicular)."]),sc:{pts:[A,P,F,add(P,d)],items:[{k:"line",p:P,d:d,col:C.a,lab:"line"},{k:"seg",a:A,b:F,col:C.r,lw:2.6,dash:[]},{k:"pt",p:A,col:C.b,lab:"A"},{k:"pt",p:F,col:C.r,lab:"F"}]},leg:[[C.a,"the line"],[C.b,"A"],[C.r,"shortest distance, ending at the foot F"]]};}}];
+var PLN=[
+ {n:"Plane through three points",f:[["A","Point A","v","1, 0, 0"],["B","Point B","v","0, 2, 0"],["C","Point C","v","0, 0, 3"]],ex:[["Points on the axes: (1,0,0), (0,2,0), (0,0,3)",["1, 0, 0","0, 2, 0","0, 0, 3"]],["(1, 2, 3), (2, 0, 1), (4, 1, 1)",["1, 2, 3","2, 0, 1","4, 1, 1"]],["Collinear points (no plane)",["0, 0, 0","1, 1, 1","2, 2, 2"]]],run:function(v){var A=v[0],B=v[1],C0=v[2],u=sub(B,A),w=sub(C0,A),n=cross(u,w);if(isZ(n,len(u)*len(w)))throw new UErr("The three points lie on one straight line, so they do not determine a single plane.");var d=dot(n,A),C=COLS(),cen=mul(add(add(A,B),C0),1/3);
+  return {res:'<div class="res good"><div class="f ans">'+eqS(n,d)+'</div><div>normal n = '+V(n)+', distance from the origin = '+fn(Math.abs(d)/len(n))+', triangle ABC area = '+fn(len(n)/2)+'</div></div>',work:sec("Working",["AB = B − A = "+V(u),"AC = C − A = "+V(w),"Normal n = AB × AC = <b>"+V(n)+"</b>","Plane: n · (r − A) = 0, i.e. n · r = n · A = "+fn(d),"So the plane is <b>"+eqS(n,d)+"</b>.","Check with B: n · B = "+fn(dot(n,B))+" and with C: n · C = "+fn(dot(n,C0))+" (both equal "+fn(d)+")."].concat(intercepts(n,d))),sc:{pts:[A,B,C0,add(cen,unit(n))],items:[{k:"plane",n:n,d:d,col:C.a},{k:"poly",pts:[A,B,C0],col:C.b},{k:"vec",a:cen,b:add(cen,mul(unit(n),Math.max(1,len(u)*.6))),col:C.r,lab:"n"},{k:"pt",p:A,col:C.b,lab:"A"},{k:"pt",p:B,col:C.b,lab:"B"},{k:"pt",p:C0,col:C.b,lab:"C"}]},leg:[[C.a,"the plane"],[C.b,"triangle ABC"],[C.r,"normal vector n"]]};}},
+ {n:"Plane from a point and a normal",f:[["P","Point on the plane P","v","1, 2, 3"],["n","Normal vector n","v","2, -1, 2"]],ex:[["P = (1,2,3), n = (2,−1,2)",["1, 2, 3","2, -1, 2"]],["Horizontal plane z = 4",["0, 0, 4","0, 0, 1"]]],run:function(v){var P=v[0],n=v[1];if(len(n)===0)throw new UErr("The normal vector cannot be zero.");var d=dot(n,P),C=COLS(),f0=mul(n,d/dot(n,n));
+  return {res:'<div class="res good"><div class="f ans">'+eqS(n,d)+'</div><div>distance from the origin = '+fn(Math.abs(d)/len(n))+'</div></div>',work:sec("Working",["n · (r − P) = 0, so n · r = n · P","n · P = "+[0,1,2].map(function(i){return fp(n[i])+"·"+fp(P[i]);}).join(" + ")+" = "+fn(d),"The plane is <b>"+eqS(n,d)+"</b>."].concat(intercepts(n,d))),sc:{pts:[P,add(P,unit(n))],items:[{k:"plane",n:n,d:d,col:C.a},{k:"vec",a:P,b:add(P,mul(unit(n),Math.max(1,len(P)*.4))),col:C.r,lab:"n"},{k:"pt",p:P,col:C.b,lab:"P"}]},leg:[[C.a,"the plane"],[C.r,"normal n"],[C.b,"P"]]};}},
+ {n:"Plane from an equation ax + by + cz = d",f:[["n","Coefficients (a, b, c)","v","1, 2, 3"],["d","Right-hand side d","n","6"]],ex:[["x + 2y + 3z = 6",["1, 2, 3","6"]],["x + y = 2 (a wall plane)",["1, 1, 0","2"]],["Through the origin: 2x − y + z = 0",["2, -1, 1","0"]]],run:function(v){var n=v[0],d=v[1];if(len(n)===0)throw new UErr("a, b and c cannot all be zero.");var C=COLS(),f0=mul(n,d/dot(n,n)),t=Math.abs(n[0])<.9*len(n)?[1,0,0]:[0,1,0],u=cross(n,t),w=cross(n,u);
+  return {res:'<div class="res good"><div class="f ans">'+eqS(n,d)+'</div><div>normal n = '+V(n)+', unit normal '+V(unit(n))+'</div><div>distance from the origin = '+fn(Math.abs(d)/len(n))+'</div></div>',work:sec("Working",["Normal vector = the coefficients: n = <b>"+V(n)+"</b>, |n| = "+fn(len(n)),"Distance from the origin = |d| / |n| = "+fn(Math.abs(d))+" / "+fn(len(n))+" = <b>"+fn(Math.abs(d)/len(n))+"</b>","Closest point to the origin: (d/|n|²) n = <b>"+V(f0)+"</b>","Two directions lying in the plane: "+V(u)+" and "+V(w)+" (both perpendicular to n), so r = "+V(f0)+" + s "+V(u)+" + t "+V(w)].concat(intercepts(n,d))),sc:{pts:[f0,add(f0,unit(n))],items:[{k:"plane",n:n,d:d,col:C.a},{k:"vec",a:f0,b:add(f0,mul(unit(n),Math.max(1,len(f0)*.5))),col:C.r,lab:"n"},{k:"pt",p:f0,col:C.b,lab:"closest"}]},leg:[[C.a,"the plane"],[C.r,"normal n"],[C.b,"point closest to the origin"]]};}},
+ {n:"Angle and intersection of two planes",f:[["n1","Plane 1 coefficients (a, b, c)","v","1, 1, 1"],["d1","Plane 1: d","n","3"],["n2","Plane 2 coefficients (a, b, c)","v","1, -1, 0"],["d2","Plane 2: d","n","0"]],ex:[["x+y+z = 3 and x−y = 0",["1, 1, 1","3","1, -1, 0","0"]],["Perpendicular planes: x = 1 and y = 2",["1, 0, 0","1","0, 1, 0","2"]],["Parallel planes: x+y+z = 3 and 2x+2y+2z = 12",["1, 1, 1","3","2, 2, 2","12"]]],run:function(v){var n1=v[0],d1=v[1],n2=v[2],d2=v[3];if(len(n1)===0||len(n2)===0)throw new UErr("Each plane needs coefficients that are not all zero.");var C=COLS(),c=cross(n1,n2),sc=len(n1)*len(n2),ang=Math.acos(Math.min(1,Math.abs(dot(n1,n2))/sc))*180/Math.PI,items=[{k:"plane",n:n1,d:d1,col:C.a},{k:"plane",n:n2,d:d2,col:C.b}],pts=[mul(n1,d1/dot(n1,n1)),mul(n2,d2/dot(n2,n2))],res,wk=["Plane 1: "+eqS(n1,d1)+",&nbsp; n₁ = "+V(n1),"Plane 2: "+eqS(n2,d2)+",&nbsp; n₂ = "+V(n2),"Angle between planes = angle between normals: cos θ = |n₁·n₂| / (|n₁||n₂|) = "+fn(Math.abs(dot(n1,n2)))+" / "+fn(sc)+" → θ = <b>"+fn(ang)+"°</b>"],leg=[[C.a,"plane 1"],[C.b,"plane 2"]];
+  if(isZ(c,sc)){var F1=mul(n1,d1/dot(n1,n1)),off=dot(n2,F1)-d2;if(near(off,0,Math.abs(d2)+len(n2)*len(F1))){res="The two equations describe the <b>same plane</b>.";wk.push("n₁ × n₂ = 0 (parallel normals) and a point of plane 1 satisfies plane 2, so they coincide.");}else{var D=Math.abs(off)/len(n2);res="The planes are <b>parallel</b> and distinct, <b>"+fn(D)+"</b> apart.";wk.push("n₁ × n₂ = 0, so the planes are parallel.","Take the point F = "+V(F1)+" on plane 1; its distance to plane 2 is |n₂·F − d₂| / |n₂| = "+fn(Math.abs(off))+" / "+fn(len(n2))+" = <b>"+fn(D)+"</b>.");items.push({k:"seg",a:F1,b:sub(F1,mul(n2,off/dot(n2,n2))),col:C.r,lw:2.6,dash:[]});pts.push(sub(F1,mul(n2,off/dot(n2,n2))));leg.push([C.r,"shortest distance"]);}}
+  else{var cc=dot(c,c),pnt=mul(add(mul(cross(n2,c),d1),mul(cross(c,n1),d2)),1/cc);res="The planes <b>intersect in a line</b>: r = "+V(pnt)+" + t "+V(c)+".";wk.push("n₁ × n₂ = "+V(c)+" ≠ 0, so the planes meet. The line's direction is d = n₁ × n₂ = <b>"+V(c)+"</b>.","A point on both planes: "+V(pnt)+" (it satisfies both equations: "+fn(dot(n1,pnt))+" and "+fn(dot(n2,pnt))+").","Line of intersection: <b>r = "+V(pnt)+" + t "+V(c)+"</b>, or "+pStr(pnt,c));items.push({k:"line",p:pnt,d:c,col:C.r,lab:"line"});pts.push(pnt,add(pnt,unit(c)));leg.push([C.r,"line of intersection"]);}
+  return {res:'<div class="res good"><div>'+res+'</div><div>Angle between them: <b>'+fn(ang)+'°</b></div></div>',work:sec("Working",wk),sc:{pts:pts,items:items},leg:leg};}},
+ {n:"Line meets plane",f:[["P","Line: point P","v","0, 0, 0"],["d","Line: direction d","v","1, 2, 2"],["n","Plane coefficients (a, b, c)","v","1, 1, 1"],["dd","Plane: d","n","6"]],ex:[["Line through the origin along (1,2,2), plane x+y+z = 6",["0, 0, 0","1, 2, 2","1, 1, 1","6"]],["Line parallel to the plane",["0, 0, 0","1, -1, 0","1, 1, 1","6"]],["Line lying in the plane",["2, 2, 2","1, -1, 0","1, 1, 1","6"]]],run:function(v){var P=v[0],d=v[1],n=v[2],dd=v[3];if(len(d)===0)throw new UErr("The line's direction cannot be zero.");if(len(n)===0)throw new UErr("The plane's coefficients cannot all be zero.");var C=COLS(),dn=dot(d,n),gap=dd-dot(n,P),sc=len(d)*len(n),ang=Math.asin(Math.min(1,Math.abs(dn)/sc))*180/Math.PI,items=[{k:"plane",n:n,d:dd,col:C.a},{k:"line",p:P,d:d,col:C.b,lab:"line"}],pts=[P,add(P,d),mul(n,dd/dot(n,n))],res,wk=["Line: r = "+V(P)+" + t "+V(d),"Plane: "+eqS(n,dd)+",&nbsp; n = "+V(n),"d · n = "+fn(dn)],leg=[[C.a,"plane"],[C.b,"line"]];
+  if(Math.abs(dn)<=1e-9*sc){if(near(gap,0,Math.abs(dd)+len(n)*len(P))){res="The line <b>lies in the plane</b> (every point of it is on the plane).";wk.push("d · n = 0, so the line is parallel to the plane, and P satisfies the plane equation, so the whole line lies in it.");}else{var D=Math.abs(gap)/len(n);res="The line is <b>parallel</b> to the plane and never meets it. Their distance is <b>"+fn(D)+"</b>.";wk.push("d · n = 0, so the line is parallel to the plane. Distance = |n·P − d| / |n| = "+fn(Math.abs(gap))+" / "+fn(len(n))+" = <b>"+fn(D)+"</b>.");}}
+  else{var t=gap/dn,Q=add(P,mul(d,t));res="The line meets the plane at <b>"+V(Q)+"</b> (t = "+fn(t)+"). The angle between the line and the plane is <b>"+fn(ang)+"°</b>.";wk.push("Put the line into the plane equation: n · (P + t d) = d → n·P + t (n·d) = d → "+fn(dot(n,P))+" + t·"+fn(dn)+" = "+fn(dd)+" → t = "+fn(t),"Intersection point: P + t d = <b>"+V(Q)+"</b>","Angle between a line and a plane: sin φ = |d · n| / (|d||n|) = "+fn(Math.abs(dn))+" / "+fn(sc)+" = "+dec(Math.abs(dn)/sc,8)+" → φ = <b>"+fn(ang)+"°</b> (the angle between the line and its shadow on the plane; 90° minus the angle to the normal).");items.push({k:"pt",p:Q,col:C.r,lab:"Q"});pts.push(Q);leg.push([C.r,"intersection point Q"]);}
+  return {res:'<div class="res good">'+res+'</div>',work:sec("Working",wk),sc:{pts:pts,items:items},leg:leg};}},
+ {n:"Distance from a point to a plane",f:[["A","Point A","v","3, 2, 5"],["n","Plane coefficients (a, b, c)","v","1, 2, 2"],["d","Plane: d","n","3"]],ex:[["A = (3, 2, 5) and x + 2y + 2z = 3",["3, 2, 5","1, 2, 2","3"]],["Point on the plane (distance 0)",["1, 1, 0","1, 2, 2","3"]]],run:function(v){var A=v[0],n=v[1],d=v[2];if(len(n)===0)throw new UErr("The plane's coefficients cannot all be zero.");var C=COLS(),sg=(dot(n,A)-d)/len(n),F=sub(A,mul(unit(n),sg)),Rf=sub(A,mul(unit(n),2*sg));
+  return {res:'<div class="res good"><div class="f ans">distance = '+fn(Math.abs(sg))+'</div><div>foot of the perpendicular F = <b>'+V(F)+'</b></div><div>mirror image of A in the plane = '+V(Rf)+'</div></div>',work:sec("Working",["Plane: "+eqS(n,d)+",&nbsp; |n| = "+fn(len(n)),"Distance = |n · A − d| / |n| = |"+fn(dot(n,A))+" − "+fp(d)+"| / "+fn(len(n))+" = <b>"+fn(Math.abs(sg))+"</b>","A is on the "+(Math.abs(sg)<1e-10?"plane itself.":sg>0?"side the normal points to (positive side).":"opposite side from the normal (negative side)."),"Foot F = A − ((n·A − d)/|n|²) n = <b>"+V(F)+"</b>","Reflection A′ = 2F − A = "+V(Rf)]),sc:{pts:[A,F,Rf],items:[{k:"plane",n:n,d:d,col:C.a},{k:"seg",a:A,b:F,col:C.r,lw:2.6,dash:[]},{k:"pt",p:A,col:C.b,lab:"A"},{k:"pt",p:F,col:C.r,lab:"F"}]},leg:[[C.a,"plane"],[C.b,"A"],[C.r,"shortest distance, ending at the foot F"]]};}}];
+function intercepts(n,d){var o=[];["x","y","z"].forEach(function(nm,i){if(Math.abs(n[i])>1e-12&&Math.abs(d)>1e-12)o.push(nm+"-intercept: "+fn(d/n[i]));});return o.length?["Axis intercepts (where the plane cuts the axes): "+o.join(", ")]:[];}
+function setupTab(N,modes,pfx,sel,fl,go,ex,out,msg){
+ $(sel).innerHTML=modes.map(function(m,i){return '<option value="'+i+'">'+esc(m.n)+"</option>";}).join("");
+ function build(){var M=modes[+$(sel).value];$(fl).innerHTML=M.f.map(function(f,i){return '<div><label for="'+pfx+i+'">'+esc(f[1])+'</label><input id="'+pfx+i+'" value="'+esc(f[3])+'" autocomplete="off"></div>';}).join("");M.f.forEach(function(f,i){$(pfx+i).onkeydown=function(e){if(e.key==="Enter")run();};});
+  $(ex).innerHTML='<option value="">Load an example...</option>'+M.ex.map(function(e,i){return '<option value="'+i+'">'+esc(e[0])+"</option>";}).join("");}
+ function run(){var m=$(msg);m.textContent="";try{var M=modes[+$(sel).value],vals=M.f.map(function(f,i){return f[2]==="v"?pv(pfx+i,f[1]):pn(pfx+i,f[1]);}),r=M.run(vals);showFig(N,out,r.res,r.sc,r.leg,r.work);}catch(e){m.textContent=errMsg(e);$(out).innerHTML="";SCN[N]=null;}}
+ $(sel).onchange=function(){build();run();};$(ex).onchange=function(){var i=$(ex).value;if(i==="")return;var M=modes[+$(sel).value],e=M.ex[+i][1];e.forEach(function(v,k){$(pfx+k).value=v;});$(ex).value="";run();};$(go).onclick=run;build();run();}
+setupTab(2,LIN,"lf","lmode","lflds","lgo","lex","lout","lm");
+setupTab(3,PLN,"pf","pmode","pflds","pgo","pex","pout","pm");
+</script></body></html>
