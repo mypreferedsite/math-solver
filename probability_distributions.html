@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Probability Distributions</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5d6b78;--line:#d9e0e6;--c1:#0e7c86;--c2:#e67e22;--red:#d0392b;--blue:#2f7fc1;--grn:#1e8449;--grid:#e3e8ec;--axis:#8a96a2}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b232b;--ink:#e6ecf1;--mut:#9aa8b5;--line:#2f3b46;--c1:#3cc4cf;--c2:#f39c4a;--red:#ff7b6b;--blue:#6db3f2;--grn:#5dd39e;--grid:#2a343e;--axis:#7f8c99}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 16px 28px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{padding:0;height:34px;accent-color:var(--c1)}input[type=checkbox]{width:auto}
+input:focus,select:focus{outline:2px solid #4b8bbe;outline-offset:1px}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button.go{background:#14284b;color:#fff;border-color:transparent;font-weight:600}
+@media (prefers-color-scheme:dark){button.go{background:#3b6ea5}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{padding:10px 4px;font-weight:600;font-size:.88rem}.seg button[aria-pressed=true]{background:#14284b;color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#3b6ea5}}
+.unit{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.9rem;color:var(--mut)}.unit button{padding:6px 12px}.unit button[aria-pressed=true]{background:var(--c1);color:#fff;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.grid label,.lab{font-size:.78rem;color:var(--mut);display:block;margin-bottom:2px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.chips button{padding:5px 9px;font-size:.84rem}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;cursor:pointer}.chk b{display:inline-block;width:12px;height:12px;border-radius:50%}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:none}canvas.noTouch{touch-action:pan-y}
+h2{font-size:1.02rem;margin:0 0 8px}h3{font-size:.95rem;margin:10px 0 4px;color:var(--mut)}
+.words{background:rgba(75,139,190,.12);border-radius:8px;padding:7px 10px;margin:8px 0 2px;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}th{background:var(--bg);color:var(--mut);font-weight:600}
+td.n{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.res{margin:8px 0;padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--c1);overflow-wrap:anywhere}.res.warn{border-left-color:var(--c2)}.res.good{border-left-color:var(--grn)}
+.steps{margin:0;padding-left:20px}.steps li{margin:6px 0;overflow-wrap:anywhere}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}.note{color:var(--mut);font-size:.85rem}
+.msg{color:var(--red);min-height:1.2em;margin:6px 0 0;font-size:.95rem}
+.hint{color:var(--mut);font-size:.82rem;margin:6px 0 0}
+.s{color:var(--red);font-weight:600}.c{color:var(--blue);font-weight:600}.t{color:var(--grn);font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.big div{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:.9rem}.big b{display:block;font-size:1.02rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+@media (min-width:760px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin-bottom:0}}
+</style></head>
+
+<style>.tw{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}.tw table{border:0}.tw th{position:sticky;top:0;z-index:1}.tw td,.tw th{white-space:nowrap}tr.hl td{background:rgba(14,124,134,.18)}td.zc{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;padding:4px 6px}td.zc.on{background:var(--c2);color:#fff;font-weight:700}.f{font-family:ui-monospace,Menlo,monospace}</style>
+<body><main>
+<h1>Probability Distributions</h1>
+<p class="sub">Binomial, Poisson and normal: probabilities, graphs, tables and step-by-step working.</p>
+<div class="card" style="padding-bottom:10px"><div class="seg"><button id="t1" aria-pressed="true">Binomial</button><button id="t2" aria-pressed="false">Poisson</button><button id="t3" aria-pressed="false">Normal</button><button id="t4" aria-pressed="false">Z‑table</button></div></div>
+
+<section id="p1">
+ <div class="card"><div class="grid"><div><label for="bn">n (number of trials)</label><input id="bn" value="10" inputmode="numeric"></div><div><label for="bp">p (chance of success each time)</label><input id="bp" value="0.5" inputmode="decimal"></div></div>
+ <div class="grid"><div><label for="bq">Question</label><select id="bq"></select></div><div class="row" style="margin:0;align-items:end"><div style="flex:1"><label for="bk" id="bkl">k</label><input id="bk" value="3" inputmode="numeric"></div><div style="flex:1" id="bk2w" hidden><label for="bk2">to</label><input id="bk2" value="6" inputmode="numeric"></div></div></div>
+ <div class="row"><button class="go" id="bgo">Calculate</button><label class="chk"><input type="checkbox" id="bov">normal approximation curve</label></div><div class="msg" id="bm"></div></div>
+ <div id="bout" hidden></div>
+</section>
+<section id="p2" hidden>
+ <div class="card"><div class="grid"><div><label for="pl">λ (average number of events)</label><input id="pl" value="4" inputmode="decimal"></div><div><label for="pq">Question</label><select id="pq"></select></div></div>
+ <div class="grid"><div><label for="pk" id="pkl">k</label><input id="pk" value="2" inputmode="numeric"></div><div id="pk2w" hidden><label for="pk2">to</label><input id="pk2" value="6" inputmode="numeric"></div></div>
+ <div class="row"><button class="go" id="pgo">Calculate</button><label class="chk"><input type="checkbox" id="pov">normal approximation curve</label></div><div class="msg" id="pm"></div></div>
+ <div id="pout" hidden></div>
+</section>
+<section id="p3" hidden>
+ <div class="card"><div class="grid"><div><label for="nm">Mean μ</label><input id="nm" value="100" inputmode="decimal"></div><div><label for="ns">Standard deviation σ</label><input id="ns" value="15" inputmode="decimal"></div></div>
+ <div class="grid"><div><label for="nq">Question</label><select id="nq"></select></div><div class="row" style="margin:0;align-items:end"><div style="flex:1"><label for="na" id="nal">x</label><input id="na" value="115" inputmode="decimal"></div><div style="flex:1" id="nb2w" hidden><label for="nb2">to</label><input id="nb2" value="130" inputmode="decimal"></div></div></div>
+ <div class="row"><button class="go" id="ngo">Calculate</button></div><div class="msg" id="nm2"></div></div>
+ <div id="nout" hidden></div>
+</section>
+<section id="p4" hidden>
+ <div class="card"><h2>Standard normal table: P(Z ≤ z)</h2><div class="row" style="margin:0 0 8px"><div style="width:140px"><label for="zi">Look up z</label><input id="zi" placeholder="e.g. 1.64" inputmode="decimal"></div><button class="go" id="zgo" style="align-self:end">Find</button></div><div class="msg" id="zm"></div><div id="zres"></div>
+ <p class="hint">Row = z to one decimal, column = the second decimal. Tap any cell to see its meaning.</p><div class="tw" id="zt"></div></div>
+</section>
+<div class="card hint" style="margin-bottom:0">Values are computed exactly (not read from rounded tables), so they may differ from a textbook table in the last digit.</div>
+</main>
+<script>
+function PErr(m){this.message=m;}
+function parseNum(t){t=String(t).trim().replace(/,/g,".").replace(/−/g,"-");if(t==="")throw new PErr("A field is empty.");
+  var m=t.match(/^(-?[0-9.]+)\s*\/\s*([0-9.]+)$/),v;if(m){v=parseFloat(m[1])/parseFloat(m[2]);}else{if(!/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(t))throw new PErr("'"+t+"' is not a number. Use digits, a decimal point or a fraction like 1/6.");v=parseFloat(t);}
+  if(!isFinite(v))throw new PErr("'"+t+"' is not a usable number.");return v;}
+var LG=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+function lgamma(x){if(x<0.5)return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*x)))-lgamma(1-x);x-=1;var g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7],a=c[0],t=x+g+0.5,i;for(i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);}
+function lchoose(n,k){return lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1);}
+function binPmf(n,k,p){if(k<0||k>n||k!==Math.floor(k))return 0;if(p<=0)return k===0?1:0;if(p>=1)return k===n?1:0;return Math.exp(lchoose(n,k)+k*Math.log(p)+(n-k)*Math.log(1-p));}
+function poiPmf(l,k){if(k<0||k!==Math.floor(k))return 0;if(l===0)return k===0?1:0;return Math.exp(-l+k*Math.log(l)-lgamma(k+1));}
+function Phi(x){var xa=Math.abs(x),c;if(xa>37)c=0;else{var e=Math.exp(-xa*xa/2),b;if(xa<7.07106781186547){b=3.52624965998911e-02*xa+0.700383064443688;b=b*xa+6.37396220353165;b=b*xa+33.912866078383;b=b*xa+112.079291497871;b=b*xa+221.213596169931;b=b*xa+220.206867912376;c=e*b;b=8.83883476483184e-02*xa+1.75566716318264;b=b*xa+16.064177579207;b=b*xa+86.7807322029461;b=b*xa+296.564248779674;b=b*xa+637.333633378831;b=b*xa+793.826512519948;b=b*xa+440.413735824752;c=c/b;}else{b=xa+0.65;b=xa+4/b;b=xa+3/b;b=xa+2/b;b=xa+1/b;c=e/b/2.506628274631;}}return x>0?1-c:c;}
+function phi(z){return Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);}
+function invPhi(p){if(!(p>0&&p<1))throw new PErr("The probability must be strictly between 0 and 1.");var lo=-40,hi=40,i,m;for(i=0;i<200;i++){m=(lo+hi)/2;if(Phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+/* sum of pmf over integer range [a,b] */
+function sumRange(pmf,a,b){var s=0,k;for(k=a;k<=b;k++)s+=pmf(k);return Math.min(1,s);}
+var $=function(i){return document.getElementById(i);},TAU=2*Math.PI;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function fn(v,d){d=d||6;if(!isFinite(v))return String(v);if(v===0)return "0";var a=Math.abs(v);if(a<1e-5)return v.toExponential(3).replace("e-","×10^−").replace("e+","×10^");var s=v.toFixed(d);if(s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");return s.replace("-","−");}
+function pc(v){return fn(v*100,4)+"%";}
+function fitCv(cv,h){var dpr=Math.min(window.devicePixelRatio||1,3),w=cv.clientWidth||300;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function niceStep(span,n){var p=Math.pow(10,Math.floor(Math.log10(span/n))),m=span/n/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+var tab=1;
+function setTab(n){tab=n;for(var i=1;i<=4;i++){$("p"+i).hidden=i!==n;$("t"+i).setAttribute("aria-pressed",i===n?"true":"false");}redraw();}
+[1,2,3,4].forEach(function(i){$("t"+i).onclick=function(){setTab(i);};});
+var LAST={};
+function redraw(){if(tab===1&&LAST.b)drawDisc("b");if(tab===2&&LAST.p)drawDisc("p");if(tab===3&&LAST.n)drawNorm();if(tab===4)drawZ();}
+window.addEventListener("resize",redraw);
+if(window.matchMedia)try{window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",redraw);}catch(e){}
+
+/* ---------- discrete (binomial / Poisson) ---------- */
+var DQ=[["eq","P(X = k)"],["le","P(X ≤ k)"],["lt","P(X < k)"],["ge","P(X ≥ k)"],["gt","P(X > k)"],["bt","P(a ≤ X ≤ b)  (between)"]];
+["bq","pq"].forEach(function(id){$(id).innerHTML=DQ.map(function(q){return '<option value="'+q[0]+'">'+q[1]+"</option>";}).join("");});
+$("bq").value="le";$("pq").value="le";
+function qui(pre){var bt=$(pre+"q").value==="bt";$(pre+"k2w").hidden=!bt;$(pre+"kl").textContent=bt?"from  a =":"k";}
+$("bq").onchange=function(){qui("b");};$("pq").onchange=function(){qui("p");};
+function intIn(id,name){var v=parseNum($(id).value);if(v!==Math.floor(v)||v<0)throw new PErr(name+" must be a whole number 0 or more.");if(v>1e6)throw new PErr(name+" is too large (maximum 1,000,000).");return v;}
+function evRange(t,k,k2,max){var lo,hi;if(t==="eq"){lo=k;hi=k;}else if(t==="le"){lo=0;hi=k;}else if(t==="lt"){lo=0;hi=k-1;}else if(t==="ge"){lo=k;hi=max;}else if(t==="gt"){lo=k+1;hi=max;}else{lo=k;hi=k2;}return [lo,hi];}
+function runDisc(pre){var m=$(pre+"m");m.textContent="";$(pre+"out").hidden=true;LAST[pre]=null;
+ try{var D={pre:pre},t=$(pre+"q").value,k=intIn(pre+"k","k"),k2=t==="bt"?intIn(pre+"k2","b"):0;
+  if(pre==="b"){var n=intIn("bn","n"),p=parseNum($("bp").value);if(n<1)throw new PErr("n must be at least 1.");if(p<0||p>1)throw new PErr("p must be between 0 and 1 (a probability).");
+   D.n=n;D.p=p;D.max=n;D.mu=n*p;D.vr=n*p*(1-p);D.pmf=function(j){return binPmf(n,j,p);};D.name="Binomial";D.par="n = "+n+", p = "+fn(p,6);D.mode=Math.floor((n+1)*p);if(p===1)D.mode=n;if(Math.abs((n+1)*p-Math.round((n+1)*p))<1e-9&&p>0&&p<1)D.mode=[Math.round((n+1)*p)-1,Math.round((n+1)*p)].join(" and ");D.cap=n;}
+  else{var l=parseNum($("pl").value);if(!(l>0))throw new PErr("λ must be a positive number.");if(l>5000)throw new PErr("λ is too large (maximum 5000).");
+   D.l=l;D.max=Infinity;D.mu=l;D.vr=l;D.pmf=function(j){return poiPmf(l,j);};D.name="Poisson";D.par="λ = "+fn(l,6);D.mode=Number.isInteger(l)?(l-1)+" and "+l:Math.floor(l);D.cap=Math.ceil(l+12*Math.sqrt(l)+40);}
+  D.sd=Math.sqrt(D.vr);D.t=t;D.k=k;D.k2=k2;
+  var r=evRange(t,k,k2,D.max);if(t==="bt"&&k2<k)throw new PErr("In 'between', the first number must not be larger than the second.");
+  D.lo=Math.max(0,r[0]);D.hi=Math.min(r[1],D.cap);D.rawHi=r[1];D.empty=D.lo>D.hi;D.prob=D.empty?0:sumRange(D.pmf,D.lo,D.hi);
+  // window
+  var peak=0,j;for(j=0;j<=D.cap;j++){var q=D.pmf(j);if(q>peak)peak=q;}var a=-1,b=-1;for(j=0;j<=D.cap;j++){if(D.pmf(j)>peak*1e-4){if(a<0)a=j;b=j;}}
+  D.wlo=a;D.whi=Math.min(b,a+399);D.peak=peak;
+  LAST[pre]=D;showDisc(pre);}
+ catch(e){m.textContent=e instanceof PErr?e.message:"Could not read the values.";}}
+function evText(D){var X="X",t=D.t,k=D.k;return t==="eq"?"P(X = "+k+")":t==="le"?"P(X ≤ "+k+")":t==="lt"?"P(X < "+k+")":t==="ge"?"P(X ≥ "+k+")":t==="gt"?"P(X > "+k+")":"P("+k+" ≤ X ≤ "+D.k2+")";}
+function showDisc(pre){var D=LAST[pre],h="",nm=D.name,mu=D.mu,sd=D.sd;
+ h+='<div class="card"><div class="res good" style="font-size:1.05rem"><b class="f">'+esc(evText(D))+" = "+fn(D.prob)+'</b><br><span class="note">= '+pc(D.prob)+" ("+nm+", "+esc(D.par)+")</span></div>";
+ // steps
+ var st=[],cnt=D.hi-D.lo+1;
+ if(D.empty)st.push("No whole number satisfies this condition inside the possible values of X, so the probability is 0.");
+ else{
+  if(pre==="b")st.push("Each value has probability P(X = j) = C("+D.n+", j) · "+fn(D.p,6)+"^j · "+fn(1-D.p,6)+"^("+D.n+" − j).");else st.push("Each value has probability P(X = j) = e^(−"+fn(D.l,6)+") · "+fn(D.l,6)+"^j / j!.");
+  if(cnt<=8){var parts=[],j;for(j=D.lo;j<=D.hi;j++)parts.push("P(X = "+j+") = "+fn(D.pmf(j)));st.push("The event contains "+cnt+" value"+(cnt>1?"s":"")+": "+parts.join(";  ")+(cnt>1?". Add them: "+fn(D.prob)+".":"."));}
+  else st.push("The event contains "+(D.rawHi===Infinity?"all values from "+D.lo+" upwards":cnt+" values ("+D.lo+" to "+D.hi+")")+". Adding all their probabilities gives "+fn(D.prob)+".");
+  if(D.t==="ge"||D.t==="gt"){var ck=D.lo-1;if(ck>=0)st.push("Shortcut: P(X "+(D.t==="ge"?"≥ ":"> ")+D.k+") = 1 − P(X ≤ "+ck+") = 1 − "+fn(sumRange(D.pmf,0,ck))+" = "+fn(1-sumRange(D.pmf,0,ck))+".");}
+  if(D.t==="lt"||D.t==="le"){st.push("Complement: P(X > "+D.hi+") = 1 − "+fn(D.prob)+" = "+fn(1-D.prob)+".");}
+ }
+ h+='<h3>Working</h3><ol class="steps">';st.forEach(function(s){h+="<li>"+esc(s)+"</li>";});h+="</ol>";
+ // approx
+ var mc=D.mu,s2=D.sd,ok=pre==="b"?(D.n*D.p>=5&&D.n*(1-D.p)>=5):D.l>=10;
+ if(!D.empty&&s2>0){var hiE=D.rawHi===Infinity?1e9:D.hi+.5,ap=Phi((hiE-mc)/s2)-Phi((D.lo-.5-mc)/s2);
+  h+='<div class="res'+(ok?"":" warn")+'" style="margin-top:10px"><b>Normal approximation</b> (continuity correction): '+fn(ap,6)+(ok?". Good fit here"+(pre==="b"?" (np ≥ 5 and n(1−p) ≥ 5).":" (λ ≥ 10)."):". Not a reliable fit here"+(pre==="b"?": it needs np ≥ 5 and n(1−p) ≥ 5.":": it needs λ ≥ 10."))+"</div>";}
+ h+='<div class="big"><div>Mean<b>'+fn(D.mu,5)+"</b></div><div>Variance<b>"+fn(D.vr,5)+"</b></div><div>Std. dev.<b>"+fn(D.sd,5)+"</b></div><div>Mode<b>"+D.mode+"</b></div><div>"+(pre==="b"?"Formula":"Formula")+'<b style="font-size:.78rem">'+(pre==="b"?"μ = np,  σ² = npq":"μ = σ² = λ")+"</b></div></div></div>";
+ h+='<div class="card"><h2>Graph</h2><canvas id="'+pre+'cv" class="noTouch"></canvas><p class="hint"><span style="color:var(--c1)">■</span> in the event (probability shown above) &nbsp;<span style="color:var(--axis)">■</span> other values.</p></div>';
+ h+='<div class="card"><h2>Table</h2><p class="note">Highlighted rows are in the event. '+(D.whi-D.wlo+1>=400?"Showing 400 values. ":"")+(D.wlo>0||D.whi<D.cap?"Values with tiny probability are left out.":"")+'</p><div class="tw"><table><tr><th>k</th><th>P(X = k)</th><th>P(X ≤ k)</th><th>P(X ≥ k)</th></tr>';
+ var cum=sumRange(D.pmf,0,D.wlo-1),k0;for(k0=D.wlo;k0<=D.whi;k0++){var pk=D.pmf(k0),prev=cum;cum+=pk;if(cum>1)cum=1;var on=!D.empty&&k0>=D.lo&&k0<=D.hi;h+='<tr'+(on?' class="hl"':"")+'><td class="n">'+k0+'</td><td class="n">'+fn(pk,6)+'</td><td class="n">'+fn(cum,6)+'</td><td class="n">'+fn(Math.max(0,1-prev),6)+"</td></tr>";}
+ h+="</table></div></div>";
+ $(pre+"out").innerHTML=h;$(pre+"out").hidden=false;$(pre+"ov").onchange=function(){drawDisc(pre);};drawDisc(pre);}
+function drawDisc(pre){var D=LAST[pre],cv=$(pre+"cv");if(!cv||!D)return;var c=fitCv(cv,270),x=c.x,W=c.w,H=c.h,L=44,R=10,T=10,B=28,ks=[],k;
+ for(k=D.wlo;k<=D.whi;k++)ks.push(k);var N=ks.length,ymax=D.peak*1.15,sd=D.sd,mu=D.mu,ov=$(pre+"ov").checked;if(ov&&sd>0)ymax=Math.max(ymax,phi(0)/sd*1.08);
+ var bw=(W-L-R)/N;function X(v){return L+(v-D.wlo+.5)*bw;}function Y(v){return T+(1-v/ymax)*(H-T-B);}
+ x.clearRect(0,0,W,H);x.font="10.5px system-ui";x.lineWidth=1;var ys=niceStep(ymax,5),v;x.textAlign="right";x.textBaseline="middle";
+ for(v=0;v<=ymax+1e-12;v+=ys){x.strokeStyle=css("--grid");x.beginPath();x.moveTo(L,Y(v));x.lineTo(W-R,Y(v));x.stroke();x.fillStyle=css("--mut");x.fillText(fn(Math.round(v*1e8)/1e8,4),L-4,Y(v));}
+ var on=css("--c1"),off=css("--axis"),bar=Math.max(1,bw*(N>80?1:.78));
+ ks.forEach(function(kk){var p=D.pmf(kk),ino=!D.empty&&kk>=D.lo&&kk<=D.hi;x.fillStyle=ino?on:off;x.globalAlpha=ino?1:.55;x.fillRect(X(kk)-bar/2,Y(p),bar,H-B-Y(p));});x.globalAlpha=1;
+ var step=1;while(step*bw<30&&step<1e6)step=step<2?2:step<5?5:step<10?10:step*2;x.textAlign="center";x.textBaseline="top";x.fillStyle=css("--mut");
+ ks.forEach(function(kk){if(kk%step===0)x.fillText(kk,X(kk),H-B+5);});
+ x.strokeStyle=css("--axis");x.lineWidth=1.5;x.beginPath();x.moveTo(L,H-B);x.lineTo(W-R,H-B);x.stroke();
+ if(ov&&sd>0){x.strokeStyle=css("--c2");x.lineWidth=2.5;x.beginPath();var i,M=200,f=true;for(i=0;i<=M;i++){var xv=D.wlo-.5+(D.whi-D.wlo+1)*i/M,yv=phi((xv-mu)/sd)/sd,px=L+(xv-D.wlo+.5)*bw+bw*0,py=Y(yv);if(f){x.moveTo(px,py);f=false;}else x.lineTo(px,py);}x.stroke();}}
+/* ---------- normal ---------- */
+var NQ=[["lt","P(X < a)"],["gt","P(X > a)"],["bt","P(a < X < b)  (between)"],["inv","Find x with P(X < x) = p"],["invu","Find x with P(X > x) = p"]];
+$("nq").innerHTML=NQ.map(function(q){return '<option value="'+q[0]+'">'+q[1]+"</option>";}).join("");$("nq").value="lt";
+$("nq").onchange=function(){var t=$("nq").value;$("nb2w").hidden=t!=="bt";$("nal").textContent=t==="bt"?"from  a =":(t==="inv"||t==="invu")?"p (probability)":"a";if(t==="inv"||t==="invu")$("na").value="0.95";else if($("na").value==="0.95")$("na").value="115";};
+function runNorm(){var m=$("nm2");m.textContent="";$("nout").hidden=true;LAST.n=null;
+ try{var mu=parseNum($("nm").value),sg=parseNum($("ns").value),t=$("nq").value,a=parseNum($("na").value),b=t==="bt"?parseNum($("nb2").value):0;if(!(sg>0))throw new PErr("σ must be a positive number.");
+  var N={mu:mu,sg:sg,t:t,steps:[]},z=function(v){return (v-mu)/sg;};
+  if(t==="lt"){N.a=-Infinity;N.b=a;N.prob=Phi(z(a));N.steps=["Standardise: z = (a − μ)/σ = ("+fn(a)+" − "+fn(mu)+") / "+fn(sg)+" = "+fn(z(a),4),"Look up Φ("+fn(z(a),4)+") = P(Z ≤ "+fn(z(a),4)+") = "+fn(N.prob)];N.txt="P(X < "+fn(a)+")";}
+  else if(t==="gt"){N.a=a;N.b=Infinity;N.prob=1-Phi(z(a));N.steps=["Standardise: z = ("+fn(a)+" − "+fn(mu)+") / "+fn(sg)+" = "+fn(z(a),4),"The table gives the area to the LEFT: Φ("+fn(z(a),4)+") = "+fn(Phi(z(a))),"Area to the right = 1 − "+fn(Phi(z(a)))+" = "+fn(N.prob)];N.txt="P(X > "+fn(a)+")";}
+  else if(t==="bt"){if(!(b>a))throw new PErr("In 'between', a must be smaller than b.");N.a=a;N.b=b;N.prob=Phi(z(b))-Phi(z(a));N.steps=["Standardise both ends: z₁ = ("+fn(a)+" − "+fn(mu)+")/"+fn(sg)+" = "+fn(z(a),4)+",  z₂ = ("+fn(b)+" − "+fn(mu)+")/"+fn(sg)+" = "+fn(z(b),4),"Φ(z₂) = "+fn(Phi(z(b)))+"  and  Φ(z₁) = "+fn(Phi(z(a))),"Area between = Φ(z₂) − Φ(z₁) = "+fn(N.prob)];N.txt="P("+fn(a)+" < X < "+fn(b)+")";}
+  else{if(!(a>0&&a<1))throw new PErr("p must be strictly between 0 and 1, for example 0.95.");var zz=t==="inv"?invPhi(a):invPhi(1-a),xx=mu+zz*sg;N.x=xx;N.zq=zz;N.p=a;
+   if(t==="inv"){N.a=-Infinity;N.b=xx;N.txt="x such that P(X < x) = "+fn(a);N.steps=["Find the z whose left area is "+fn(a)+": z = Φ⁻¹("+fn(a)+") = "+fn(zz,5),"Convert back: x = μ + zσ = "+fn(mu)+" + "+fn(zz,5)+" × "+fn(sg)+" = "+fn(xx,6)];}
+   else{N.a=xx;N.b=Infinity;N.txt="x such that P(X > x) = "+fn(a);N.steps=["The right area is "+fn(a)+", so the left area is 1 − "+fn(a)+" = "+fn(1-a,8),"z = Φ⁻¹("+fn(1-a,8)+") = "+fn(zz,5),"Convert back: x = μ + zσ = "+fn(mu)+" + "+fn(zz,5)+" × "+fn(sg)+" = "+fn(xx,6)];}
+   N.prob=a;}
+  LAST.n=N;showNorm();}
+ catch(e){m.textContent=e instanceof PErr?e.message:"Could not read the values.";}}
+function showNorm(){var N=LAST.n,h='<div class="card"><div class="res good" style="font-size:1.05rem"><b class="f">';
+ if(N.x!==undefined)h+="x = "+fn(N.x,6)+"</b><br><span class=note>"+esc(N.txt)+"  (z = "+fn(N.zq,5)+")</span></div>";else h+=esc(N.txt)+" = "+fn(N.prob)+"</b><br><span class=note>= "+pc(N.prob)+"</span></div>";
+ h+='<h3>Working</h3><ol class="steps">';N.steps.forEach(function(s){h+="<li>"+esc(s)+"</li>";});h+="</ol>";
+ h+='<div class="words"><b>In words:</b> '+(N.x!==undefined?"A value of "+fn(N.x,5)+" has "+pc(N.t==="inv"?N.p:1-N.p)+" of the distribution below it.":"About "+pc(N.prob)+" of all values fall in the shaded region.")+"</div></div>";
+ h+='<div class="card"><h2>Graph</h2><canvas id="ncv" class="noTouch"></canvas><p class="hint">Teal area = the probability. Under each tick: the z-score (how many σ from the mean).</p></div>';
+ h+='<div class="card"><h2>The 68–95–99.7 rule for this distribution</h2><table><tr><th>Range</th><th>From</th><th>To</th><th>Share</th></tr>';
+ [1,2,3].forEach(function(k){h+="<tr><td>μ ± "+k+"σ</td><td class=n>"+fn(N.mu-k*N.sg,5)+"</td><td class=n>"+fn(N.mu+k*N.sg,5)+"</td><td class=n>"+pc(Phi(k)-Phi(-k))+"</td></tr>";});h+="</table></div>";
+ $("nout").innerHTML=h;$("nout").hidden=false;drawNorm();}
+function drawNormCv(cv,mu,sg,a,b,H,zOnly){var c=fitCv(cv,H),x=c.x,W=c.w,L=14,R=14,T=12,B=zOnly?30:44,x0=mu-4*sg,x1=mu+4*sg,ymax=phi(0)/sg*1.1;
+ function X(v){return L+(v-x0)/(x1-x0)*(W-L-R);}function Y(v){return T+(1-v/ymax)*(H-T-B);}x.clearRect(0,0,W,H);
+ var i,M=300,aa=Math.max(a,x0),bb=Math.min(b,x1);
+ if(bb>aa){x.fillStyle="rgba(14,124,134,.35)";x.beginPath();x.moveTo(X(aa),H-B);for(i=0;i<=M;i++){var v=aa+(bb-aa)*i/M;x.lineTo(X(v),Y(phi((v-mu)/sg)/sg));}x.lineTo(X(bb),H-B);x.closePath();x.fill();
+  x.strokeStyle=css("--c1");x.lineWidth=1.5;[aa,bb].forEach(function(e,j){if((j===0&&a>x0)||(j===1&&b<x1)){x.beginPath();x.moveTo(X(e),H-B);x.lineTo(X(e),Y(phi((e-mu)/sg)/sg));x.stroke();}});}
+ x.strokeStyle=css("--ink");x.lineWidth=2.5;x.beginPath();for(i=0;i<=M;i++){var v2=x0+(x1-x0)*i/M,px=X(v2),py=Y(phi((v2-mu)/sg)/sg);if(i===0)x.moveTo(px,py);else x.lineTo(px,py);}x.stroke();
+ x.strokeStyle=css("--axis");x.lineWidth=1.5;x.beginPath();x.moveTo(L,H-B);x.lineTo(W-R,H-B);x.stroke();
+ x.setLineDash([3,4]);x.strokeStyle=css("--c2");x.beginPath();x.moveTo(X(mu),H-B);x.lineTo(X(mu),Y(phi(0)/sg));x.stroke();x.setLineDash([]);
+ x.font="10.5px system-ui";x.textAlign="center";x.textBaseline="top";var k;for(k=-3;k<=3;k++){var xv=mu+k*sg;x.strokeStyle=css("--axis");x.beginPath();x.moveTo(X(xv),H-B);x.lineTo(X(xv),H-B+4);x.stroke();if(!zOnly){x.fillStyle=css("--ink");x.fillText(fn(Math.round(xv*1e4)/1e4,4),X(xv),H-B+6);}x.fillStyle=css("--mut");x.fillText((zOnly?"":"z=")+k,X(xv),H-B+(zOnly?6:20));}}
+function drawNorm(){var N=LAST.n,cv=$("ncv");if(cv&&N)drawNormCv(cv,N.mu,N.sg,N.a,N.b,270,false);}
+/* ---------- z table ---------- */
+function buildZ(){var h="<table><tr><th>z</th>",c,t;for(c=0;c<10;c++)h+="<th>0.0"+c+"</th>";h+="</tr>";
+ function row(lab,neg,t){h+="<tr><th>"+lab+"</th>";for(var c=0;c<10;c++){var z=(neg?-1:1)*(t/10+c/100);h+='<td class="zc" data-z="'+(Math.round(z*100)/100)+'" id="z'+(neg?"n":"p")+t+"_"+c+'">'+Phi(z).toFixed(4)+"</td>";}h+="</tr>";}
+ for(t=34;t>=0;t--)row("−"+(t/10).toFixed(1),true,t);for(t=0;t<=34;t++)row((t/10).toFixed(1),false,t);$("zt").innerHTML=h+"</table>";}
+var zSel=null;
+function zShow(z,cell){var v=Phi(z),h='<div class="res good"><b class="f">P(Z ≤ '+fn(z,4)+") = "+fn(v,6)+"</b><br><span class=note>= "+pc(v)+" of values lie below z = "+fn(z,4)+".  Right tail: P(Z > "+fn(z,4)+") = "+fn(1-v,6)+".  Between −|z| and |z|: "+fn(Phi(Math.abs(z))-Phi(-Math.abs(z)),6)+"</span></div><canvas id=\"zc\" class=\"noTouch\"></canvas>";
+ $("zres").innerHTML=h;drawNormCv($("zc"),0,1,-Infinity,z,190,true);if(zSel)zSel.classList.remove("on");zSel=cell||null;if(cell)cell.classList.add("on");}
+$("zt").onclick=function(e){var c=e.target.closest("td.zc");if(c)zShow(+c.dataset.z,c);};
+function zFind(){var m=$("zm");m.textContent="";try{var z=parseNum($("zi").value);if(Math.abs(z)>8)throw new PErr("Use a z between −8 and 8.");var r=Math.round(z*100)/100,neg=r<0||(r===0&&1/r<0),ab=Math.abs(r),t=Math.floor(ab*10+1e-9),c=Math.round(ab*100)-t*10,cell=$("z"+(neg?"n":"p")+t+"_"+c);zShow(z,Math.abs(z)<=3.499?cell:null);if(cell&&Math.abs(z)<=3.499){var tw=$("zt");tw.scrollTop=cell.offsetTop-tw.clientHeight/2;}if(Math.abs(z-r)>1e-9)m.textContent="The table cell shows z = "+fn(r,2)+" (rounded); the exact value for your z is in the result above.";}catch(e){m.textContent=e instanceof PErr?e.message:"Enter a number.";}}
+$("zgo").onclick=zFind;$("zi").onkeydown=function(e){if(e.key==="Enter")zFind();};
+function drawZ(){var cv=$("zc");if(cv&&zSel)drawNormCv(cv,0,1,-Infinity,+zSel.dataset.z,190,true);}
+$("bgo").onclick=function(){runDisc("b");};$("pgo").onclick=function(){runDisc("p");};$("ngo").onclick=runNorm;
+["bn","bp","bk","bk2"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runDisc("b");};});["pl","pk","pk2"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runDisc("p");};});["nm","ns","na","nb2"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")runNorm();};});
+buildZ();runDisc("b");runDisc("p");runNorm();zShow(1.96,$("zp19_6"));
+</script></body></html>
