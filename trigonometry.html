@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trigonometry and Unit Circle</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#5d6b78;--line:#d9e0e6;--c1:#0e7c86;--c2:#e67e22;--red:#d0392b;--blue:#2f7fc1;--grn:#1e8449;--grid:#e3e8ec;--axis:#8a96a2}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b232b;--ink:#e6ecf1;--mut:#9aa8b5;--line:#2f3b46;--c1:#3cc4cf;--c2:#f39c4a;--red:#ff7b6b;--blue:#6db3f2;--grn:#5dd39e;--grid:#2a343e;--axis:#7f8c99}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px 16px 28px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=range]{padding:0;height:34px;accent-color:var(--c1)}input[type=checkbox]{width:auto}
+input:focus,select:focus{outline:2px solid #4b8bbe;outline-offset:1px}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}
+button.go{background:#14284b;color:#fff;border-color:transparent;font-weight:600}
+@media (prefers-color-scheme:dark){button.go{background:#3b6ea5}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{padding:10px 4px;font-weight:600;font-size:.88rem}.seg button[aria-pressed=true]{background:#14284b;color:#fff;border-color:transparent}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:#3b6ea5}}
+.unit{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:.9rem;color:var(--mut)}.unit button{padding:6px 12px}.unit button[aria-pressed=true]{background:var(--c1);color:#fff;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.grid label,.lab{font-size:.78rem;color:var(--mut);display:block;margin-bottom:2px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.chips button{padding:5px 9px;font-size:.84rem}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;cursor:pointer}.chk b{display:inline-block;width:12px;height:12px;border-radius:50%}
+canvas{width:100%;display:block;border-radius:8px;background:var(--card);touch-action:none}canvas.noTouch{touch-action:pan-y}
+h2{font-size:1.02rem;margin:0 0 8px}h3{font-size:.95rem;margin:10px 0 4px;color:var(--mut)}
+.words{background:rgba(75,139,190,.12);border-radius:8px;padding:7px 10px;margin:8px 0 2px;font-size:.92rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}th{background:var(--bg);color:var(--mut);font-weight:600}
+td.n{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.res{margin:8px 0;padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--c1);overflow-wrap:anywhere}.res.warn{border-left-color:var(--c2)}.res.good{border-left-color:var(--grn)}
+.steps{margin:0;padding-left:20px}.steps li{margin:6px 0;overflow-wrap:anywhere}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}.note{color:var(--mut);font-size:.85rem}
+.msg{color:var(--red);min-height:1.2em;margin:6px 0 0;font-size:.95rem}
+.hint{color:var(--mut);font-size:.82rem;margin:6px 0 0}
+.s{color:var(--red);font-weight:600}.c{color:var(--blue);font-weight:600}.t{color:var(--grn);font-weight:600}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.big div{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:.9rem}.big b{display:block;font-size:1.02rem;font-family:ui-monospace,Menlo,Consolas,monospace}
+@media (min-width:760px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin-bottom:0}}
+</style></head>
+<body><main>
+<h1>Trigonometry and Unit Circle</h1>
+<p class="sub">Animated unit circle, sine and cosine waves, triangle solver and trigonometric equations, with graphs and step-by-step solutions.</p>
+<div class="card" style="padding-bottom:10px">
+  <div class="unit"><span>Angles in:</span><button id="uD" aria-pressed="true">Degrees</button><button id="uR" aria-pressed="false">Radians</button></div>
+  <div class="seg"><button id="t1" aria-pressed="true">Unit circle</button><button id="t2" aria-pressed="false">Wave graphs</button><button id="t3" aria-pressed="false">Triangles</button><button id="t4" aria-pressed="false">Equations</button></div>
+</div>
+
+<section id="p1">
+  <div class="card">
+    <canvas id="cvC"></canvas>
+    <p class="hint" style="margin-top:4px">Drag the point around the circle, or use the slider and buttons.</p>
+    <div class="row"><button class="go" id="play">▶ Play</button><div style="flex:1;min-width:150px"><span class="lab">Speed</span><input type="range" id="spd" min="5" max="180" value="40" aria-label="Speed"></div></div>
+    <div class="row"><div style="flex:1;min-width:200px"><span class="lab">Angle θ: <b id="angLab"></b></span><input type="range" id="ang" min="0" max="360" step="1" value="30" aria-label="Angle"></div>
+      <div style="width:130px"><span class="lab">Type an angle</span><input id="angIn" placeholder="e.g. 5pi/6" autocapitalize="off" autocomplete="off"></div></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="fS" checked><b style="background:var(--red)"></b>sin</label><label class="chk"><input type="checkbox" id="fC" checked><b style="background:var(--blue)"></b>cos</label><label class="chk"><input type="checkbox" id="fT"><b style="background:var(--grn)"></b>tan</label><label class="chk"><input type="checkbox" id="fM" checked>special angles</label></div>
+    <div class="chips" id="chips"></div>
+    <div class="msg" id="m1"></div>
+  </div>
+  <div class="card"><h2>The waves it draws</h2><canvas id="cvW" class="noTouch"></canvas><p class="hint">The bold part is what the point has traced so far: the height of the point is sin θ, its horizontal position is cos θ.</p></div>
+  <div class="card"><h2>Values at this angle</h2><div id="read1"></div></div>
+</section>
+
+<section id="p2" hidden>
+  <div class="card">
+    <p class="lab">Graph of  y = A · f( B (x − C) ) + D</p>
+    <div class="grid"><div><label for="fn2">Function f</label><select id="fn2"><option value="sin">sin</option><option value="cos">cos</option><option value="tan">tan</option><option value="csc">csc</option><option value="sec">sec</option><option value="cot">cot</option></select></div>
+      <div><label for="xr2">x range</label><select id="xr2"><option value="-2,2">−2π … 2π</option><option value="0,2">0 … 2π</option><option value="-1,1">−π … π</option><option value="0,4">0 … 4π</option></select></div></div>
+    <div id="sl2"></div>
+    <div class="row"><button class="go" id="slide">▶ Slide the wave</button><label class="chk"><input type="checkbox" id="base" checked>show the basic function</label><button id="reset2">Reset</button></div>
+    <canvas id="cvG" style="margin-top:8px"></canvas>
+  </div>
+  <div class="card"><h2>What the numbers mean</h2><div id="read2"></div></div>
+</section>
+
+<section id="p3" hidden>
+  <div class="card">
+    <div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:6px"><button id="mRight" aria-pressed="true">Right triangle</button><button id="mAny" aria-pressed="false">Any triangle</button></div>
+    <p class="hint">Enter any known values (lengths and angles in degrees), leave the rest empty. Side a is opposite angle A, b opposite B, c opposite C.</p>
+    <div class="grid3"><div><label for="ia">side a</label><input id="ia" inputmode="decimal"></div><div><label for="ib">side b</label><input id="ib" inputmode="decimal"></div><div><label for="ic">side c</label><input id="ic" inputmode="decimal"></div>
+      <div><label for="iA">angle A (°)</label><input id="iA" inputmode="decimal"></div><div><label for="iB">angle B (°)</label><input id="iB" inputmode="decimal"></div><div><label for="iC">angle C (°)</label><input id="iC" inputmode="decimal"></div></div>
+    <div class="row"><button class="go" id="solve3">Solve</button><button id="clr3">Clear</button><select id="ex3" style="flex:1;min-width:170px" aria-label="Examples"><option value="">Load an example...</option></select></div>
+    <div class="msg" id="m3"></div>
+  </div>
+  <div id="out3" hidden></div>
+</section>
+
+<section id="p4" hidden>
+  <div class="card">
+    <p class="lab">Solve  f( b·x + c ) = v</p>
+    <div class="grid"><div><label for="fn4">Function f</label><select id="fn4"><option value="sin">sin</option><option value="cos">cos</option><option value="tan">tan</option></select></div><div><label for="v4">Value v</label><input id="v4" value="1/2" autocapitalize="off"></div>
+      <div><label for="b4">b (multiplier of x)</label><input id="b4" value="1" autocapitalize="off"></div><div><label for="c4" id="c4l">c (shift)</label><input id="c4" value="0" autocapitalize="off"></div>
+      <div><label for="lo4" id="lo4l">Solve from x =</label><input id="lo4" value="0" autocapitalize="off"></div><div><label for="hi4" id="hi4l">to x =</label><input id="hi4" value="360" autocapitalize="off"></div></div>
+    <div class="row"><button class="go" id="solve4">Solve</button><select id="ex4" style="flex:1;min-width:170px" aria-label="Examples"><option value="">Load an example...</option></select></div>
+    <div class="msg" id="m4"></div>
+  </div>
+  <div id="out4" hidden></div>
+</section>
+
+<div class="card hint" style="margin-bottom:0"><b style="color:var(--ink)">Typing numbers.</b> You can use fractions and constants: <code>1/2</code>, <code>sqrt(3)/2</code>, <code>pi/6</code>, <code>-0.5</code>. In the angle boxes you can add <code>°</code>/<code>deg</code> or <code>rad</code> to force a unit; otherwise the chosen unit is used.</div>
+</main>
+<script>
+function TErr(m){this.message=m;}
+var D2R=Math.PI/180,R2D=180/Math.PI;
+function parseNum(text){
+  var s=String(text).trim().toLowerCase().replace(/−/g,"-").replace(/×/g,"*").replace(/÷/g,"/").replace(/π/g,"pi").replace(/,/g,".");
+  if(!s)throw new TErr("A field is empty.");
+  var t=[],i=0,m;
+  while(i<s.length){var c=s[i];if(/\s/.test(c)){i++;continue;}
+    if((m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)))){t.push({k:"n",v:parseFloat(m[0])});i+=m[0].length;continue;}
+    if((m=/^[a-z]+/.exec(s.slice(i)))){t.push({k:"i",v:m[0]});i+=m[0].length;continue;}
+    if("+-*/^()".indexOf(c)>=0){t.push({k:c});i++;continue;}
+    throw new TErr("The symbol '"+c+"' is not allowed in a number.");}
+  var p=0;
+  function pk(){return t[p];}
+  function expr(){var a=term();while(pk()&&(pk().k==="+"||pk().k==="-")){var o=t[p++].k,b=term();a=o==="+"?a+b:a-b;}return a;}
+  function term(){var a=un();for(;;){var q=pk();if(!q)break;if(q.k==="*"){p++;a*=un();}else if(q.k==="/"){p++;a/=un();}else if(q.k==="n"||q.k==="i"||q.k==="("){a*=un();}else break;}return a;}
+  function un(){var q=pk();if(q&&q.k==="-"){p++;return -un();}if(q&&q.k==="+"){p++;return un();}return pw();}
+  function pw(){var b=pr();if(pk()&&pk().k==="^"){p++;return Math.pow(b,un());}return b;}
+  function pr(){var q=t[p++];if(!q)throw new TErr("The number ends too early.");
+    if(q.k==="n")return q.v;
+    if(q.k==="("){var a=expr();if(!pk()||pk().k!==")")throw new TErr("A bracket is not closed.");p++;return a;}
+    if(q.k==="i"){if(q.v==="pi")return Math.PI;if(q.v==="e")return Math.E;
+      if(q.v==="sqrt"){if(!pk()||pk().k!=="(")throw new TErr("Write sqrt with brackets, e.g. sqrt(3).");p++;var a2=expr();if(!pk()||pk().k!==")")throw new TErr("A bracket is not closed.");p++;return Math.sqrt(a2);}
+      throw new TErr("Unknown name '"+q.v+"'. You can use pi and sqrt().");}
+    throw new TErr("Unexpected '"+q.k+"'.");}
+  var r=expr();if(p<t.length)throw new TErr("Could not read '"+text+"'.");
+  if(!isFinite(r))throw new TErr("'"+text+"' is not a valid number.");return r;}
+function ratOf(v,maxD){maxD=maxD||1000;if(!isFinite(v))return null;if(Number.isInteger(v))return [v,1];
+  var s=v<0?-1:1,a=Math.abs(v),h0=0,h1=1,k0=1,k1=0,b=a,i;
+  for(i=0;i<25;i++){var ai=Math.floor(b),h2=ai*h1+h0,k2=ai*k1+k0;if(k2>maxD)return null;h0=h1;h1=h2;k0=k1;k1=k2;
+    if(Math.abs(a-h1/k1)<1e-9*Math.max(1,a))return [s*h1,k1];var fr=b-ai;if(fr<1e-12)break;b=1/fr;}return null;}
+function fnum(v,p){if(!isFinite(v))return v>0?"∞":v<0?"−∞":"undefined";if(Math.abs(v)<1e-12)return "0";p=p||6;var a=Math.abs(v);
+  if(a>=1e9||a<1e-6)return v.toExponential(3);return String(parseFloat(v.toPrecision(p)));}
+function radStr(r){var q=ratOf(r/Math.PI,24);if(q){var n=q[0],d=q[1];if(n===0)return "0";var s=(Math.abs(n)===1?"":String(Math.abs(n)))+"π"+(d>1?"/"+d:"");return (n<0?"−":"")+s;}return fnum(r,5);}
+function angStr(r,unit){return unit==="rad"?radStr(r):fnum(r*R2D,6)+"°";}
+function norm360(d){d=d%360;if(d<0)d+=360;return Math.abs(d-360)<1e-9?0:d;}
+/* exact values for 30° and 45° multiples */
+var EX_S=["0","1/2","√2/2","√3/2","1"],EX_C=["1","√3/2","√2/2","1/2","0"],EX_T=["0","√3/3","1","√3","undefined"];
+var EX_CSC=["undefined","2","√2","2√3/3","1"],EX_SEC=["1","2√3/3","√2","2","undefined"],EX_COT=["undefined","√3","1","√3/3","0"];
+function refAngle(d){d=norm360(d);if(d<=90)return d;if(d<=180)return 180-d;if(d<=270)return d-180;return 360-d;}
+function quadrant(d){d=norm360(d);if(d===0||d===90||d===180||d===270)return 0;return d<90?1:d<180?2:d<270?3:4;}
+function exactTrig(deg){
+  var d=norm360(Math.round(deg*1e6)/1e6);if(Math.abs(d-Math.round(d))>1e-9)return null;d=Math.round(d);
+  if(!(d%30===0||d%45===0))return null;
+  var ref=refAngle(d),idx=ref===0?0:ref===30?1:ref===45?2:ref===60?3:ref===90?4:-1;if(idx<0)return null;
+  var th=d*D2R,s=Math.sin(th),c=Math.cos(th),t=Math.tan(th);
+  function sg(str,val){if(str==="0"||str==="undefined")return str;return (val<0?"−":"")+str;}
+  var tUndef=d%180===90;
+  return {sin:sg(EX_S[idx],s),cos:sg(EX_C[idx],c),tan:tUndef?"undefined":sg(EX_T[idx],t),
+    csc:(d%180===0)?"undefined":sg(EX_CSC[idx],s),sec:(d%180===90)?"undefined":sg(EX_SEC[idx],c),cot:(d%180===0)?"undefined":sg(EX_COT[idx],c)};}
+function trigAll(th){var s=Math.sin(th),c=Math.cos(th),eps=1e-12;
+  return {sin:s,cos:c,tan:Math.abs(c)<eps?NaN:s/c,csc:Math.abs(s)<eps?NaN:1/s,sec:Math.abs(c)<eps?NaN:1/c,cot:Math.abs(s)<eps?NaN:c/s};}
+/* ---------- triangles ---------- */
+var SN=["a","b","c"],AN=["A","B","C"];
+function sinD(x){return Math.sin(x*D2R);}function cosD(x){return Math.cos(x*D2R);}
+function finishTri(s,t,steps){
+  var area=0.5*s[0]*s[1]*sinD(t[2]),per=s[0]+s[1]+s[2],sp=per/2,r=area/sp,Rc=s[0]/(2*sinD(t[0])),eps=1e-7;
+  var maxA=Math.max(t[0],t[1],t[2]),right=t.some(function(x){return Math.abs(x-90)<1e-7;}),kind=right?"right-angled":maxA>90?"obtuse":"acute";
+  var eq=Math.abs(s[0]-s[1])<eps*s[0]&&Math.abs(s[1]-s[2])<eps*s[0],iso=Math.abs(s[0]-s[1])<eps*s[0]||Math.abs(s[1]-s[2])<eps*s[0]||Math.abs(s[0]-s[2])<eps*s[0];
+  return {s:s,t:t,steps:steps,area:area,perimeter:per,inradius:r,circumradius:Rc,kind:kind,sides:eq?"equilateral":iso?"isosceles":"scalene"};}
+function F(v){return fnum(v,6);}
+function solveTriangle(s0,t0){
+  var s=s0.slice(),t=t0.slice(),i,j,k,sols=[];
+  var ka=t.filter(function(x){return x!==null;}).length,ks=s.filter(function(x){return x!==null;}).length;
+  if(ka+ks<3)throw new TErr("Enter at least three values among the sides and angles.");
+  if(ks===0)throw new TErr("At least one side length is needed: angles alone give only the shape, not the size.");
+  s.forEach(function(x,q){if(x!==null&&!(x>0))throw new TErr("Side "+SN[q]+" must be positive.");});
+  t.forEach(function(x,q){if(x!==null&&!(x>0&&x<180))throw new TErr("Angle "+AN[q]+" must be between 0° and 180°.");});
+  var steps=[];
+  if(ks===3){
+    var a=s[0],b=s[1],c=s[2];
+    if(!(a<b+c&&b<a+c&&c<a+b))throw new TErr("These three lengths cannot form a triangle: each side must be shorter than the sum of the other two.");
+    var tt=[0,1,2].map(function(q){var x=s[q],y=s[(q+1)%3],z=s[(q+2)%3];return Math.acos(Math.max(-1,Math.min(1,(y*y+z*z-x*x)/(2*y*z))))*R2D;});
+    [0,1,2].forEach(function(q){var x=s[q],y=s[(q+1)%3],z=s[(q+2)%3];steps.push("Law of cosines: cos "+AN[q]+" = ("+SN[(q+1)%3]+"² + "+SN[(q+2)%3]+"² − "+SN[q]+"²) / (2·"+SN[(q+1)%3]+"·"+SN[(q+2)%3]+") = ("+F(y*y)+" + "+F(z*z)+" − "+F(x*x)+") / "+F(2*y*z)+" → "+AN[q]+" = "+F(tt[q])+"°");});
+    sols.push(finishTri(s,tt,steps));
+  }else if(ka>=2){
+    var known=[0,1,2].filter(function(q){return t[q]!==null;}).slice(0,2),m=3-known[0]-known[1];
+    var tm=180-t[known[0]]-t[known[1]];if(!(tm>1e-9))throw new TErr("The two angles add up to "+F(t[known[0]]+t[known[1]])+"°, which is 180° or more: no triangle.");
+    var t2=t.slice();t2[m]=t[m]!==null&&Math.abs(t[m]-tm)<1e-6?t[m]:tm;
+    steps.push("The angles of a triangle add up to 180°: "+AN[m]+" = 180° − "+F(t[known[0]])+"° − "+F(t[known[1]])+"° = "+F(tm)+"°");
+    var q0=[0,1,2].filter(function(q){return s[q]!==null;})[0],kk=s[q0]/sinD(t2[q0]),s2=s.slice();
+    steps.push("Law of sines: "+SN[q0]+"/sin "+AN[q0]+" = "+F(s[q0])+" / sin "+F(t2[q0])+"° = "+F(kk));
+    [0,1,2].forEach(function(q){if(q===q0)return;s2[q]=kk*sinD(t2[q]);steps.push(SN[q]+" = "+F(kk)+" · sin "+F(t2[q])+"° = "+F(s2[q]));});
+    sols.push(finishTri(s2,t2,steps));
+  }else{ // two sides and one angle
+    var sk=[0,1,2].filter(function(q){return s[q]!==null;}),m2=[0,1,2].filter(function(q){return t[q]!==null;})[0],tm2=t[m2];
+    if(sk.indexOf(m2)<0){ // angle between the two known sides (SAS)
+      var i2=sk[0],j2=sk[1],xm=Math.sqrt(s[i2]*s[i2]+s[j2]*s[j2]-2*s[i2]*s[j2]*cosD(tm2));
+      var s3=s.slice();s3[m2]=xm;
+      steps.push("Two sides and the angle between them (SAS). Law of cosines: "+SN[m2]+"² = "+SN[i2]+"² + "+SN[j2]+"² − 2·"+SN[i2]+"·"+SN[j2]+"·cos "+AN[m2]+" = "+F(s[i2]*s[i2])+" + "+F(s[j2]*s[j2])+" − "+F(2*s[i2]*s[j2]*cosD(tm2))+" → "+SN[m2]+" = "+F(xm));
+      var ci=(s3[j2]*s3[j2]+xm*xm-s3[i2]*s3[i2])/(2*s3[j2]*xm),ti=Math.acos(Math.max(-1,Math.min(1,ci)))*R2D,t3=t.slice();t3[i2]=ti;t3[j2]=180-tm2-ti;
+      steps.push("Law of cosines again for angle "+AN[i2]+": cos "+AN[i2]+" = ("+SN[j2]+"² + "+SN[m2]+"² − "+SN[i2]+"²) / (2·"+SN[j2]+"·"+SN[m2]+") → "+AN[i2]+" = "+F(ti)+"°");
+      steps.push("Third angle: "+AN[j2]+" = 180° − "+F(tm2)+"° − "+F(ti)+"° = "+F(t3[j2])+"°");
+      sols.push(finishTri(s3,t3,steps));
+    }else{ // SSA: the known angle is opposite a known side
+      var o=sk.filter(function(q){return q!==m2;})[0],sv=s[o]*sinD(tm2)/s[m2];
+      steps.push("Two sides and an angle opposite one of them (SSA). Law of sines: sin "+AN[o]+" = "+SN[o]+"·sin "+AN[m2]+" / "+SN[m2]+" = "+F(s[o])+"·sin "+F(tm2)+"° / "+F(s[m2])+" = "+F(sv));
+      if(sv>1+1e-9)throw new TErr("No triangle exists: sin "+AN[o]+" would be "+F(sv)+", which is larger than 1 (the side "+SN[m2]+" is too short to reach).");
+      var cands=[];var t1=Math.asin(Math.min(1,sv))*R2D;cands.push(t1);if(Math.abs(sv-1)>1e-9&&Math.abs(180-t1-t1)>1e-9)cands.push(180-t1);
+      var r3=[0,1,2].filter(function(q){return q!==m2&&q!==o;})[0];
+      cands.forEach(function(to,idx){if(tm2+to>=180-1e-9)return;var st=steps.slice(),tt3=t.slice(),ss=s.slice();
+        tt3[o]=to;tt3[r3]=180-tm2-to;ss[r3]=s[m2]*sinD(tt3[r3])/sinD(tm2);
+        st.push((cands.length>1?"Solution "+(idx+1)+": ":"")+AN[o]+" = "+F(to)+"°"+(idx===1?" (the other angle with the same sine: 180° − "+F(t1)+"°)":""));
+        st.push("Third angle: "+AN[r3]+" = 180° − "+F(tm2)+"° − "+F(to)+"° = "+F(tt3[r3])+"°");
+        st.push("Law of sines: "+SN[r3]+" = "+SN[m2]+"·sin "+AN[r3]+" / sin "+AN[m2]+" = "+F(ss[r3]));
+        sols.push(finishTri(ss,tt3,st));});
+      if(!sols.length)throw new TErr("No triangle exists with these values: the angles would add up to more than 180°.");
+      if(sols.length===2)sols[0].steps.unshift("Note: this is the ambiguous case, there are TWO different triangles that fit the data.");}
+  }
+  // verify the given values
+  sols=sols.filter(function(sol){var ok=true;for(i=0;i<3;i++){if(s0[i]!==null&&Math.abs(sol.s[i]-s0[i])>1e-4*Math.max(1,s0[i]))ok=false;if(t0[i]!==null&&Math.abs(sol.t[i]-t0[i])>1e-4*Math.max(1,t0[i]))ok=false;}return ok;});
+  if(!sols.length)throw new TErr("The values you entered contradict each other (they do not describe one triangle). Remove or correct one of them.");
+  return sols;}
+function solveRight(inp){
+  var a=inp.a,b=inp.b,c=inp.c,A=inp.A,B=inp.B,steps=[],n=[a,b,c,A,B].filter(function(x){return x!==null;}).length;
+  if(n<2)throw new TErr("Enter two values (at least one of them a side). The right angle C = 90° is already known.");
+  [a,b,c].forEach(function(x){if(x!==null&&!(x>0))throw new TErr("Sides must be positive.");});
+  [A,B].forEach(function(x){if(x!==null&&!(x>0&&x<90))throw new TErr("An acute angle must be between 0° and 90°.");});
+  if(A!==null&&B!==null&&Math.abs(A+B-90)>1e-6)throw new TErr("In a right triangle the two acute angles add up to 90°. Here "+F(A)+"° + "+F(B)+"° ≠ 90°.");
+  if(a===null&&b===null&&c===null)throw new TErr("At least one side is needed: angles alone give only the shape, not the size.");
+  if(A===null&&B!==null){A=90-B;steps.push("The angles add up to 180° and C = 90°, so A = 90° − B = "+F(A)+"°");}
+  else if(B===null&&A!==null){B=90-A;steps.push("The angles add up to 180° and C = 90°, so B = 90° − A = "+F(B)+"°");}
+  if(A!==null){
+    if(a!==null){b=b===null?a/Math.tan(A*D2R):b;c=c===null?a/sinD(A):c;steps.push("tan A = opposite/adjacent = a/b, so b = a / tan A = "+F(a/Math.tan(A*D2R)));steps.push("sin A = opposite/hypotenuse = a/c, so c = a / sin A = "+F(a/sinD(A)));}
+    else if(b!==null){a=a===null?b*Math.tan(A*D2R):a;c=c===null?b/cosD(A):c;steps.push("tan A = a/b, so a = b · tan A = "+F(b*Math.tan(A*D2R)));steps.push("cos A = adjacent/hypotenuse = b/c, so c = b / cos A = "+F(b/cosD(A)));}
+    else{a=c*sinD(A);b=c*cosD(A);steps.push("sin A = a/c, so a = c · sin A = "+F(a));steps.push("cos A = b/c, so b = c · cos A = "+F(b));}
+  }else{
+    if(a!==null&&b!==null){c=Math.sqrt(a*a+b*b);steps.push("Pythagoras: c² = a² + b², so c = √("+F(a*a)+" + "+F(b*b)+") = "+F(c));}
+    else if(a!==null&&c!==null){if(!(c>a))throw new TErr("The hypotenuse c must be the longest side (c > a).");b=Math.sqrt(c*c-a*a);steps.push("Pythagoras: b² = c² − a², so b = √("+F(c*c)+" − "+F(a*a)+") = "+F(b));}
+    else{if(!(c>b))throw new TErr("The hypotenuse c must be the longest side (c > b).");a=Math.sqrt(c*c-b*b);steps.push("Pythagoras: a² = c² − b², so a = √("+F(c*c)+" − "+F(b*b)+") = "+F(a));}
+    A=Math.atan2(a,b)*R2D;B=90-A;steps.push("tan A = a/b = "+F(a/b)+", so A = arctan("+F(a/b)+") = "+F(A)+"°");steps.push("B = 90° − A = "+F(B)+"°");}
+  if(Math.abs(a*a+b*b-c*c)>1e-6*c*c)throw new TErr("The values you entered contradict each other (a² + b² must equal c²).");
+  if(inp.a!==null&&Math.abs(a-inp.a)>1e-6*a||inp.b!==null&&Math.abs(b-inp.b)>1e-6*b||inp.c!==null&&Math.abs(c-inp.c)>1e-6*c||inp.A!==null&&Math.abs(A-inp.A)>1e-6||inp.B!==null&&Math.abs(B-inp.B)>1e-6)throw new TErr("The values you entered contradict each other.");
+  return [finishTri([a,b,c],[A,B,90],steps)];}
+/* ---------- equations f(bx + c) = v (radians inside) ---------- */
+function solveTrigEq(fn,b,c,v,lo,hi){
+  if(Math.abs(b)<1e-12)throw new TErr("The coefficient b must not be 0.");
+  var fams=[],P,u0;
+  if(fn==="sin"){if(Math.abs(v)>1+1e-12)return {none:true,reason:"sin can only take values between −1 and 1."};u0=Math.asin(Math.max(-1,Math.min(1,v)));fams=[u0,Math.PI-u0];P=2*Math.PI;}
+  else if(fn==="cos"){if(Math.abs(v)>1+1e-12)return {none:true,reason:"cos can only take values between −1 and 1."};u0=Math.acos(Math.max(-1,Math.min(1,v)));fams=[u0,-u0];P=2*Math.PI;}
+  else{u0=Math.atan(v);fams=[u0];P=Math.PI;}
+  var uniq=[];fams.forEach(function(f){if(!uniq.some(function(g){return Math.abs(((f-g)/P)-Math.round((f-g)/P))<1e-9;}))uniq.push(f);});
+  var u1=b*lo+c,u2=b*hi+c,umin=Math.min(u1,u2),umax=Math.max(u1,u2),xs=[];
+  uniq.forEach(function(f){var k0=Math.ceil((umin-f)/P-1e-9),k1=Math.floor((umax-f)/P+1e-9),k;if(k1-k0>400)throw new TErr("The interval is too wide: it contains more than 400 solutions.");for(k=k0;k<=k1;k++){var x=(f+k*P-c)/b;if(x>=lo-1e-9&&x<=hi+1e-9)xs.push(x);}});
+  xs.sort(function(p,q){return p-q;});var res=[];xs.forEach(function(x){if(!res.length||Math.abs(x-res[res.length-1])>1e-9)res.push(x);});
+  return {none:false,base:uniq,period:P,xs:res,u0:u0};}
+/* ================= UI ================= */
+var $=function(i){return document.getElementById(i);};
+var TAU=2*Math.PI,unit="deg",tab=1;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function fitCv(cv,h){var dpr=Math.min(window.devicePixelRatio||1,3),w=cv.clientWidth||300;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";var x=cv.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);return {x:x,w:w,h:h};}
+function parseAng(t,u){t=String(t).trim().toLowerCase().replace(/π/g,"pi");var explicit=false;
+  if(/°|deg/.test(t)){u="deg";t=t.replace(/°|degrees|degree|deg/g,"");explicit=true;}
+  else if(/rad/.test(t)){u="rad";t=t.replace(/radians|radian|rad/g,"");explicit=true;}
+  else if(/pi/.test(t))u="rad";
+  var v=parseNum(t.trim());return u==="deg"?v*D2R:v;}
+function angFld(rad){return unit==="deg"?String(Math.round(rad*R2D*1e6)/1e6):radStr(rad).replace(/π/g,"pi").replace("−","-");}
+function niceStepDeg(spanDeg){var c=[1,2,5,10,15,30,45,90,180,360,720,1440,2880,5760,11520],i;for(i=0;i<c.length;i++)if(spanDeg/c[i]<=9)return c[i];return 23040;}
+function niceStep(span){var p=Math.pow(10,Math.floor(Math.log10(span/5))),m=span/5/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+/* axes frame: returns mappers */
+function frame(c,x0,x1,y0,y1,o){o=o||{};var w=c.w,h=c.h,x=c.x,L=34,R=10,T=10,B=24,col=css("--grid"),ax=css("--axis"),mut=css("--mut");
+  function X(v){return L+(v-x0)/(x1-x0)*(w-L-R);}function Y(v){return T+(y1-v)/(y1-y0)*(h-T-B);}
+  x.clearRect(0,0,w,h);x.font="10.5px system-ui,sans-serif";x.lineWidth=1;
+  var sd=niceStepDeg((x1-x0)*R2D),st=sd*D2R,k,v;
+  x.textAlign="center";x.textBaseline="top";
+  for(k=Math.ceil(x0/st-1e-9);k*st<=x1+1e-9;k++){v=k*st;x.strokeStyle=col;x.beginPath();x.moveTo(X(v),T);x.lineTo(X(v),h-B);x.stroke();x.fillStyle=mut;x.fillText(Math.abs(v)<1e-9?"0":angStr(v,unit),X(v),h-B+5);}
+  var ys=niceStep(y1-y0);x.textAlign="right";x.textBaseline="middle";
+  for(k=Math.ceil(y0/ys-1e-9);k*ys<=y1+1e-9;k++){v=k*ys;x.strokeStyle=col;x.beginPath();x.moveTo(L,Y(v));x.lineTo(w-R,Y(v));x.stroke();x.fillStyle=mut;x.fillText(fnum(Math.round(v*1e9)/1e9,4),L-4,Y(v));}
+  x.strokeStyle=ax;x.lineWidth=1.5;if(y0<0&&y1>0){x.beginPath();x.moveTo(L,Y(0));x.lineTo(w-R,Y(0));x.stroke();}if(x0<0&&x1>0){x.beginPath();x.moveTo(X(0),T);x.lineTo(X(0),h-B);x.stroke();}
+  x.lineWidth=1;return {X:X,Y:Y,L:L,R:R,T:T,B:B};}
+function curve(c,f,fr,x0,x1,y0,y1,color,lw,brk,xEnd){var x=c.x,N=Math.max(600,Math.round(c.w*2)),i,px=null,py=null,started=false,yr=y1-y0;
+  x.save();x.beginPath();x.rect(fr.L,fr.T,c.w-fr.L-fr.R,c.h-fr.T-fr.B);x.clip();x.strokeStyle=color;x.lineWidth=lw;x.lineJoin="round";x.beginPath();
+  var end=xEnd===undefined?x1:xEnd;
+  for(i=0;i<=N;i++){var v=x0+(x1-x0)*i/N;if(v>end+1e-12)break;var y=f(v);
+    if(!isFinite(y)||Math.abs(y)>1e4||(brk&&py!==null&&Math.abs(y-py)>yr*1.2)){started=false;py=isFinite(y)?y:null;continue;}
+    if(!started||py===null){x.moveTo(fr.X(v),fr.Y(y));started=true;}else x.lineTo(fr.X(v),fr.Y(y));py=y;}
+  x.stroke();x.restore();}
+function dot(x,px,py,r,color){x.fillStyle=color;x.beginPath();x.arc(px,py,r,0,TAU);x.fill();x.strokeStyle=css("--card");x.lineWidth=2;x.stroke();}
+function sgnStr(v){return v>=0?"+":"−";}
+
+/* ---------- tab switching, unit ---------- */
+function setTab(n){tab=n;for(var i=1;i<=4;i++){$("p"+i).hidden=i!==n;$("t"+i).setAttribute("aria-pressed",i===n?"true":"false");}if(n!==1)stopPlay();if(n!==2)stopSlide();redraw();}
+[1,2,3,4].forEach(function(i){$("t"+i).onclick=function(){setTab(i);};});
+function setUnit(u){if(u===unit)return;
+  var cv=null;try{cv={c:parseAng($("c4").value,unit),lo:parseAng($("lo4").value,unit),hi:parseAng($("hi4").value,unit)};}catch(e){}
+  unit=u;$("uD").setAttribute("aria-pressed",u==="deg");$("uR").setAttribute("aria-pressed",u==="rad");
+  if(cv){$("c4").value=angFld(cv.c);$("lo4").value=angFld(cv.lo);$("hi4").value=angFld(cv.hi);}
+  buildChips();labelsEq();buildSl2();redraw();}
+$("uD").onclick=function(){setUnit("deg");};$("uR").onclick=function(){setUnit("rad");};
+function labelsEq(){var u=unit==="deg"?"degrees":"radians";$("c4l").textContent="c (shift, in "+u+")";$("lo4l").textContent="Solve from x ("+u+")";$("hi4l").textContent="to x ("+u+")";}
+function redraw(){if(tab===1){drawCircle();drawWave();readout(true);}else if(tab===2)draw2();else if(tab===3){if(lastTri)drawTri();}else if(tab===4){if(lastEq)drawEq();}}
+window.addEventListener("resize",function(){redraw();});
+if(window.matchMedia)try{window.matchMedia("(prefers-color-scheme:dark)").addEventListener("change",redraw);}catch(e){}
+
+/* ================= TAB 1 : unit circle ================= */
+var th=Math.PI/6,playing=false,lastT=0,lastRead=0,cgeo=null;
+var SPEC=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360];
+function buildChips(){var h="";SPEC.forEach(function(d){h+='<button data-d="'+d+'">'+(unit==="deg"?d+"°":radStr(d*D2R))+"</button>";});$("chips").innerHTML=h;}
+$("chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;stopPlay();setTh(+b.dataset.d*D2R);};
+function setTh(v){th=Math.max(0,Math.min(TAU,v));syncCtl();drawCircle();drawWave();readout(true);}
+function syncCtl(){var d=th*R2D;$("ang").value=Math.round(d);$("angLab").textContent=fnum(Math.round(d*100)/100,4)+"°  =  "+radStr(th)+" rad";}
+function drawCircle(){var cv=$("cvC"),W=cv.clientWidth||300,H=Math.min(W,440),c=fitCv(cv,H),x=c.x,cx=W/2,cy=H/2,R=Math.min(W,H)/2-30;
+  cgeo={cx:cx,cy:cy,R:R};var ax=css("--axis"),mut=css("--mut"),ink=css("--ink"),red=css("--red"),blue=css("--blue"),grn=css("--grn"),grid=css("--grid"),c1=css("--c1"),c2=css("--c2");
+  var px=cx+R*Math.cos(th),py=cy-R*Math.sin(th),i;
+  // quadrant shading of current quadrant
+  var q=quadrant(th*R2D);if(q){x.fillStyle="rgba(14,124,134,.07)";var qx=(q===1||q===4)?cx:cx-R-14,qy=(q===1||q===2)?cy-R-14:cy;x.fillRect(qx,qy,R+14,R+14);}
+  x.lineWidth=1;x.strokeStyle=grid;for(i=-1.5;i<=1.5;i+=.5){x.beginPath();x.moveTo(cx+i*R,4);x.lineTo(cx+i*R,H-4);x.stroke();x.beginPath();x.moveTo(4,cy+i*R);x.lineTo(W-4,cy+i*R);x.stroke();}
+  x.strokeStyle=ax;x.lineWidth=1.5;x.beginPath();x.moveTo(4,cy);x.lineTo(W-4,cy);x.moveTo(cx,4);x.lineTo(cx,H-4);x.stroke();
+  x.strokeStyle=ink;x.lineWidth=2;x.beginPath();x.arc(cx,cy,R,0,TAU);x.stroke();
+  // ASTC letters
+  x.font="bold 13px system-ui";x.fillStyle=mut;x.textAlign="center";x.textBaseline="middle";var o=R*.42;
+  x.fillText("All",cx+o,cy-o);x.fillText("Sin",cx-o,cy-o);x.fillText("Tan",cx-o,cy+o);x.fillText("Cos",cx+o,cy+o);
+  // special markers
+  if($("fM").checked){x.font="10.5px system-ui";for(i=0;i<12;i++){var a=i*30*D2R,mx=cx+R*Math.cos(a),my=cy-R*Math.sin(a);x.fillStyle=mut;x.beginPath();x.arc(mx,my,2.5,0,TAU);x.fill();}
+    for(i=0;i<8;i++){if(i%2===0&&(i*45)%90===0)continue;var a2=i*45*D2R;x.fillStyle=mut;x.beginPath();x.arc(cx+R*Math.cos(a2),cy-R*Math.sin(a2),2.5,0,TAU);x.fill();}
+    x.fillStyle=mut;x.textAlign="center";[0,90,180,270].forEach(function(dd){var a3=dd*D2R,lx=cx+(R+15)*Math.cos(a3),ly=cy-(R+13)*Math.sin(a3);x.fillText(unit==="deg"?dd+"°":radStr(dd*D2R),Math.max(14,Math.min(W-14,lx)),Math.max(8,Math.min(H-8,ly)));});}
+  // tangent line
+  var sh=$("fT").checked;
+  if(sh){x.strokeStyle=grn;x.globalAlpha=.35;x.lineWidth=1.5;x.beginPath();x.moveTo(cx+R,4);x.lineTo(cx+R,H-4);x.stroke();x.globalAlpha=1;}
+  // angle arc
+  x.strokeStyle=c2;x.lineWidth=3;x.beginPath();x.arc(cx,cy,R*.22,0,-th,true);x.stroke();
+  x.fillStyle=c2;x.font="bold 13px system-ui";x.textAlign="left";var ma=th/2;if(th>0.25)x.fillText("θ",cx+R*.3*Math.cos(ma)-4,cy-R*.3*Math.sin(ma)+1);
+  // radius
+  x.strokeStyle=ink;x.lineWidth=2;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();
+  // sin / cos segments
+  if($("fC").checked){x.strokeStyle=blue;x.lineWidth=4;x.beginPath();x.moveTo(cx,cy);x.lineTo(px,cy);x.stroke();}
+  if($("fS").checked){x.strokeStyle=red;x.lineWidth=4;x.beginPath();x.moveTo(px,cy);x.lineTo(px,py);x.stroke();x.setLineDash([4,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(px,py);x.lineTo(cx,py);x.stroke();x.setLineDash([]);}
+  if(sh&&Math.abs(Math.cos(th))>1e-6){var ty=cy-R*Math.tan(th);if(Math.abs(ty-cy)<H/2-6){x.strokeStyle=grn;x.lineWidth=4;x.beginPath();x.moveTo(cx+R,cy);x.lineTo(cx+R,ty);x.stroke();x.setLineDash([4,4]);x.lineWidth=1.5;x.beginPath();x.moveTo(px,py);x.lineTo(cx+R,ty);x.stroke();x.setLineDash([]);dot(x,cx+R,ty,4,grn);}}
+  dot(x,cx,cy,3.5,ink);dot(x,px,py,8,c1);
+  // point label
+  var s=Math.sin(th),co=Math.cos(th);x.font="12px ui-monospace,Menlo,monospace";x.fillStyle=ink;
+  var lab="("+fnum(co,3)+", "+fnum(s,3)+")",lx=px+(co>=0?12:-12),ly=py+(s>=0?-14:14);x.textAlign=co>=0?"left":"right";x.textBaseline="middle";
+  var tw=x.measureText(lab).width;if(co>=0&&lx+tw>W-2){x.textAlign="right";lx=px-12;}if(co<0&&lx-tw<2){x.textAlign="left";lx=px+12;}
+  x.fillText(lab,lx,Math.max(10,Math.min(H-10,ly)));}
+function drawWave(){var cv=$("cvW"),c=fitCv(cv,Math.min(230,Math.max(170,cv.clientWidth*.5))),x=c.x,Y=1.6,fr=frame(c,0,TAU,-Y,Y,{});
+  var red=css("--red"),blue=css("--blue"),grn=css("--grn"),sh={s:$("fS").checked,c:$("fC").checked,t:$("fT").checked};
+  function fs(v){return Math.sin(v);}function fc(v){return Math.cos(v);}function ft(v){return Math.tan(v);}
+  var list=[[sh.s,fs,red,false],[sh.c,fc,blue,false],[sh.t,ft,grn,true]];
+  x.globalAlpha=.28;list.forEach(function(l){if(l[0])curve(c,l[1],fr,0,TAU,-Y,Y,l[2],2,l[3]);});x.globalAlpha=1;
+  list.forEach(function(l){if(l[0])curve(c,l[1],fr,0,TAU,-Y,Y,l[2],3.5,l[3],th);});
+  x.strokeStyle=css("--c2");x.lineWidth=1.2;x.setLineDash([3,4]);x.beginPath();x.moveTo(fr.X(th),fr.T);x.lineTo(fr.X(th),c.h-fr.B);x.stroke();x.setLineDash([]);
+  list.forEach(function(l){if(l[0]){var y=l[1](th);if(isFinite(y)&&Math.abs(y)<=Y)dot(x,fr.X(th),fr.Y(y),5,l[2]);}});}
+function readout(force){var now=performance.now();if(!force&&now-lastRead<110)return;lastRead=now;
+  var d=th*R2D,dd=Math.round(d*1e6)/1e6,ex=exactTrig(dd),al=trigAll(th),q=quadrant(dd),ref=refAngle(dd),names=["sin","cos","tan","csc","sec","cot"],h="";
+  var qn=["on an axis","I","II","III","IV"][q],pos=["","all six functions are positive","only sine (and cosecant) is positive","only tangent (and cotangent) is positive","only cosine (and secant) is positive"][q];
+  h+='<div class="big"><div>θ in degrees<b>'+fnum(Math.round(d*1e4)/1e4,6)+'°</b></div><div>θ in radians<b>'+esc(radStr(th))+'</b></div><div>Quadrant<b>'+(q?q:"axis")+'</b></div></div>';
+  h+='<table style="margin-top:10px"><tr><th>Function</th><th>Exact</th><th>Decimal</th></tr>';
+  names.forEach(function(n){var v=al[n],cls=n==="sin"||n==="csc"?"s":n==="cos"||n==="sec"?"c":n==="tan"||n==="cot"?"t":"";
+    h+='<tr><td><span class="'+cls+'">'+n+' θ</span></td><td class="n">'+(ex?esc(ex[n]):"—")+'</td><td class="n">'+(isFinite(v)?fnum(v,6):"undefined")+"</td></tr>";});
+  h+="</table>";
+  var w='';
+  if(q===0){w="The point is on an axis, so one of its coordinates is 0 and the other is ±1. ";if(!isFinite(al.tan))w+="Here cos θ = 0, so tan θ = sin θ / cos θ is undefined (division by zero).";else if(!isFinite(al.cot))w+="Here sin θ = 0, so cot θ is undefined.";}
+  else{w="The point is in quadrant "+qn+": "+pos+" (the memory phrase <b>A</b>ll <b>S</b>tudents <b>T</b>ake <b>C</b>alculus: All, Sin, Tan, Cos). The reference angle (the acute angle to the x‑axis) is "+(unit==="deg"?fnum(ref,5)+"°":radStr(ref*D2R))+", so |sin θ| = sin "+(unit==="deg"?fnum(ref,5)+"°":radStr(ref*D2R))+" and |cos θ| = cos "+(unit==="deg"?fnum(ref,5)+"°":radStr(ref*D2R))+".";}
+  w+=" The point P has coordinates (cos θ, sin θ) = ("+fnum(al.cos,5)+", "+fnum(al.sin,5)+").";
+  if(!ex)w+=" This is not a 30°/45° angle, so there is no simple exact form; decimals are shown.";
+  h+='<div class="words"><b>In words:</b> '+w+"</div>";
+  h+='<p class="note">Identity check: sin²θ + cos²θ = '+fnum(al.sin*al.sin+al.cos*al.cos,8)+" (always 1, because P is on a circle of radius 1).</p>";
+  $("read1").innerHTML=h;}
+function stopPlay(){playing=false;$("play").textContent="▶ Play";}
+function loop(t){if(!playing)return;var dt=Math.min(.1,(t-lastT)/1000);lastT=t;th+=$("spd").value*D2R*dt;if(th>TAU)th-=TAU;
+  $("ang").value=Math.round(th*R2D);$("angLab").textContent=fnum(Math.round(th*R2D*10)/10,4)+"°  =  "+radStr(th)+" rad";drawCircle();drawWave();readout(false);requestAnimationFrame(loop);}
+$("play").onclick=function(){if(playing){stopPlay();readout(true);return;}playing=true;$("play").textContent="⏸ Pause";lastT=performance.now();requestAnimationFrame(loop);};
+$("ang").oninput=function(){stopPlay();setTh(+$("ang").value*D2R);};
+["fS","fC","fT","fM"].forEach(function(i){$(i).onchange=function(){drawCircle();drawWave();};});
+$("angIn").onchange=function(){var m=$("m1");m.textContent="";var t=$("angIn").value.trim();if(!t)return;try{var r=parseAng(t,unit);if(!isFinite(r))throw new TErr("That is not a number.");r=r%TAU;if(r<0)r+=TAU;if(Math.abs(r-TAU)<1e-12)r=0;stopPlay();setTh(r);if(Math.abs(parseAng(t,unit))>TAU+1e-9)m.textContent="The angle was reduced to the range 0°…360° (the point is in the same place).";}catch(e){m.textContent=e instanceof TErr?e.message:"I could not read that angle. Try 150, 5pi/6 or 2.5rad.";}};
+$("angIn").onkeydown=function(e){if(e.key==="Enter")$("angIn").onchange();};
+// dragging
+(function(){var cv=$("cvC"),drag=false;
+  function at(e){var r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(!cgeo)return;var a=Math.atan2(-(py-cgeo.cy),px-cgeo.cx);if(a<0)a+=TAU;var d=a*R2D,s=Math.round(d/15)*15;if(Math.abs(d-s)<2.5)a=s*D2R;if(a>=TAU)a=0;stopPlay();setTh(a);}
+  cv.addEventListener("pointerdown",function(e){drag=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}at(e);e.preventDefault();});
+  cv.addEventListener("pointermove",function(e){if(drag){at(e);e.preventDefault();}});
+  function up(){drag=false;}cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);})();
+
+/* ================= TAB 2 : wave graphs ================= */
+var P2={A:1,B:1,C:0,D:0},sliding=false,lastS=0;
+var SLD=[["A","Amplitude A",-5,5,.05],["B","Frequency B",-4,4,.05],["C","Phase shift C (right)",-TAU,TAU,Math.PI/36],["D","Vertical shift D",-4,4,.05]];
+function buildSl2(){var h="";SLD.forEach(function(s){h+='<div class="grid" style="grid-template-columns:1fr 110px;align-items:end"><div><label for="r'+s[0]+'">'+s[1]+(s[0]==="C"?" ("+(unit==="deg"?"degrees":"radians")+")":"")+'</label><input type="range" id="r'+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'"></div><div><input id="n'+s[0]+'" autocapitalize="off" aria-label="'+s[0]+' value"></div></div>';});
+  $("sl2").innerHTML=h;SLD.forEach(function(s){var k=s[0];$("r"+k).oninput=function(){P2[k]=+this.value;if(k==="C"&&Math.abs(P2.C)<1e-9)P2.C=0;syncSl2();draw2();};
+    $("n"+k).onchange=function(){try{var v=k==="C"?parseAng(this.value,unit):parseNum(this.value);if(!isFinite(v))throw 0;P2[k]=Math.max(s[2]*(k==="C"?1.5:1),Math.min(s[3]*(k==="C"?1.5:1),v));}catch(e){}syncSl2();draw2();};});syncSl2();}
+function syncSl2(){SLD.forEach(function(s){var k=s[0];$("r"+k).value=P2[k];var nv=$("n"+k);if(document.activeElement!==nv)nv.value=k==="C"?angFld(P2.C):String(Math.round(P2[k]*1000)/1000);});}
+function f2(){var fn=$("fn2").value,A=P2.A,B=P2.B,C=P2.C,D=P2.D,g={sin:Math.sin,cos:Math.cos,tan:Math.tan,csc:function(u){return 1/Math.sin(u);},sec:function(u){return 1/Math.cos(u);},cot:function(u){return 1/Math.tan(u);}}[fn];
+  return {f:function(x){var u=B*(x-C),s=Math.sin(u),c=Math.cos(u);if((fn==="tan"||fn==="sec")&&Math.abs(c)<1e-9)return NaN;if((fn==="cot"||fn==="csc")&&Math.abs(s)<1e-9)return NaN;return A*g(u)+D;},base:function(x){var s=Math.sin(x),c=Math.cos(x);if((fn==="tan"||fn==="sec")&&Math.abs(c)<1e-9)return NaN;if((fn==="cot"||fn==="csc")&&Math.abs(s)<1e-9)return NaN;return g(x);}};}
+function draw2(){var cv=$("cvG"),c=fitCv(cv,Math.min(320,Math.max(230,cv.clientWidth*.7))),fn=$("fn2").value,xr=$("xr2").value.split(",").map(Number),x0=xr[0]*Math.PI,x1=xr[1]*Math.PI,wave=fn==="sin"||fn==="cos",
+  yr=wave?Math.max(2,Math.abs(P2.A)+Math.abs(P2.D))*1.15:Math.max(5,Math.abs(P2.D)+Math.abs(P2.A)*2+1),fr=frame(c,x0,x1,-yr,yr,{}),F=f2(),x=c.x,brk=!wave;
+  if($("base").checked)curve(c,F.base,fr,x0,x1,-yr,yr,css("--axis"),1.8,brk);
+  // asymptotes
+  if(!wave){var B=P2.B,half=fn==="tan"||fn==="sec",k,ps=[];if(Math.abs(B)>1e-9){var kk0=Math.floor((x0*B-P2.C*B)/Math.PI)-3;for(k=-60;k<=60;k++){var kq=k+Math.round((x0-P2.C)*B/Math.PI);var xa=P2.C+((half?Math.PI/2:0)+kq*Math.PI)/B;if(xa>=x0-1e-9&&xa<=x1+1e-9)ps.push(xa);}
+    x.save();x.strokeStyle=css("--c2");x.globalAlpha=.7;x.setLineDash([5,5]);x.lineWidth=1.3;ps.forEach(function(xa){x.beginPath();x.moveTo(fr.X(xa),fr.T);x.lineTo(fr.X(xa),c.h-fr.B);x.stroke();});x.restore();}}
+  // midline
+  x.save();x.strokeStyle=css("--c2");x.setLineDash([2,5]);x.lineWidth=1.2;x.beginPath();x.moveTo(fr.L,fr.Y(P2.D));x.lineTo(c.w-fr.R,fr.Y(P2.D));x.stroke();x.restore();
+  curve(c,F.f,fr,x0,x1,-yr,yr,css("--c1"),3.2,brk);
+  readout2();}
+function readout2(){var fn=$("fn2").value,A=P2.A,B=P2.B,C=P2.C,D=P2.D,per=(fn==="tan"||fn==="cot")?Math.PI:TAU,h="";
+  function nz(v,s){return (v<0?" − ":" + ")+fnum(Math.abs(v),4)+(s||"");}
+  var inner=(Math.abs(B-1)<1e-9?"":fnum(B,4))+"(x"+(Math.abs(C)<1e-9?"":(C>0?" − ":" + ")+angStr(Math.abs(C),unit))+")";if(Math.abs(C)<1e-9&&Math.abs(B-1)<1e-9)inner="x";else if(Math.abs(C)<1e-9)inner=fnum(B,4)+"x";
+  h+='<div class="res good m">y = '+(Math.abs(A-1)<1e-9?"":Math.abs(A+1)<1e-9?"−":fnum(A,4)+"·")+fn+"("+inner+")"+(Math.abs(D)<1e-9?"":nz(D))+"</div>";
+  if(Math.abs(A)<1e-9)h+='<div class="res warn">A = 0 flattens the graph (for sin and cos it becomes a straight line y = D; for the others it is undefined).</div>';
+  if(Math.abs(B)<1e-9){h+='<div class="res warn">B = 0 makes the function constant, so there is no period.</div>';$("read2").innerHTML=h;return;}
+  var T=per/Math.abs(B),rng;
+  if(fn==="sin"||fn==="cos")rng="from "+fnum(D-Math.abs(A),4)+" to "+fnum(D+Math.abs(A),4);else if(fn==="tan"||fn==="cot")rng="all real numbers";else rng="y ≤ "+fnum(D-Math.abs(A),4)+" or y ≥ "+fnum(D+Math.abs(A),4);
+  h+='<table><tr><th>Quantity</th><th>Value</th><th>Meaning</th></tr>';
+  h+='<tr><td>Amplitude</td><td class="n">'+((fn==="sin"||fn==="cos")?fnum(Math.abs(A),4):"none")+'</td><td>'+((fn==="sin"||fn==="cos")?"half the distance from the lowest to the highest point = |A|":(fn==="tan"||fn==="cot")?"tan and cot grow without limit, so they have no amplitude (A only stretches the curve vertically)":"for sec and csc, |A| = "+fnum(Math.abs(A),4)+" is how far the turning points are from the midline")+"</td></tr>";
+  h+='<tr><td>Period</td><td class="n">'+esc(angStr(T,unit))+'</td><td>length of one full repeat = '+(per===TAU?"2π":"π")+" / |B|</td></tr>";
+  h+='<tr><td>Phase shift</td><td class="n">'+esc(angStr(C,unit))+'</td><td>'+(Math.abs(C)<1e-9?"no horizontal shift":C>0?"the graph moves to the right by this much":"the graph moves to the left by this much")+"</td></tr>";
+  h+='<tr><td>Midline</td><td class="n">y = '+fnum(D,4)+'</td><td>the dashed orange horizontal line = D</td></tr>';
+  h+='<tr><td>Range</td><td class="n" style="text-align:left">'+rng+'</td><td>all the y-values the graph reaches</td></tr></table>';
+  if(B<0)h+='<p class="note">B is negative: the graph is also mirrored left–right.</p>';
+  var asy=fn==="tan"||fn==="sec"?"vertical asymptotes at x = "+angStr(C+Math.PI/2/B,unit)+" + k·"+angStr(Math.PI/Math.abs(B),unit):fn==="cot"||fn==="csc"?"vertical asymptotes at x = "+angStr(C,unit)+" + k·"+angStr(Math.PI/Math.abs(B),unit):"";
+  if(asy)h+='<p class="note">The dashed orange vertical lines are the '+esc(asy)+" (k = any integer). The curve never touches them.</p>";
+  $("read2").innerHTML=h;}
+$("fn2").onchange=draw2;$("xr2").onchange=draw2;$("base").onchange=draw2;
+$("reset2").onclick=function(){P2={A:1,B:1,C:0,D:0};stopSlide();syncSl2();draw2();};
+function stopSlide(){sliding=false;$("slide").textContent="▶ Slide the wave";}
+$("slide").onclick=function(){if(sliding){stopSlide();return;}sliding=true;$("slide").textContent="⏸ Stop";lastS=performance.now();requestAnimationFrame(sl);};
+function sl(t){if(!sliding)return;var dt=Math.min(.1,(t-lastS)/1000);lastS=t;P2.C-=dt*1.0;if(P2.C<-TAU)P2.C+=TAU;syncSl2();draw2();requestAnimationFrame(sl);}
+// NB: C decreasing means "x - C" grows: the wave moves right through the window
+
+/* ================= TAB 3 : triangles ================= */
+var triMode="right",lastTri=null,triIdx=0,EX3=[
+ ["Right: legs 3 and 4",{a:3,b:4}],["Right: hypotenuse 10, A = 30°",{c:10,A:30}],["Right: a = 5, B = 40°",{a:5,B:40}],
+ ["Any: SSS 7, 8, 9",{a:7,b:8,c:9},1],["Any: SAS a=5 b=7 C=60°",{a:5,b:7,C:60},1],["Any: ASA A=40° B=60° c=10",{A:40,B:60,c:10},1],["Any: AAS A=30° B=70° a=6",{A:30,B:70,a:6},1],["Any: SSA two triangles (a=6 b=8 A=30°)",{a:6,b:8,A:30},1],["Any: SSA one triangle (a=9 b=7 A=40°)",{a:9,b:7,A:40},1]];
+(function(){var h='<option value="">Load an example...</option>';EX3.forEach(function(e,i){h+='<option value="'+i+'">'+e[0]+"</option>";});$("ex3").innerHTML=h;})();
+function setMode(m){triMode=m;$("mRight").setAttribute("aria-pressed",m==="right");$("mAny").setAttribute("aria-pressed",m==="any");
+  $("iC").disabled=m==="right";if(m==="right")$("iC").value="90";else if($("iC").value==="90")$("iC").value="";}
+$("mRight").onclick=function(){setMode("right");};$("mAny").onclick=function(){setMode("any");};setMode("right");
+$("ex3").onchange=function(){var i=$("ex3").value;if(i==="")return;var e=EX3[+i];setMode(e[2]?"any":"right");["a","b","c"].forEach(function(k){$("i"+k).value=e[1][k]===undefined?"":e[1][k];});["A","B","C"].forEach(function(k){$("i"+k).value=e[1][k]===undefined?"":e[1][k];});if(!e[2])$("iC").value="90";$("ex3").value="";solve3();};
+$("clr3").onclick=function(){["a","b","c","A","B"].forEach(function(k){$("i"+k).value="";});$("iC").value=triMode==="right"?"90":"";$("m3").textContent="";$("out3").hidden=true;lastTri=null;};
+function rd(id){var t=$(id).value.trim();if(t==="")return null;var v=parseNum(t.replace(/°/g,""));if(!isFinite(v))throw new TErr("'"+t+"' is not a number.");return v;}
+function solve3(){var m=$("m3");m.textContent="";$("out3").hidden=true;lastTri=null;
+  try{var a=rd("ia"),b=rd("ib"),c=rd("ic"),A=rd("iA"),B=rd("iB"),C=triMode==="right"?90:rd("iC"),sols;
+    [a,b,c].forEach(function(v){if(v!==null&&!(v>0))throw new TErr("Side lengths must be positive numbers.");});
+    [A,B,C].forEach(function(v){if(v!==null&&!(v>0&&v<180))throw new TErr("Angles must be between 0° and 180°.");});
+    if(triMode==="right")sols=solveRight({a:a,b:b,c:c,A:A,B:B});else sols=solveTriangle([a,b,c],[A,B,C]);
+    lastTri={sols:sols,mode:triMode};triIdx=0;showTri();}
+  catch(e){if(e instanceof TErr)m.textContent=e.message;else{m.textContent="Something went wrong reading those values.";}}}
+$("solve3").onclick=solve3;
+["ia","ib","ic","iA","iB","iC"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")solve3();};});
+function showTri(){var S=lastTri.sols,s=S[triIdx],h="";
+  if(S.length>1){h+='<div class="card" style="padding:8px"><div class="seg" style="grid-template-columns:1fr 1fr">';S.forEach(function(_,i){h+='<button data-i="'+i+'" aria-pressed="'+(i===triIdx)+'">Triangle '+(i+1)+"</button>";});h+="</div></div>";}
+  h+='<div class="two"><div class="card"><canvas id="cvT" class="noTouch"></canvas><p class="hint" style="text-align:center">'+esc(s.kind)+" · "+esc(s.sides)+'</p></div><div class="card"><h2>Result</h2><table><tr><th></th><th>Side</th><th>Angle</th></tr>';
+  for(var i=0;i<3;i++)h+="<tr><td><b>"+"abc"[i]+" / "+"ABC"[i]+'</b></td><td class="n">'+fnum(s.s[i],6)+'</td><td class="n">'+fnum(s.t[i],6)+"°<br><span class=note>"+esc(radStr(s.t[i]*D2R))+" rad</span></td></tr>";
+  h+='</table><div class="big"><div>Area<b>'+fnum(s.area,6)+"</b></div><div>Perimeter<b>"+fnum(s.perimeter,6)+"</b></div><div>Angle sum<b>"+fnum(s.t[0]+s.t[1]+s.t[2],6)+"°</b></div><div>Inradius<b>"+fnum(s.inradius,5)+"</b></div><div>Circumradius<b>"+fnum(s.circumradius,5)+"</b></div><div>Type<b style=\"font-size:.85rem\">"+esc(s.kind)+"</b></div></div></div></div>";
+  h+='<div class="card" style="margin-top:12px"><h2>Steps</h2><ol class="steps">';s.steps.forEach(function(t){h+="<li>"+esc(t)+"</li>";});h+="</ol></div>";
+  $("out3").innerHTML=h;$("out3").hidden=false;drawTri();
+  var bs=$("out3").querySelectorAll("button[data-i]");for(var j=0;j<bs.length;j++)bs[j].onclick=function(){triIdx=+this.dataset.i;showTri();};}
+function drawTri(){var cv=$("cvT");if(!cv||!lastTri)return;var s=lastTri.sols[triIdx],c=fitCv(cv,Math.min(300,Math.max(220,cv.clientWidth*.75))),x=c.x,W=c.w,H=c.h,m=34;
+  var a=s.s[0],b=s.s[1],cc=s.s[2],A=s.t[0]*D2R,Pa=[0,0],Pb=[cc,0],Pc=[b*Math.cos(A),b*Math.sin(A)];
+  var minx=Math.min(0,Pc[0]),maxx=Math.max(cc,Pc[0]),maxy=Pc[1],sc=Math.min((W-2*m)/(maxx-minx),(H-2*m)/maxy);
+  var ox=(W-(maxx-minx)*sc)/2-minx*sc,oy=(H+maxy*sc)/2;function T(p){return [ox+p[0]*sc,oy-p[1]*sc];}
+  var pa=T(Pa),pb=T(Pb),pc=T(Pc),cen=[(pa[0]+pb[0]+pc[0])/3,(pa[1]+pb[1]+pc[1])/3],ink=css("--ink"),c1=css("--c1"),c2=css("--c2"),mut=css("--mut");
+  x.clearRect(0,0,W,H);x.fillStyle="rgba(14,124,134,.10)";x.beginPath();x.moveTo(pa[0],pa[1]);x.lineTo(pb[0],pb[1]);x.lineTo(pc[0],pc[1]);x.closePath();x.fill();x.strokeStyle=c1;x.lineWidth=3;x.lineJoin="round";x.stroke();
+  var V=[pa,pb,pc],ang=s.t;
+  // angle arcs
+  for(var i=0;i<3;i++){var p=V[i],q=V[(i+1)%3],r=V[(i+2)%3],a1=Math.atan2(q[1]-p[1],q[0]-p[0]),a2=Math.atan2(r[1]-p[1],r[0]-p[0]),d=a2-a1;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;
+    if(Math.abs(ang[i]-90)<1e-6){var u=[Math.cos(a1)*14,Math.sin(a1)*14],v=[Math.cos(a2)*14,Math.sin(a2)*14];x.strokeStyle=c2;x.lineWidth=2;x.beginPath();x.moveTo(p[0]+u[0],p[1]+u[1]);x.lineTo(p[0]+u[0]+v[0],p[1]+u[1]+v[1]);x.lineTo(p[0]+v[0],p[1]+v[1]);x.stroke();}
+    else{x.strokeStyle=c2;x.lineWidth=2.5;x.beginPath();x.arc(p[0],p[1],22,a1,a1+d,d<0);x.stroke();}
+    var mid=a1+d/2;x.fillStyle=c2;x.font="11px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillText(fnum(ang[i],4)+"°",p[0]+Math.cos(mid)*40,p[1]+Math.sin(mid)*40);
+    // vertex letter, pushed away from centroid
+    var vx=p[0]-cen[0],vy=p[1]-cen[1],vl=Math.hypot(vx,vy)||1;x.fillStyle=ink;x.font="bold 15px system-ui";x.fillText("ABC"[i],p[0]+vx/vl*16,p[1]+vy/vl*16);}
+  // side labels
+  [[pb,pc,0],[pc,pa,1],[pa,pb,2]].forEach(function(e){var mx=(e[0][0]+e[1][0])/2,my=(e[0][1]+e[1][1])/2,vx=mx-cen[0],vy=my-cen[1],vl=Math.hypot(vx,vy)||1;x.fillStyle=ink;x.font="12.5px system-ui";x.fillText("abc"[e[2]]+" = "+fnum(s.s[e[2]],4),mx+vx/vl*26,my+vy/vl*18);});}
+
+/* ================= TAB 4 : equations ================= */
+var lastEq=null,EX4=[
+ ["sin x = 1/2, 0° to 360°",["sin","1/2","1","0","0","360"]],["cos x = −√3/2, 0° to 360°",["cos","-sqrt(3)/2","1","0","0","360"]],["tan x = 1, 0° to 360°",["tan","1","1","0","0","360"]],
+ ["sin 2x = √2/2, 0° to 360°",["sin","sqrt(2)/2","2","0","0","360"]],["cos(x + 30°) = 1/2, 0° to 360°",["cos","1/2","1","30","0","360"]],["sin x = 0.3, −360° to 360°",["sin","0.3","1","0","-360","360"]],["sin x = 2 (no solution)",["sin","2","1","0","0","360"]]];
+(function(){var h='<option value="">Load an example...</option>';EX4.forEach(function(e,i){h+='<option value="'+i+'">'+e[0]+"</option>";});$("ex4").innerHTML=h;})();
+$("ex4").onchange=function(){var i=$("ex4").value;if(i==="")return;var e=EX4[+i][1];$("fn4").value=e[0];$("v4").value=e[1];$("b4").value=e[2];
+  $("c4").value=unit==="deg"?e[3]:angFld(+e[3]*D2R);$("lo4").value=unit==="deg"?e[4]:angFld(+e[4]*D2R);$("hi4").value=unit==="deg"?e[5]:angFld(+e[5]*D2R);$("ex4").value="";solve4();};
+function solve4(){var m=$("m4");m.textContent="";$("out4").hidden=true;lastEq=null;
+  try{var fn=$("fn4").value,v=parseNum($("v4").value),b=parseNum($("b4").value),c=parseAng($("c4").value,unit),lo=parseAng($("lo4").value,unit),hi=parseAng($("hi4").value,unit);
+    [v,b,c,lo,hi].forEach(function(z){if(!isFinite(z))throw new TErr("One of the values is not a finite number.");});
+    if(!(hi>lo))throw new TErr("The end of the interval must be larger than its start.");
+    var r=solveTrigEq(fn,b,c,v,lo,hi);lastEq={fn:fn,v:v,b:b,c:c,lo:lo,hi:hi,r:r};showEq();}
+  catch(e){m.textContent=e instanceof TErr?e.message:"I could not read one of the values. Use numbers like 1/2, sqrt(3)/2, pi/6.";}}
+$("solve4").onclick=solve4;["v4","b4","c4","lo4","hi4"].forEach(function(i){$(i).onkeydown=function(e){if(e.key==="Enter")solve4();};});
+function bxc(b,c){return (Math.abs(b-1)<1e-12?"":Math.abs(b+1)<1e-12?"−":fnum(b,5))+"x"+(Math.abs(c)<1e-12?"":(c>0?" + ":" − ")+angStr(Math.abs(c),unit));}
+function showEq(){var E=lastEq,r=E.r,h="",fn=E.fn,P=r.period,b=E.b,c=E.c,pu=Math.abs(P/b);
+  h+='<div class="res good m" style="font-size:1.02rem">'+fn+"("+esc(bxc(b,c))+") = "+fnum(E.v,6)+"</div>";
+  if(r.none){h+='<div class="res warn"><b>No solution.</b> '+esc(r.reason)+"</div>";$("out4").innerHTML=h;$("out4").hidden=false;return;}
+  var st=[];
+  st.push("Let u = "+bxc(b,c)+". First solve the basic equation "+fn+" u = "+fnum(E.v,6)+".");
+  if(fn==="sin")st.push("Take the inverse: u₀ = arcsin("+fnum(E.v,6)+") = "+angStr(r.u0,unit)+(unit==="deg"?" ("+radStr(r.u0)+" rad)":" ("+fnum(r.u0*R2D,6)+"°)")+". Sine takes the same value at the mirror angle π − u₀ = "+angStr(Math.PI-r.u0,unit)+".");
+  else if(fn==="cos")st.push("Take the inverse: u₀ = arccos("+fnum(E.v,6)+") = "+angStr(r.u0,unit)+". Cosine takes the same value at the mirror angle −u₀ = "+angStr(-r.u0,unit)+".");
+  else st.push("Take the inverse: u₀ = arctan("+fnum(E.v,6)+") = "+angStr(r.u0,unit)+". Tangent repeats every π, so there is only one family.");
+  st.push("Add full turns: u = "+r.base.map(function(f){return angStr(f,unit);}).join("  or  ")+"  +  k·"+angStr(r.period,unit)+"  (k = any integer: …, −2, −1, 0, 1, 2, …).");
+  st.push("Solve for x: x = (u − c)/b"+(Math.abs(c)<1e-12&&Math.abs(b-1)<1e-12?"":"  with  c = "+angStr(c,unit)+",  b = "+fnum(b,5))+".");
+  h+='<div class="card"><h2>General solution</h2><ol class="steps">';st.forEach(function(t){h+="<li>"+esc(t)+"</li>";});h+="</ol>";
+  r.base.forEach(function(f){h+='<div class="res m">x = '+esc(angStr((f-c)/b,unit))+" + k·"+esc(angStr(pu,unit))+",  k ∈ ℤ</div>";});h+="</div>";
+  h+='<div class="two"><div class="card"><h2>Solutions between '+esc(angStr(E.lo,unit))+" and "+esc(angStr(E.hi,unit))+"</h2>";
+  if(!r.xs.length)h+='<div class="res warn">There are no solutions in this interval.</div>';
+  else{h+='<p class="note">'+r.xs.length+" solution"+(r.xs.length>1?"s":"")+" found.</p><table><tr><th>#</th><th>Degrees</th><th>Radians</th></tr>";r.xs.slice(0,60).forEach(function(xv,i){h+='<tr><td>'+(i+1)+'</td><td class="n">'+fnum(xv*R2D,6)+'°</td><td class="n">'+esc(radStr(xv))+"</td></tr>";});h+="</table>";if(r.xs.length>60)h+='<p class="note">Showing the first 60.</p>';}
+  h+='</div><div class="card"><h2>Graph</h2><canvas id="cvE" class="noTouch"></canvas><p class="hint">Teal curve: y = '+fn+"("+esc(bxc(b,c))+"). Orange line: y = "+fnum(E.v,4)+". Dots: the solutions.</p></div></div>";
+  h+='<div class="card"><h2>On the unit circle</h2><canvas id="cvU" class="noTouch" style="max-width:300px;margin:0 auto"></canvas><p class="hint" style="text-align:center">Basic angles u that satisfy '+fn+" u = "+fnum(E.v,4)+" (the other solutions are these plus full turns).</p></div>";
+  $("out4").innerHTML=h;$("out4").hidden=false;drawEq();}
+function drawEq(){var E=lastEq;if(!E||E.r.none)return;var cv=$("cvE");if(!cv)return;var c=fitCv(cv,260),wave=E.fn!=="tan",yr=wave?1.6:5,span=E.hi-E.lo,pad=0,x0=E.lo,x1=E.hi,fr=frame(c,x0,x1,-yr,yr,{}),x=c.x;
+  function f(t){var u=E.b*t+E.c;return E.fn==="sin"?Math.sin(u):E.fn==="cos"?Math.cos(u):(Math.abs(Math.cos(u))<1e-9?NaN:Math.tan(u));}
+  x.save();x.strokeStyle=css("--c2");x.lineWidth=2;x.beginPath();x.moveTo(fr.L,fr.Y(E.v));x.lineTo(c.w-fr.R,fr.Y(E.v));x.stroke();x.restore();
+  curve(c,f,fr,x0,x1,-yr,yr,css("--c1"),3,!wave);
+  if(E.r.xs.length<=80)E.r.xs.forEach(function(t){dot(x,fr.X(t),fr.Y(E.v),5,css("--red"));});
+  var u=$("cvU");if(u){var w=Math.min(300,u.clientWidth||300),cc=fitCv(u,w),X=cc.x,cx=w/2,R=w/2-26,ink=css("--ink"),ax=css("--axis"),red=css("--red"),mut=css("--mut");
+    X.strokeStyle=ax;X.lineWidth=1.3;X.beginPath();X.moveTo(4,cx);X.lineTo(w-4,cx);X.moveTo(cx,4);X.lineTo(cx,w-4);X.stroke();X.strokeStyle=ink;X.lineWidth=2;X.beginPath();X.arc(cx,cx,R,0,TAU);X.stroke();
+    var us=E.r.base.slice();if(E.fn==="tan")us.push(E.r.u0+Math.PI);
+    X.strokeStyle=css("--c2");X.lineWidth=2;X.setLineDash([5,4]);X.beginPath();
+    if(E.fn==="sin"){X.moveTo(4,cx-R*E.v);X.lineTo(w-4,cx-R*E.v);}else if(E.fn==="cos"){X.moveTo(cx+R*E.v,4);X.lineTo(cx+R*E.v,w-4);}else{X.moveTo(cx-R*2,cx+R*2*E.v);X.lineTo(cx+R*2,cx-R*2*E.v);}X.stroke();X.setLineDash([]);
+    X.font="bold 12px system-ui";X.textAlign="center";X.textBaseline="middle";
+    us.forEach(function(a,i){var px=cx+R*Math.cos(a),py=cx-R*Math.sin(a);X.strokeStyle=red;X.lineWidth=1.5;X.beginPath();X.moveTo(cx,cx);X.lineTo(px,py);X.stroke();dot(X,px,py,6,red);var lx=cx+(R+18)*Math.cos(a),ly=cx-(R+14)*Math.sin(a);X.fillStyle=red;X.fillText(angStr(((a%TAU)+TAU)%TAU,unit),Math.max(24,Math.min(w-24,lx)),Math.max(8,Math.min(w-8,ly)));});}}
+
+/* ---------- init ---------- */
+buildChips();labelsEq();buildSl2();syncCtl();
+try{window.addEventListener("load",function(){redraw();});}catch(e){}
+redraw();
+</script></body></html>
